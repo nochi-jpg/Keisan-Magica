@@ -50,3 +50,13 @@
 
 moon（月・ふつう攻撃）/ fire（炎・メテオ）/ water（水・タイムストップ）/ sun（太陽・イナズマ）。各200×200の透過PNG。
 ゲームでは、魔女の足元で縦を0.38倍につぶして（ななめに見せて）回転させ、0.45秒で広がる→光りながら回る→0.6秒で少し広がりながら消える。光は同じ絵を加算合成＋ぼかしで重ねる。
+
+### 顔グラフィック（assets/sprites/faces/、元は assets/source/faces/）
+
+face_normal（通常）/ face_damage（ダメージ）/ face_levelup（レベルアップ）/ face_itemget（アイテムゲット）/ face_awaken（覚醒モード）/ cutin（必殺カットイン）。ゲーム用は幅128pxの仮サイズ。
+
+### 背景（tools/make_bg.py）
+
+GandalfHardcore FREE Platformer Assets（遠景）と Tiny Swords（草地・木・しげみ・岩）から、昼・夕方・夜の3枚を作るスクリプト。
+どちらの素材も再配布が禁止なので、元のzipと作った背景画像はこの公開リポジトリには入れない。
+使うときは、zipを assets_licensed/ に展開してからスクリプトを実行する（assets_licensed/ は .gitignore でリポジトリに入らない）。
