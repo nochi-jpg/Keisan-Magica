@@ -1,7 +1,7 @@
-# けいさんマギカ（仮）
+# けいさんマギカ
 
 計算問題に答えて敵の大群をまとめて吹き飛ばす、5分間スコアアタックの学習ゲーム。
-仕様書 v0.1：https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU
+仕様書（v0.2）：https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU
 
 ## 素材
 
@@ -11,6 +11,21 @@
 | assets/sprites/witch/witch_cast.png | 魔女 詠唱 4コマ（1コマ 71×109、200ms） |
 | assets/source/ | 元の絵（1ドット約9pxの拡大版） |
 | tools/make_idle.py | 4コマ作成スクリプト |
+| assets/sprites/enemies/ | 敵の歩きアニメ（横一列のスプライトシート） |
+| assets/source/received_1130/ | 11/30に受け取った元画像（1〜7 魔女の顔グラなど、8〜13 敵、14 魔女の立ち絵） |
+| tools/seg.py, tools/build_enemy.py | 敵の元画像を切り分けて、白背景を消し、足元をそろえてシートにするスクリプト |
+| preview/enemy_preview.html | 敵と魔女を動かして見る確認ページ |
+
+### 敵スプライト（1コマのサイズ・コマ数・1コマの時間）
+
+| 敵 | ファイル | 1コマ | コマ数 | 時間 |
+| --- | --- | --- | --- | --- |
+| スライム（ザコ） | slime.png | 32×40 | 10 | 90ms |
+| 青い鳥（速い） | bird.png | 41×48 | 8 | 80ms |
+| イノシシ（速い） | boar.png | 68×48 | 12 | 70ms |
+| 宝箱オバケ | mimic.png | 44×52 | 10 | 100ms |
+| ゾンビ騎士（硬い） | knight.png | 62×72 | 6 | 140ms |
+| 魔王（ボス） | demon.png | 73×80 | 8 | 130ms |
 
 ### スプライトのルール
 
