@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>けいさんマギカ（バトル試作）</title>
+<title>けいさんマギカ</title>
 <style>
 @font-face{font-family:'MPR';src:url('../fonts/MPLUSRounded1c-ExtraBold.woff') format('woff');font-weight:800}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -12,6 +12,7 @@ body{font-family:'MPR',sans-serif;font-weight:800;color:#fff}
 #app{position:absolute;left:0;top:0;width:1366px;height:768px;transform-origin:0 0;overflow:hidden;background:#1b1626}
 #cv{position:absolute;left:0;top:0;width:1046px;height:768px}
 :root{--gold:#f3c969;--gold2:#a8762a;--ink:#1a1030}
+img{-webkit-user-drag:none}
 
 /* つやボタン：画像をのばすとつなぎ目にすき間や線が出るので、CSSでかく（まなびバトル 10/3 と同じ） */
 button{font-family:inherit;font-weight:800;color:#fff;cursor:pointer;outline:none;position:relative;
@@ -21,51 +22,86 @@ button{font-family:inherit;font-weight:800;color:#fff;cursor:pointer;outline:non
   box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ed),0 7px 10px rgba(0,0,0,.4);
   text-shadow:0 2px 0 #3a1470;transition:transform .05s,box-shadow .05s,filter .05s}
 button::before{content:'';position:absolute;left:10px;top:5px;width:10px;height:7px;border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none}
+button:hover:not(:disabled){filter:brightness(1.12)}
 button:active:not(:disabled),button.press{transform:translateY(3px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),0 1px 0 var(--ed),0 3px 5px rgba(0,0,0,.4);filter:brightness(1.2)}
 button:disabled{cursor:default;--b1:#4a4560;--b2:#3c3752;--b3:#312c46;--b4:#3a3550;color:#77708f;text-shadow:none}
 button:disabled::before{opacity:.3}
-/* 設定のえらぶボタン：えらんでいない＝紺で文字もうすく、えらんだ＝紫に金のふちと光 */
 .btn.opt:not(.on):not(:disabled){--b1:#323766;--b2:#262a52;--b3:#1d2044;--b4:#272b58;color:#9d93bd;text-shadow:0 2px 0 #0b0716}
 .btn.opt.on{--ed:#7a4f12;color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 #7a4f12,0 0 0 2px var(--gold),0 0 16px var(--gold)}
-.navy{--b1:#323766;--b2:#262a52;--b3:#1d2044;--b4:#272b58;color:#cdbde8}
+.gold{--b1:#ffe9a0;--b2:#f6c454;--b3:#e9a52a;--b4:#f3b744;--ed:#6a3a08;color:#3a1c00;text-shadow:0 1px 0 #fff6}
 .btn{width:200px;height:52px;font-size:21px}
 .frame{background:linear-gradient(#2c1d4ae8,#170f2ae8);border:2px solid var(--gold2);border-radius:14px;box-shadow:0 0 0 2px #0b0716,inset 0 0 0 1px #f3c96940,inset 0 2px 0 #ffffff18}
+.corner{position:absolute;left:12px;top:10px;width:120px;height:52px;font-size:20px;z-index:5}
 
-button:hover:not(:disabled){filter:brightness(1.12)}
+/* ===== UIの動き（決まった位置に着くまでは押せない：JSで pointer-events を止める） ===== */
+.a-l{animation:aL .45s cubic-bezier(.2,.9,.25,1.15) backwards}
+.a-r{animation:aR .45s cubic-bezier(.2,.9,.25,1.15) backwards}
+.a-u{animation:aU .45s cubic-bezier(.2,.9,.25,1.15) backwards}
+.a-d{animation:aD .45s cubic-bezier(.2,.9,.25,1.15) backwards}
+.a-pop{animation:aP .4s cubic-bezier(.2,.9,.3,1.4) backwards}
+.a-flip{animation:aF .5s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes aL{from{transform:translateX(-80px);opacity:0}}
+@keyframes aR{from{transform:translateX(80px);opacity:0}}
+@keyframes aU{from{transform:translateY(60px);opacity:0}}
+@keyframes aD{from{transform:translateY(-60px);opacity:0}}
+@keyframes aP{from{transform:scale(.5);opacity:0}}
+@keyframes aF{from{transform:perspective(600px) rotateY(100deg) scale(.7);opacity:0}}
 
-/* 上：一時停止と時間だけ */
-#pauseBtn{position:absolute;left:12px;top:10px;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+/* ===== バトル：上 ===== */
+#pauseBtn{position:absolute;z-index:13;left:12px;top:10px;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px}
 #pauseBtn i{display:block;width:8px;height:22px;border-radius:2px;background:#fff;box-shadow:0 2px 0 #3a1470}
 #timeBox{position:absolute;left:393px;top:10px;width:260px;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 8px}
 #vWave{width:104px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);background:linear-gradient(#ffe9a0,#e9b44c);border:2px solid #7a4f12}
 #vTime{font-size:34px;letter-spacing:1px;text-shadow:0 0 8px #b06cff,0 2px 0 #2a0f4a}
 
-/* 下：顔・ゲージ・スコア */
+/* ===== バトル：下 ===== */
 #hud{position:absolute;left:0;top:622px;width:1046px;height:146px;background:linear-gradient(#24163ef4,#0b0716f8);border-top:3px solid var(--gold2);box-shadow:0 -1px 0 #f3c96955,0 -8px 18px #0008}
 #face{position:absolute;left:14px;top:578px;width:172px;height:172px;border-radius:18px;overflow:hidden;border:3px solid var(--gold);background:radial-gradient(circle at 50% 40%,#6a46a0,#24163e);box-shadow:0 0 0 3px #0b0716,0 6px 14px #000a}
 #face img{width:166px;height:166px;display:block}
-#gauges{position:absolute;left:202px;top:640px;width:380px;height:110px;display:flex;flex-direction:column;justify-content:space-between}
-.gauge{height:30px;display:flex;align-items:center;gap:10px}
-.gauge img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 0 #0008)}
+#lvBadge{position:absolute;left:120px;top:712px;width:76px;height:46px;border-radius:12px;display:flex;align-items:baseline;justify-content:center;gap:2px;padding-top:4px;
+  background:linear-gradient(#ffe9a0,#e9a52a);border:3px solid #6a3a08;color:#3a1c00;box-shadow:0 3px 0 #6a3a08,0 0 10px #ffd35a88}
+#lvBadge small{font-size:15px}#lvBadge b{font-size:28px;line-height:32px}
+#lvBadge.up{animation:lvup .9s}
+@keyframes lvup{0%{transform:scale(1)}20%{transform:scale(1.45);filter:brightness(1.5)}100%{transform:scale(1)}}
+#gauges{position:absolute;left:210px;top:640px;width:352px;height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.gauge{height:30px;display:flex;align-items:center;gap:8px;border-radius:10px;padding:0 4px}
+.gauge img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 0 #0008)}
+.gauge span{width:86px;font-size:15px;color:#e6d8ff}
 .bar{position:relative;flex:1;height:18px;border-radius:9px;background:#0b0716;border:2px solid var(--gold2);box-shadow:inset 0 2px 3px #000c;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;transition:width .15s}
 .bar i::after{content:'';position:absolute;left:5px;right:5px;top:2px;height:4px;border-radius:2px;background:#ffffff70}
-.gauge em{width:64px;font-style:normal;font-size:16px;text-align:right;color:#f1e6ff;text-shadow:0 2px 0 #000}
+.gauge em{width:50px;font-style:normal;font-size:15px;text-align:right;color:#f1e6ff;text-shadow:0 2px 0 #000}
+.gauge.pulse .bar{animation:gp .45s}
+@keyframes gp{0%{box-shadow:0 0 0 #fff}30%{box-shadow:0 0 14px #fff,0 0 4px #fff;filter:brightness(1.6)}100%{box-shadow:inset 0 2px 3px #000c}}
 #gHP{background:linear-gradient(#ff9fb5,#e8406a 60%,#b0204a)}
 #gSP{background:linear-gradient(#ffe9a0,#f6b73c 60%,#c07810)}
 #gEX{background:linear-gradient(#b0f0ff,#38b8f0 60%,#1678b8)}
 .bar.full{border-color:var(--gold);box-shadow:0 0 10px var(--gold),inset 0 2px 3px #000c}
-.stat{position:absolute;top:640px;width:138px;height:110px;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:0}
-.stat span{width:100%;height:28px;line-height:28px;text-align:center;font-size:15px;color:#d9c8f5;background:#00000040;border-bottom:1px solid #f3c96940}
-.stat b{font-size:32px;height:52px;line-height:56px;color:#fff;text-shadow:0 0 8px #b06cff,0 2px 0 #2a0f4a}
-.stat small{font-size:15px;height:22px;color:var(--gold)}
+.stat{position:absolute;top:636px;width:224px;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;overflow:hidden}
+.stat span{font-size:15px;color:#d9c8f5;width:58px;flex-shrink:0;white-space:nowrap}
+.stat b{font-size:24px;white-space:nowrap;color:#fff;text-shadow:0 0 8px #b06cff,0 2px 0 #2a0f4a;flex:1;text-align:right}
+.stat small{font-size:15px;color:var(--gold);width:44px;text-align:right}
+#items{position:absolute;left:576px;top:696px;width:458px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.slot{width:30px;height:30px;border-radius:8px;border:2px solid var(--gold2);background:#0b0716;position:relative;display:flex;align-items:center;justify-content:center;cursor:help}
+.slot img{width:26px;height:26px;object-fit:contain}
+.slot b{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:linear-gradient(#ffe9a0,#e9a52a);color:#3a1c00;font-size:11px;line-height:16px;text-align:center;border:1px solid #6a3a08}
+.slot.spk{border-color:var(--gold);box-shadow:0 0 6px var(--gold)}
+.slot.empty{border-style:dashed;border-color:#4a3f66;background:#0b071666;cursor:default}
+.slot:not(.empty):hover{transform:scale(1.15);box-shadow:0 0 10px var(--gold)}
+#tip{position:absolute;left:576px;bottom:78px;width:458px;min-height:70px;padding:10px 14px;display:none;z-index:15;pointer-events:none}
+#tip.show{display:block}
+#tipName{font-size:18px;color:var(--gold);height:26px}
+#tipDesc{font-size:15px;line-height:22px;color:#e6d8ff}
 
-/* 右はし：テンキー */
+/* ===== バトル：右はし（テンキー） ===== */
 #pad{position:absolute;left:1046px;top:0;width:320px;height:768px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;
   background:linear-gradient(90deg,#0b0716,#1e1336 8%,#1e1336 92%,#0b0716);border-left:3px solid var(--gold2);box-shadow:-6px 0 18px #000a}
 #ansBox{width:296px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #ansBox .lb{font-size:15px;color:#d9c8f5;height:20px}
-#ansV{font-size:50px;height:64px;line-height:64px;letter-spacing:2px;white-space:nowrap;color:#fff;text-shadow:0 0 10px #b06cff}
+#ansV{font-size:50px;height:64px;display:flex;align-items:center;justify-content:center;letter-spacing:2px;white-space:nowrap;color:#fff;text-shadow:0 0 10px #b06cff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:26px;line-height:28px}
+.fr b{border-bottom:3px solid #fff;padding:0 6px;min-width:30px;text-align:center}
+.fr i{font-style:normal;min-width:30px;text-align:center}
 #ansBox.ok{border-color:var(--gold);box-shadow:0 0 22px var(--gold)}
 #ansBox.ng{border-color:#ff5a6a;animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
@@ -75,65 +111,140 @@ button:hover:not(:disabled){filter:brightness(1.12)}
 #keys .wide{grid-column:span 2;font-size:26px}
 #sp{width:296px;height:110px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:28px;border-radius:20px}
 #sp img{width:30px;height:48px}
+#sp small{font-size:15px;color:#d9c8f5;display:block}
 #sp:disabled img{opacity:.35;filter:grayscale(1)}
 #sp:disabled small{color:#77708f}
-#sp small{font-size:15px;color:#d9c8f5;display:block}
 #sp.ready{--b1:#ffd77a;--b2:#f3a93a;--b3:#e08a1a;--b4:#f0a030;--ed:#6a3a08;text-shadow:0 2px 0 #7a3a00;animation:glow 1s infinite}
 @keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 12px #ffd35a)}}
 
-/* かさねる画面 */
-.ov{position:absolute;inset:0;background:#07050dc8;display:none;align-items:center;justify-content:center}
+/* ===== かさねる画面 ===== */
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:10}
 .ov.show{display:flex}
+.dim{background:#07050dc8}
 .panel{display:flex;flex-direction:column;align-items:center}
 .panel h1{font-size:34px;height:48px;line-height:48px;color:#fff;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
-.panel h2{font-size:18px;color:#d9c8f5;height:26px;line-height:26px}
-#start .panel{width:960px;height:600px;padding:24px 0;justify-content:space-between}
-.grid4{display:grid;grid-template-columns:repeat(4,200px);grid-template-rows:repeat(2,52px);gap:12px}
-.row{display:flex;align-items:center;gap:12px;height:52px}
-.row .lb{width:140px;font-size:20px;color:#d9c8f5;text-align:right;padding-right:8px}
-.note{font-size:15px;color:#9d8fbd;height:20px}
-#goBtn{width:412px}
-#pause .panel{width:520px;height:260px;padding:32px 0;justify-content:space-between}
-#end .panel{width:640px;height:520px;padding:28px 0;justify-content:space-between}
-.stats{width:440px;display:flex;flex-direction:column;gap:6px}
-.stats div{height:34px;display:flex;justify-content:space-between;align-items:center;font-size:21px;border-bottom:1px solid #f3c96940}
-.stats div span{color:#d9c8f5}
-.btns{display:flex;gap:16px}
+.screen{background:#0d0818}
+.screen .bgimg{position:absolute;inset:0;width:1366px;height:768px;filter:brightness(.5) saturate(.9)}
+.heading{position:absolute;left:383px;top:10px;width:600px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
+
+/* タイトル */
+#logo{position:absolute;left:80px;top:96px;width:740px;text-align:left}
+#logo .t{font-size:96px;line-height:120px;letter-spacing:4px;background:linear-gradient(#ffffff 10%,#ffe9a0 45%,#f39ad8 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:3px #3a1470;filter:drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 18px #b06cffaa)}
+#logo .s{font-size:24px;color:#e6d8ff;margin-top:8px;text-shadow:0 2px 0 #000}
+#titleArt{position:absolute;left:860px;top:150px;width:440px;height:440px;border-radius:24px;border:4px solid var(--gold);box-shadow:0 0 0 4px #0b0716,0 0 40px #b06cff88;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+#titleBtns{position:absolute;left:100px;top:350px;width:400px;display:flex;flex-direction:column;gap:18px}
+#titleBtns button{width:400px;height:64px;font-size:26px}
+#fxRow{position:absolute;left:100px;top:620px;height:52px;display:flex;align-items:center;gap:12px}
+#fxRow .lb{width:120px;font-size:19px;color:#d9c8f5}
+#fxRow button{width:170px;height:48px;font-size:19px}
+#credit{position:absolute;right:20px;bottom:12px;font-size:14px;color:#9d8fbd}
+
+/* コース選択 */
+#courseGrid{position:absolute;left:50px;top:110px;width:1266px;height:530px;display:grid;grid-template-columns:repeat(4,300px);grid-template-rows:repeat(2,250px);gap:30px 22px}
+.cc{width:300px;height:250px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+.cc img{width:96px;height:96px;filter:drop-shadow(0 4px 0 #0008)}
+.cc .n{font-size:26px;height:36px;line-height:36px;margin-top:4px}
+.cc .g{font-size:15px;color:#cdbde8;height:20px}
+.cc .hs{margin-top:10px;width:250px;height:40px;border-radius:12px;background:#0b0716aa;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;color:#cdbde8}
+.cc .hs b{font-size:22px;color:var(--gold)}
+#courseNote{position:absolute;left:0;top:672px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* おはなし */
-#story{background:#07050d}
-#story .bgimg{position:absolute;inset:0;width:1366px;height:768px;filter:brightness(.55) saturate(.9)}
 #portrait{position:absolute;left:483px;top:110px;width:400px;height:400px;filter:drop-shadow(0 0 18px #000)}
-#msg{position:absolute;left:80px;top:500px;width:1206px;height:240px;padding:44px 40px 0}
-#who{position:absolute;left:24px;top:-26px;width:200px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink);
-  background:linear-gradient(#ffe9a0,#e9b44c);border:2px solid #7a4f12;border-radius:12px}
-#line{font-size:32px;line-height:52px;height:104px;color:#fff;text-shadow:0 2px 0 #000}
-#nextBtn{position:absolute;right:28px;bottom:22px}
-#skip{position:absolute;left:12px;top:10px;width:120px;height:52px;font-size:19px}
 #portrait.in{animation:pin .25s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#pause{backdrop-filter:blur(3px)}
+#msg{position:absolute;left:80px;top:500px;width:1206px;height:240px;padding:44px 40px 0}
+#who{position:absolute;left:24px;top:-26px;width:200px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink);background:linear-gradient(#ffe9a0,#e9b44c);border:2px solid #7a4f12;border-radius:12px}
+#line{font-size:32px;line-height:52px;height:104px;color:#fff;text-shadow:0 2px 0 #000}
+#nextBtn{position:absolute;right:28px;bottom:22px;width:240px}
 #pageNo{position:absolute;left:40px;bottom:34px;font-size:17px;color:#9d8fbd}
+
+/* レベルアップ・宝箱 */
+#pick{inset:70px 320px 152px 0;background:#07050dd0;flex-direction:column;gap:12px;border-radius:0 0 18px 18px;z-index:9}
+#pickHead{font-size:44px;height:54px;line-height:54px;background:linear-gradient(#fff 20%,#ffe9a0 60%,#f39ad8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a1470;filter:drop-shadow(0 4px 0 #1a0b3a)}
+#pickSub{font-size:19px;color:#e6d8ff;height:26px}
+#cards{display:flex;gap:24px;height:350px;align-items:center}
+.card{width:280px;height:340px;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+.card.chest{--ed:#e9b44c;--b1:#4a3060;--b2:#3a2450}
+@keyframes cin{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.card .no{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffe9a0,#e9a52a);color:#3a1c00;font-size:24px;line-height:40px;text-align:center;text-shadow:none;border:2px solid #6a3a08}
+.card img{width:104px;height:104px;filter:drop-shadow(0 6px 0 #0008)}
+.card .n{font-size:26px;height:38px;line-height:38px;margin-top:6px}
+.card .d{font-size:16px;line-height:24px;height:72px;color:#e6d8ff;text-align:center;width:250px}
+.card .lv{margin-top:8px;height:28px;display:flex;gap:8px;align-items:center;font-size:15px;color:#cdbde8}
+.card .lv i{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold2);background:#0b0716}
+.card .lv i.on{background:radial-gradient(#fff6c8,#f3b744);border-color:var(--gold);box-shadow:0 0 6px var(--gold)}
+#pickTimer{width:600px;height:30px;display:flex;align-items:center;gap:12px;font-size:17px;color:#e6d8ff}
+#pickTimer .bar{height:16px}
+#pickTimer i{background:linear-gradient(#ffe9a0,#e9a52a)}
+
+/* カットイン */
+#cutin{position:absolute;left:0;top:190px;width:1046px;height:220px;display:none;z-index:8;pointer-events:none;overflow:hidden}
+#cutin.show{display:block;animation:cband 1.2s forwards}
+@keyframes cband{0%{clip-path:inset(50% 0 50% 0)}12%{clip-path:inset(0 0 0 0)}82%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(50% 0 50% 0)}}
+#cutin .band{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#3a1470 0 22px,#4a1c8a 22px 44px);border-top:4px solid var(--gold);border-bottom:4px solid var(--gold)}
+#cutin img{position:absolute;left:40px;top:-110px;width:440px;height:440px;animation:cimg 1.2s forwards}
+@keyframes cimg{0%{transform:translateX(-500px)}18%{transform:translateX(0)}80%{transform:translateX(30px)}100%{transform:translateX(60px);opacity:0}}
+#cutName{position:absolute;left:470px;top:50px;width:560px;font-size:56px;line-height:70px;background:linear-gradient(#fff 20%,#ffe9a0 60%,#f39ad8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #2a0f4a;filter:drop-shadow(0 4px 0 #1a0b3a);animation:cname 1.2s forwards}
+#cutLv{position:absolute;left:470px;top:126px;font-size:34px;color:var(--gold);text-shadow:0 3px 0 #2a0f4a;animation:cname 1.2s forwards}
+@keyframes cname{0%{transform:translateX(600px)}22%{transform:translateX(0)}100%{transform:translateX(-20px)}}
+
+/* チュートリアル */
+#tutBox{position:absolute;left:120px;top:76px;width:806px;height:150px;display:none;z-index:12;padding:16px 20px 16px 140px}
+#tutBox.show{display:block}
+#tutBox img{position:absolute;left:14px;top:14px;width:116px;height:116px;border-radius:12px;border:2px solid var(--gold)}
+#tutText{font-size:22px;line-height:34px;height:102px;text-shadow:0 2px 0 #000}
+#tutNext{position:absolute;right:14px;bottom:12px;width:170px;height:44px;font-size:18px}
+#tutQuit{display:none}
+#tutQuit.show{display:block}
+.hl{z-index:11 !important;box-shadow:0 0 0 4px var(--gold),0 0 26px var(--gold) !important;animation:hlp 1s infinite;border-radius:12px}
+@keyframes hlp{50%{box-shadow:0 0 0 4px #fff,0 0 36px var(--gold)}}
+
+/* ていし・リザルト */
+#pause{background:#07050df4;z-index:20}
+#pause .panel{width:560px;height:280px;padding:36px 0;justify-content:space-between}
+#end .panel{width:1100px;height:620px;position:relative;padding:0}
+#endArt{position:absolute;left:40px;top:150px;width:320px;height:320px;display:flex;align-items:flex-end;justify-content:center}
+#endArt img{max-width:320px;max-height:320px}
+#endArt.win img{border-radius:20px;border:4px solid var(--gold);box-shadow:0 0 30px #ffd35a88}
+#endTitle{position:absolute;left:0;top:26px;width:1100px;text-align:center;font-size:52px;height:64px;line-height:64px;background:linear-gradient(#fff 20%,#ffe9a0 60%,#f39ad8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a1470}
+#endCourse{position:absolute;left:0;top:96px;width:1100px;text-align:center;font-size:18px;color:#cdbde8;height:24px}
+#endScore{position:absolute;left:400px;top:140px;width:640px;height:90px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+#endScore span{font-size:22px;color:#d9c8f5}
+#endScore b{font-size:56px;color:#fff;text-shadow:0 0 12px #b06cff,0 3px 0 #2a0f4a}
+#newRec{position:absolute;left:840px;top:116px;width:200px;height:40px;border-radius:20px;display:none;align-items:center;justify-content:center;font-size:20px;color:#3a1c00;background:linear-gradient(#ffe9a0,#e9a52a);border:2px solid #6a3a08;animation:rec .8s infinite}
+#newRec.show{display:flex}
+@keyframes rec{50%{transform:scale(1.08);box-shadow:0 0 20px #ffd35a}}
+#hiLine{position:absolute;left:424px;top:236px;width:592px;height:24px;font-size:17px;color:#cdbde8;text-align:right}
+.stats{position:absolute;left:400px;top:270px;width:640px;height:220px;display:grid;grid-template-columns:repeat(2,310px);grid-auto-rows:66px;gap:11px 20px}
+.stats div{display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;font-size:20px}
+.stats div span{color:#d9c8f5;font-size:17px}
+#endBtns{position:absolute;left:0;top:530px;width:1100px;display:flex;justify-content:center;gap:24px}
+#endBtns button{width:260px;height:60px;font-size:24px}
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="cv" width="1046" height="768"></canvas>
 
+  <!-- バトル -->
   <button id="pauseBtn" aria-label="一時停止"><i></i><i></i></button>
+  <button id="tutQuit" class="corner">やめる</button>
   <div id="timeBox" class="frame"><div id="vWave">WAVE 1</div><b id="vTime">1:00</b></div>
-
   <div id="hud"></div>
   <div id="face"><img id="faceImg" alt=""></div>
+  <div id="lvBadge"><small>Lv.</small><b id="vLvB">1</b></div>
   <div id="gauges">
-    <div class="gauge"><img id="icHP" alt=""><div class="bar"><i id="gHP"></i></div><em id="tHP"></em></div>
-    <div class="gauge"><img id="icSP" alt=""><div class="bar" id="bSP"><i id="gSP"></i></div><em id="tSP"></em></div>
-    <div class="gauge"><img id="icEX" alt=""><div class="bar"><i id="gEX"></i></div><em id="tEX"></em></div>
+    <div class="gauge" id="rowHP"><img id="icHP" alt=""><span>たいりょく</span><div class="bar"><i id="gHP"></i></div><em id="tHP"></em></div>
+    <div class="gauge" id="rowSP"><img id="icSP" alt=""><span>ひっさつ</span><div class="bar" id="bSP"><i id="gSP"></i></div><em id="tSP"></em></div>
+    <div class="gauge" id="rowEX"><img id="icEX" alt=""><span>けいけんち</span><div class="bar"><i id="gEX"></i></div><em id="tEX"></em></div>
   </div>
-  <div class="stat frame" style="left:600px"><span>スコア</span><b id="vScore">0</b><small></small></div>
-  <div class="stat frame" style="left:748px"><span>コンボ</span><b id="vCombo">0</b><small id="vMult"></small></div>
-  <div class="stat frame" style="left:896px"><span>レベル</span><b id="vLv">1</b><small></small></div>
-
+  <div class="stat frame" style="left:576px"><span>スコア</span><b id="vScore">0</b><small></small></div>
+  <div class="stat frame" style="left:810px"><span>コンボ</span><b id="vCombo">0</b><small id="vMult"></small></div>
+  <div id="items" class="frame"></div>
+  <div id="tip" class="frame"><div id="tipName"></div><div id="tipDesc"></div></div>
   <div id="pad">
     <div id="ansBox" class="frame"><div class="lb">こたえ（Enterでけってい）</div><div id="ansV"></div></div>
     <div id="keys">
@@ -145,36 +256,71 @@ button:hover:not(:disabled){filter:brightness(1.12)}
     </div>
     <button id="sp" disabled><img id="icSP2" alt=""><span>ひっさつ<small>Spaceキー</small></span></button>
   </div>
+  <div id="cutin"><div class="band"></div><img id="cutImg" alt=""><div id="cutName"></div><div id="cutLv"></div></div>
 
-  <div id="start" class="ov show"><div class="panel frame">
-    <h1>けいさんマギカ　バトル試作</h1>
-    <h2>コース</h2>
-    <div class="grid4" id="courseBtns"></div>
-    <div class="note">小数・分数のコースは、つぎの試作で作ります</div>
-    <div class="row"><div class="lb">スタート</div><button class="btn opt" data-st="0">WAVE 1から</button><button class="btn opt" data-st="60">WAVE 2から</button><button class="btn opt" data-st="120">WAVE 3から</button></div>
-    <div class="row"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button><div style="width:200px"></div></div>
-    <div class="row"><button class="btn" id="goBtn">はじめる（Enter）</button><button class="btn" id="storyBtn">おはなし</button></div>
-    <div class="note">BGM：MusMus　効果音：効果音ラボ　魔法陣の一部：いらすとや</div>
+  <!-- チュートリアル -->
+  <div id="tutBox" class="frame"><img id="tutFace" alt=""><div id="tutText"></div><button id="tutNext">つぎへ（Enter）</button></div>
+
+  <!-- レベルアップ・宝箱 -->
+  <div id="pick" class="ov">
+    <div id="pickHead">LEVEL UP</div>
+    <div id="pickSub"></div>
+    <div id="cards"></div>
+    <div id="pickTimer"><span id="pickSec">20</span><div class="bar"><i id="pickBar"></i></div></div>
+  </div>
+
+  <!-- ていし -->
+  <div id="pause" class="ov dim"><div class="panel frame">
+    <h1>ていし中</h1>
+    <div style="display:flex;gap:16px"><button class="btn" id="resume">つづける</button><button class="btn" id="quit">コースをえらぶ</button></div>
   </div></div>
 
-  <div id="story" class="ov">
+  <!-- リザルト -->
+  <div id="end" class="ov dim"><div class="panel frame">
+    <div id="endTitle">クリア</div><div id="endCourse"></div>
+    <div id="endArt"><img id="endImg" alt=""></div>
+    <div id="endScore" class="frame"><span>スコア</span><b id="vEndScore">0</b></div>
+    <div id="newRec">NEW RECORD</div>
+    <div id="hiLine"></div>
+    <div class="stats" id="stats"></div>
+    <div id="endBtns"><button id="again">もういちど</button><button id="toCourse">コースをえらぶ</button></div>
+  </div></div>
+
+  <!-- おはなし -->
+  <div id="story" class="ov screen">
     <img class="bgimg" id="storyBg" alt="">
     <img id="portrait" alt="">
-    <button id="skip">スキップ</button>
+    <button id="skip" class="corner">スキップ</button>
     <div id="msg" class="frame"><div id="who"></div><div id="line"></div><div id="pageNo"></div><button class="btn" id="nextBtn">つぎへ（Enter）</button></div>
   </div>
 
-  <div id="pause" class="ov"><div class="panel frame">
-    <h1>ていし中</h1>
-    <div class="btns"><button class="btn" id="resume">つづける</button><button class="btn" id="quit">やめる</button></div>
+  <!-- あそびかた、見る？ -->
+  <div id="tutAsk" class="ov dim"><div class="panel frame" style="width:640px;height:300px;padding:30px 0;justify-content:space-between">
+    <h1>あそびかた、見る？</h1>
+    <div style="font-size:19px;color:#d9c8f5">まじょが じっさいに やってみせるよ（いつでも やめられるよ）</div>
+    <div style="display:flex;gap:16px"><button class="btn gold" id="askYes">みる</button><button class="btn" id="askNo">みない</button></div>
   </div></div>
 
-  <div id="end" class="ov"><div class="panel frame">
-    <h1 id="endTitle">クリア</h1>
-    <div class="stats" id="stats"></div>
-    <div class="btns"><button class="btn" id="again">もういちど</button><button class="btn" id="toStart">せっていへ</button></div>
-  </div></div>
+  <!-- コース選択 -->
+  <div id="course" class="ov screen">
+    <img class="bgimg" id="courseBg" alt="">
+    <button id="courseBack" class="corner">もどる</button>
+    <div class="heading">コースをえらぶ</div>
+    <div id="courseGrid"></div>
+    <div id="courseNote">クリックか、1〜8のキーでえらべるよ</div>
+  </div>
+
+  <!-- タイトル -->
+  <div id="title" class="ov screen show">
+    <img class="bgimg" id="titleBg" alt="">
+    <div id="logo"><div class="t">けいさんマギカ</div><div class="s">けいさんで まものを ふきとばせ！</div></div>
+    <img id="titleArt" alt="">
+    <div id="titleBtns"><button class="gold" id="tStart">はじめる（Enter）</button><button id="tHow">あそびかた</button><button id="tStory">おはなし</button></div>
+    <div id="fxRow"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
+    <div id="credit">BGM：MusMus　効果音：効果音ラボ　魔法陣の一部：いらすとや　絵：K.nom</div>
+  </div>
 </div>
+<script src="questions.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -14,8 +14,10 @@ def inline(text):
     return re.sub(r"(['\"])(\.\./[^'\"]+\.(?:png|woff|mp3))\1", rep, text)
 
 html = (SRC / 'index.html').read_text(encoding='utf-8')
-js = inline((SRC / 'game.js').read_text(encoding='utf-8'))
-html = inline(html).replace('<script src="game.js"></script>', '<script>\n' + js + '\n</script>')
+html = inline(html)
+for name in re.findall(r'<script src="([^"]+)"></script>', html):
+    code = inline((SRC / name).read_text(encoding='utf-8'))
+    html = html.replace(f'<script src="{name}"></script>', '<script>\n' + code + '\n</script>')
 out = ROOT / 'dist' / 'keisan-magica.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding='utf-8')
