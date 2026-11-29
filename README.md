@@ -1,7 +1,9 @@
 # けいさんマギカ
 
 計算問題に答えて敵の大群をまとめて吹き飛ばす、5分間スコアアタックの学習ゲーム。
-仕様書（v0.2）：https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU
+仕様書（v0.3）：docs/spec.md（原本：https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU）
+
+新しいチャットで続けるときは、まず HANDOFF.md を読む。
 
 ## 素材
 
@@ -11,6 +13,7 @@
 | assets/sprites/witch/witch_cast.png | 魔女 詠唱 4コマ（1コマ 71×109、200ms） |
 | assets/source/ | 元の絵（1ドット約9pxの拡大版） |
 | tools/make_idle.py | 4コマ作成スクリプト |
+| assets/sprites/items/gem.png | 経験値ジェム（24×25） |
 | assets/sprites/enemies/ | 敵の歩きアニメ（横一列のスプライトシート） |
 | assets/source/received_1130/ | 11/30に受け取った元画像（1〜7 魔女の顔グラなど、8〜13 敵、14 魔女の立ち絵） |
 | tools/seg.py, tools/build_enemy.py | 敵の元画像を切り分けて、白背景を消し、足元をそろえてシートにするスクリプト |
