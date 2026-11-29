@@ -4,7 +4,7 @@
 
 ## いまの状態
 
-- 仕様書 v0.3 は確定ずみ（docs/spec.md。原本は Claude Docs https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU ）
+- 仕様書 v0.4 は確定ずみ（docs/spec.md が正。v0.3までの原本は Claude Docs https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU ）
 - バトル1画面の試作ができた（次にやることの1）。src/index.html と src/game.js
   - 敵が左右と奥から歩いてくる・式プレート（重なったら上にずらす・画面から切れない）・答えの入力（キーボード／画面テンキー）
   - 同じ答えの敵ぜんぶに光弾 → 爆発 → 爆風でまわりを巻きこむチェーン・「CHAIN ×n」・ヒットストップ・画面ゆれ
@@ -13,15 +13,18 @@
   - 5分の移り変わり（敵の種類・群れの大きさ・問題の難しさ）、WARNING→魔王、ラスト10秒カウントダウン
   - コースは整数の5つだけ（たし算1・たし算2・九九・2けた×1けた・わり算）。小数・分数は未実装
   - 試作用の設定画面（コース・背景・開始時間 0:00/2:00/4:22・エフェクトひかえめ）。本番のタイトル・コース選択は4で作る
-- 効果音はまだ仮（WebAudioの合成音。game.js の SE を差しかえる）
-  - まなびバトル2の画像と効果音は、非公開リポジトリ nochi-jpg/manabi-battle-assets に入っている。新しいチャットでは、このリポジトリも追加してよいと最初に伝えること
+- v0.4で入れたもの（11/30）：おはなし4ページ（王さま・まじょ、初回の「はじめる」で自動、設定画面の「おはなし」でも）、テンキーを右はしに縦長（パソコンのテンキーの並び）、答えを魔女の頭上に表示、紫のつやボタン・ゲージのアイコン・金のふちの枠、効果音とBGM（ファイル）、爆発の閃光・ヒットの星・範囲そのままの爆風の輪、ねらった敵の足元に爆風の範囲の輪、ビームのため→発射、二重の魔法陣、グラデーションの文字
+- 調整：敵は左右の端からだけ・群れは間をあける、光弾を速く、敵の速さ0.65倍、爆風は半径16から（レベルごとに＋4・上限40・威力1。強化カードができたら置きかえ）
+- ユーザーの声：バランスはおいおい調整。アイテムのアイコンに学校っぽいもの（文房具・給食・ランドセルなど）は使わない
+- 素材のリポジトリ：nochi-jpg/manabi-battle-assets（まなびバトルの素材。ユーザーはnochi-jpg配下のリポジトリの使用をすべて許可ずみ）。まなびバトル2のアイテムの絵（images/item2/i001〜131、K.nomさん作）は強化カード・アイテム・必殺技のアイコンに使える
 - スライム・宝箱オバケの絵にもとからあった影を消した（tools/clean_jump_shadow.py。コマごとの跳ぶ高さは game.js の EN.jump）
 - 経験値ジェムの黒い背景を透明にした（tools/fix_gem_bg.py）
 
 ## 試作のビルドと確認
 
-1. 非公開リポジトリ keisan-magica-assets の backgrounds/ から bg_day.png・bg_evening.png・bg_night.png を assets_licensed/backgrounds/ にコピー
-2. `python3 tools/build_html.py` → dist/keisan-magica.html（画像・フォント入りの1ファイル。約1.9MB。dist/ は .gitignore）
+1. 非公開リポジトリ keisan-magica-assets の backgrounds/ の bg_day.png・bg_evening.png・bg_night.png を assets_licensed/backgrounds/ に、licensed/ の ui・se・bgm を assets_licensed/ にコピー
+2. `python3 tools/build_html.py` → dist/keisan-magica.html（画像・フォント・音入りの1ファイル。約5.1MB。dist/ は .gitignore）
+- おはなしの顔グラは tools/make_story.py で作る（assets/sprites/story/、400×400）
 - フォントは M PLUS Rounded 1c ExtraBold（まなびバトル2の、使う字だけにしぼった版。fonts/、OFL）
 - 確認用：ブラウザのコンソールで window.__km.S（バトルの状態）が見られる
 - 素材は、魔女・敵6体・顔グラ・魔法陣・経験値ジェム・背景がそろった（docs/spec.md の「グラフィック」）
