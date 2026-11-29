@@ -201,9 +201,10 @@ function spawnGroup() {
     S.enemies.push(e);
   }
 }
+let enemyId = 0;
 function mkEnemy(k, a, q) {
   const def = EN[k];
-  return { k, a, q, x: 0, y: 0, hp: def.hp, hpMax: def.hp, ofs: ri(0, 999), fade: 1, kb: 0, kby: 0, white: 0, dead: false, flip: false, wob: rnd(0, 6.28) };
+  return { id: ++enemyId, k, a, q, x: 0, y: 0, hp: def.hp, hpMax: def.hp, ofs: ri(0, 999), fade: 1, kb: 0, kby: 0, white: 0, dead: false, flip: false, wob: rnd(0, 6.28) };
 }
 function spawnBoss() {
   const q = newAnswer(1, activeAnswers()); const e = mkEnemy('demon', String(q.a), pick(q.ex));
@@ -469,7 +470,9 @@ function plates(list) {
     const def = EN[e.k], tw = Math.ceil(g.measureText(e.q).width) + 10, h = def.hpMax > 1 ? 20 : 16;
     ps.push({ e, x: Math.round(e.x - tw / 2), y: Math.round(e.y - (def.fly || 0) - def.h - h - 2), w: tw, h, boss: def.boss });
   }
-  ps.sort((a, b) => b.y - a.y);
+  // 重なったときにずらす順番は、出てきた順（古い敵が先）で固定する。
+  // 足元のyの順にすると、ほぼ同じ高さの2体の順番が毎フレーム入れかわり、式がちらつく
+  ps.sort((a, b) => a.e.id - b.e.id);
   const placed = [];
   for (const p of ps) {
     for (let n = 0, moved = true; moved && n < 24; n++) { moved = false; for (const q of placed) if (p.x < q.x + q.w + 2 && p.x + p.w + 2 > q.x && p.y < q.y + q.h + 2 && p.y + p.h + 2 > q.y) { p.y = q.y - p.h - 2; moved = true; } }
