@@ -29,12 +29,12 @@ for (const k in SRC) { IMG[k] = new Image(); IMG[k].src = SRC[k]; }
 
 // 敵：w,h=1コマ, n=コマ数, ms=1コマの時間, sp=速さ(px/秒), shw=影の幅, jump=コマごとの跳ぶ高さ（tools/clean_jump_shadow.py）
 const EN = {
-  slime:  { w: 32, h: 40, n: 10, ms: 90,  hp: 1, sp: 18, score: 10,   dmg: 1, shw: 26, jump: [0,0,3,9,16,12,3,0,0,0] },
-  bird:   { w: 31, h: 48, n: 8,  ms: 80,  hp: 1, sp: 34, score: 30,   dmg: 1, shw: 16, fly: 34 },
-  boar:   { w: 69, h: 48, n: 12, ms: 70,  hp: 1, sp: 36, score: 30,   dmg: 1, shw: 52 },
-  mimic:  { w: 44, h: 52, n: 10, ms: 100, hp: 1, sp: 16, score: 30,   dmg: 1, shw: 30, jump: [0,0,0,10,14,11,0,0,0,0] },
-  knight: { w: 62, h: 72, n: 6,  ms: 140, hp: 3, sp: 12, score: 30,   dmg: 2, shw: 36 },
-  demon:  { w: 73, h: 80, n: 8,  ms: 130, hp: 8, sp: 9,  score: 1000, dmg: 3, shw: 48, boss: true },
+  slime:  { w: 32, h: 40, n: 10, ms: 90,  hp: 1, sp: 12, score: 10,   dmg: 1, shw: 26, jump: [0,0,3,9,16,12,3,0,0,0] },
+  bird:   { w: 31, h: 48, n: 8,  ms: 80,  hp: 1, sp: 22, score: 30,   dmg: 1, shw: 16, fly: 34 },
+  boar:   { w: 69, h: 48, n: 12, ms: 70,  hp: 1, sp: 23, score: 30,   dmg: 1, shw: 52 },
+  mimic:  { w: 44, h: 52, n: 10, ms: 100, hp: 1, sp: 10, score: 30,   dmg: 1, shw: 30, jump: [0,0,0,10,14,11,0,0,0,0] },
+  knight: { w: 62, h: 72, n: 6,  ms: 140, hp: 3, sp: 8, score: 30,   dmg: 2, shw: 36 },
+  demon:  { w: 73, h: 80, n: 8,  ms: 130, hp: 8, sp: 6,  score: 1000, dmg: 3, shw: 48, boss: true },
 };
 const WITCH = { w: 71, h: 109, n: 4, ms: 200 };
 const SHADOW = { // 影の色・濃さ・横の長さ（背景に合わせる）
@@ -167,12 +167,10 @@ function spawnGroup() {
   if (S.enemies.length + n > 34) return;
   const q = chooseAnswer(ph, d); if (!q) return;
   const ex = shuffle(q.ex.slice());
-  const r = Math.random(), side = r < ph.top ? 0 : r < ph.top + (1 - ph.top) / 2 ? -1 : 1;
-  const baseX = side === 0 ? (Math.random() < .5 ? rnd(60, 230) : rnd(450, 620)) : 0;
+  const side = Math.random() < .5 ? -1 : 1; // 出現は必ず左右の画面の端から
   for (let i = 0; i < n; i++) {
     const e = mkEnemy(k, String(q.a), ex[i % ex.length]);
-    if (side === 0) { e.x = baseX + rnd(-40, 40); e.y = BT + rnd(0, 10); e.fade = 0; }
-    else { e.x = side < 0 ? -24 - i * 26 - rnd(0, 10) : W + 24 + i * 26 + rnd(0, 10); e.y = rnd(BT, BB); }
+    e.x = side < 0 ? -24 - i * 26 - rnd(0, 10) : W + 24 + i * 26 + rnd(0, 10); e.y = rnd(BT, BB);
     S.enemies.push(e);
   }
 }
@@ -182,7 +180,7 @@ function mkEnemy(k, a, q) {
 }
 function spawnBoss() {
   const q = newAnswer(1, activeAnswers()); const e = mkEnemy('demon', String(q.a), pick(q.ex));
-  e.x = WX; e.y = BT; e.fade = 0; S.enemies.push(e);
+  e.x = Math.random() < .5 ? -40 : W + 40; e.y = (BT + BB) / 2; S.enemies.push(e);
 }
 
 // ---------- 入力 ----------
@@ -198,7 +196,7 @@ function press(k) {
 function submit() {
   if (!S.input || S.special) return;
   const v = String(parseInt(S.input, 10)); S.input = ''; S.tries++;
-  const targets = S.enemies.filter(e => !e.dead && e.a === v && e.x > -10 && e.x < W + 10 && e.fade > .6);
+  const targets = S.enemies.filter(e => !e.dead && !e.lock && e.a === v && e.x > -10 && e.x < W + 10 && e.fade > .6);
   const ans = $('answer');
   ans.classList.remove('ok', 'ng'); void ans.offsetWidth;
   if (!targets.length) { // ミス
@@ -217,7 +215,8 @@ function submit() {
   targets.forEach((e, i) => {
     const sx = WX + 20 * S.faceDir, sy = WY - 84;
     const ang = -Math.PI / 2 + rnd(-1.1, 1.1);
-    S.bullets.push({ x: sx, y: sy, vx: Math.cos(ang) * 140, vy: Math.sin(ang) * 140, e, wait: i * .03, cast, life: 3 });
+    S.bullets.push({ x: sx, y: sy, vx: Math.cos(ang) * 320, vy: Math.sin(ang) * 320, e, wait: i * .012, cast, life: 1.2 });
+    e.lock = (e.lock || 0) + 1;
   });
 }
 
@@ -384,12 +383,12 @@ function updateBullets(dt) {
     b.life -= dt;
     const e = b.e, tx = e.x, ty = e.y - (EN[e.k].fly || 0) - EN[e.k].h * .5;
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1;
-    const sp = Math.hypot(b.vx, b.vy), want = Math.min(620, sp + 900 * dt);
-    b.vx += (dx / d * want - b.vx) * Math.min(1, dt * 9); b.vy += (dy / d * want - b.vy) * Math.min(1, dt * 9);
+    const sp = Math.hypot(b.vx, b.vy), want = Math.min(1400, sp + 3000 * dt);
+    b.vx += (dx / d * want - b.vx) * Math.min(1, dt * 14); b.vy += (dy / d * want - b.vy) * Math.min(1, dt * 14);
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (!opt.low && S.parts.length < PMAX()) S.parts.push({ x: b.x, y: b.y, vx: rnd(-10, 10), vy: rnd(-10, 10), l: .25, m: .25, c: '#e0b3ff', s: 2, g: 0 });
     if (e.dead) { b.gone = true; continue; }
-    if (d < 7 || b.life <= 0) { b.gone = true; hit(e, Math.max(1, Math.floor(S.atk * mult(S.combo))), b.cast, 0); }
+    if (d < 12 || b.life <= 0) { b.gone = true; e.lock = Math.max(0, (e.lock || 1) - 1); hit(e, Math.max(1, Math.floor(S.atk * mult(S.combo))), b.cast, 0); }
   }
   S.bullets = S.bullets.filter(b => !b.gone);
 }
@@ -444,8 +443,9 @@ function plates(list) {
   for (const p of placed) {
     g.globalAlpha = p.e.fade;
     g.fillStyle = 'rgba(20,14,32,.9)'; g.fillRect(p.x, p.y, p.w, p.h);
-    g.strokeStyle = p.boss ? '#ffd35a' : '#e0b3ff'; g.lineWidth = 1; g.strokeRect(p.x + .5, p.y + .5, p.w - 1, p.h - 1);
-    g.fillStyle = '#fff'; g.fillText(p.e.q, p.x + p.w / 2, p.y + 8.5);
+    if (p.e.lock) { g.fillStyle = 'rgba(255,211,90,.9)'; g.fillRect(p.x, p.y, p.w, p.h); }
+    g.strokeStyle = p.boss || p.e.lock ? '#ffd35a' : '#e0b3ff'; g.lineWidth = 1; g.strokeRect(p.x + .5, p.y + .5, p.w - 1, p.h - 1);
+    g.fillStyle = p.e.lock ? '#2a1a00' : '#fff'; g.fillText(p.e.q, p.x + p.w / 2, p.y + 8.5);
     if (p.e.hpMax > 1) { // のこりHPの目もり
       const n = p.e.hpMax, bw = Math.min(6, (p.w - 8) / n - 1), sx = p.x + p.w / 2 - (n * (bw + 1) - 1) / 2;
       for (let i = 0; i < n; i++) { g.fillStyle = i < p.e.hp ? '#ff6f7d' : '#4a3f66'; g.fillRect(sx + i * (bw + 1), p.y + p.h - 4, bw, 2); }
@@ -561,7 +561,7 @@ function startGame() {
   audio(); newGame(); uiCache = {}; mode = 'play';
   $('start').classList.remove('show'); $('end').classList.remove('show'); $('pause').classList.remove('show');
   for (let i = 0; i < 2; i++) spawnGroup();
-  S.enemies.forEach(e => { if (e.x < 0) e.x += 120; else if (e.x > W) e.x -= 120; });
+  S.enemies.forEach(e => { if (e.x < 0) e.x = Math.min(e.x + 40, -12); else e.x = Math.max(e.x - 40, W + 12); }); // 画面のすぐ外から
 }
 function endGame(clear) {
   mode = 'end';
