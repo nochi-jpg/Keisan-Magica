@@ -170,7 +170,9 @@ function spawnGroup() {
   const side = Math.random() < .5 ? -1 : 1; // 出現は必ず左右の画面の端から
   for (let i = 0; i < n; i++) {
     const e = mkEnemy(k, String(q.a), ex[i % ex.length]);
-    e.x = side < 0 ? -24 - i * 26 - rnd(0, 10) : W + 24 + i * 26 + rnd(0, 10); e.y = rnd(BT, BB);
+    // 群れは間をあけて、奥行きの帯いっぱいにばらす（端でかたまらないように）
+    const gap = 36 + rnd(0, 22);
+    e.x = side < 0 ? -24 - i * gap : W + 24 + i * gap; e.y = BT + (BB - BT) * ((i + rnd(.15, .85)) / n);
     S.enemies.push(e);
   }
 }
@@ -247,7 +249,7 @@ function kill(e, cast, depth) {
   burst(e.x, cy, opt.low ? 8 : 22, ['#ffd35a', '#ff9a3c', '#ffffff', '#ff6fa8']);
   shards(e.x, cy, opt.low ? 3 : 8);
   se('boom');
-  S.rings.push({ x: e.x, y: e.y, t: 0, r: 34, c: chainColor(cast.kills) });
+  S.rings.push({ x: e.x, y: e.y, t: 0, r: blastR(), c: chainColor(cast.kills) });
   S.gems.push({ x: e.x, y: e.y - 4, y0: e.y - 4, t: 0, vx: rnd(-30, 30), vy: -60 });
   if (cast.kills >= 2) {
     S.shake = Math.min(6, S.shake + .6 + cast.kills * .15);
@@ -258,7 +260,8 @@ function kill(e, cast, depth) {
   } else S.shake = Math.min(6, S.shake + .8);
   if (def.boss) { S.shake = 8; S.white = .6; bigText('まおうを たおした', W / 2, 140, '#ffd35a', 30, 2); }
   // 爆風：まわりの敵を巻きこむ（少しおくれて連鎖）
-  const R = 34, dmg = S.special ? 0 : Math.max(1, Math.floor(S.atk * m));
+  // 爆風：はじめは小さく、レベルで広がる（強化カードができたら「ばくふう拡大」に置きかえる）。威力は1で、硬い敵には何回か必要
+  const R = blastR(), dmg = 1;
   if (!S.special) setTimeout(() => {
     if (!S || mode !== 'play') return;
     for (const o of S.enemies) {
@@ -268,6 +271,7 @@ function kill(e, cast, depth) {
     }
   }, 110);
 }
+const blastR = () => Math.min(40, 16 + (S.lv - 1) * 4);
 const chainColor = n => n >= 20 ? `hsl(${(performance.now() / 4) % 360},100%,65%)` : n >= 10 ? '#ff5ad2' : n >= 5 ? '#ff9a3c' : '#ffe27a';
 
 // ---------- 必殺技（ビーム） ----------
