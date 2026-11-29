@@ -1,0 +1,22 @@
+"""src/ を1つのHTMLにまとめる（画像・フォント・JSを中に入れる）。
+使い方: python3 tools/build_html.py  → dist/keisan-magica.html
+背景は assets_licensed/backgrounds/ に、非公開リポジトリ keisan-magica-assets の backgrounds/ から bg_day.png・bg_evening.png・bg_night.png をコピーしておく。
+"""
+import base64, re, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / 'src'
+MIME = {'.png': 'image/png', '.woff': 'font/woff'}
+
+def inline(text):
+    def rep(m):
+        f = (SRC / m.group(2)).resolve()
+        return m.group(1) + f'data:{MIME[f.suffix]};base64,' + base64.b64encode(f.read_bytes()).decode() + m.group(1)
+    return re.sub(r"(['\"])(\.\./[^'\"]+\.(?:png|woff))\1", rep, text)
+
+html = (SRC / 'index.html').read_text(encoding='utf-8')
+js = inline((SRC / 'game.js').read_text(encoding='utf-8'))
+html = inline(html).replace('<script src="game.js"></script>', '<script>\n' + js + '\n</script>')
+out = ROOT / 'dist' / 'keisan-magica.html'
+out.parent.mkdir(exist_ok=True)
+out.write_text(html, encoding='utf-8')
+print(out, f'{out.stat().st_size / 1024 / 1024:.2f} MB')
