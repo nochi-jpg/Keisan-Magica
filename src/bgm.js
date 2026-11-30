@@ -83,7 +83,7 @@ CANDS.forEach((c, i) => {
   const pass = harm => c.mel.map((m, j) => ({ ch: c.ch[j], mel: m, harm, crash: j === 0, fill: j === 7 }));
   SONGS['m' + (i + 1)] = { bpm: 168, intro: SONGS.battle.intro, loop: [...pass(false), ...pass(true)] };
 });
-const CHORD = { Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], G: ['G', 'B', 'D'], Em: ['E', 'G', 'B'], E: ['E', 'G#', 'B'], Dm: ['D', 'F', 'A'], C: ['C', 'E', 'G'] };
+const CHORD = { A: ['A', 'C#', 'E'], D: ['D', 'F#', 'A'], Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], G: ['G', 'B', 'D'], Em: ['E', 'G', 'B'], E: ['E', 'G#', 'B'], Dm: ['D', 'F', 'A'], C: ['C', 'E', 'G'] };
 const SCALE = [9, 11, 0, 2, 4, 5, 7, 8];   // （D# F# は ハモリでは よけて 3度下を さがす）   // イ短調（G# も入れる）
 const third = m => { for (const d of [3, 4, 5]) if (SCALE.includes((m - d + 120) % 12)) return m - d; return m - 3; };   // 3度下のハモリ
 
@@ -189,7 +189,8 @@ function bar(ctx, o, b, t, s16, first) {
     return;
   }
   // ベース
-  if (A.bass === 'eighth') for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 12 : 0)), t + i * 2 * s16, s16 * 1.6, .38);
+  if (A.bass === 'whole') { bass(ctx, o, H(R), t, 8 * s16, .3); bass(ctx, o, H(R + 7), t + 8 * s16, 8 * s16, .24); }
+  else if (A.bass === 'eighth') for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 12 : 0)), t + i * 2 * s16, s16 * 1.6, .38);
   else for (let q = 0; q < 4; q++) { // 「タッ・タタ」の かけ足
     const tq = t + q * 4 * s16, up = q === 3 ? 7 : 12;
     bass(ctx, o, H(R), tq, s16 * 1.7, .42); bass(ctx, o, H(R), tq + 2 * s16, s16 * .8, .32); bass(ctx, o, H(R + up), tq + 3 * s16, s16 * .8, .34);
@@ -206,8 +207,10 @@ function bar(ctx, o, b, t, s16, first) {
     }
     k += d;
   }
+  if (A.arp) { const ns = [chord[0], chord[1], chord[2], chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[0] + 12, chord[2]]; for (let i = 0; i < 8; i++) arp(ctx, o, H(ns[i] + 12), t + i * 2 * s16, .07); }
   // たいこ
   const dr = A.drums || 'drive';
+  if (dr === 'none') { if (b.crash || first) crash(ctx, o, t); return; }
   if (dr === 'light') { for (const i of [0, 8]) kick(ctx, o, t + i * s16); for (const i of [4, 12]) snare(ctx, o, t + i * s16, .22); for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, .06); }
   else {
     for (const i of [0, 6, 8, 14]) kick(ctx, o, t + i * s16);
@@ -230,15 +233,30 @@ const ARR = {
   w2:  { bpm: 158, T: 3, intro: 'roll', p1: { lead: 'brass', bass: 'gallop', ost: true, pad: 'both', drums: 'drive' }, p2: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'drive' } },
   w2b: { bpm: 176, T: 5, intro: 'hits', p1: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'epic' }, p2: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'epic' } },
 };
+// タイトル：ゆったり（92）。笛と ハープ、太鼓なし
+ARR.title = { bpm: 92, T: 0, intro: 'harp', p1: { lead: 'flute', bass: 'whole', ost: false, arp: true, drums: 'none' }, p2: { lead: 'flute', harm: true, bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' } };
 for (const id in ARR) {
   const R0 = ARR[id], P = (o, k) => MAIN.mel.map((m, j) => ({ ch: MAIN.ch[j], mel: m, j, A: { T: R0.T, ...o }, crash: j === 0 && k > 0, fill: j === 7 }));
   const iA = { T: R0.T, ...R0.p1 };
-  const intro = R0.intro === 'soft' ? [{ ch: 'Am', soft: true, A: iA }, { ch: 'E', soft: true, A: iA }]
+  const intro = R0.intro === 'harp' ? [{ ch: 'Am', mel: [], A: iA }, { ch: 'E', mel: [], A: iA }]
+    : R0.intro === 'soft' ? [{ ch: 'Am', soft: true, A: iA }, { ch: 'E', soft: true, A: iA }]
     : R0.intro === 'roll' ? [{ ch: 'Am', roll: true, A: iA }, { ch: 'E', roll: true, A: iA }]
     : [{ ch: 'Am', roll: true, A: iA }, { ch: 'E', hits: [0, 3, 6], run: ['E2', 'F2', 'G2', 'G#2', 'A2', 'B2', 'C3', 'D3'], A: iA }];
   SONGS[id] = { bpm: R0.bpm, intro, loop: [...P(R0.p1, 0), ...P(R0.p2, 1)] };
 }
 
+// ファンファーレ（1回だけ）
+const J = (ch, mel, A, extra = {}) => ({ ch, mel, A, ...extra });
+SONGS.win = { bpm: 126, once: true, intro: [], loop: [
+  J('A', [['E5', 2], ['A5', 2], ['C#6', 2], ['E6', 10]], { lead: 'brass', oct: true, harm: true, bass: 'whole', ost: true, pad: 'strings', drums: 'none' }, { crash: true }),
+  J('D', [['F#6', 3], ['E6', 3], ['D6', 2], ['C#6', 3], ['B5', 3], ['C#6', 2]], { lead: 'brass', harm: true, bass: 'whole', ost: true, drums: 'none' }),
+  J('A', [['A5', 16]], { lead: 'brass', oct: true, harm: true, bass: 'whole', ost: false, pad: 'both', drums: 'none' }, { crash: true }),
+] };
+SONGS.lose = { bpm: 72, once: true, intro: [], loop: [
+  J('Am', [['E5', 4], ['D5', 4], ['C5', 4], ['B4', 4]], { lead: 'flute', bass: 'whole', ost: false, drums: 'none' }),
+  J('E', [['G#4', 8], ['B4', 8]], { lead: 'flute', bass: 'whole', ost: false, drums: 'none' }),
+  J('Am', [['A4', 16]], { lead: 'flute', bass: 'whole', ost: false, pad: 'strings', drums: 'none' }),
+] };
 function play(ctx, dest, name = 'battle') {
   stop(); AC = ctx; const song = SONGS[name], s16 = 60 / song.bpm / 4, barLen = s16 * 16;
   const c = chain(ctx, dest); out = c;
@@ -247,7 +265,7 @@ function play(ctx, dest, name = 'battle') {
   const tick = () => {
     while (st.t < ctx.currentTime + .5) {
       const it = st.seq[st.i]; bar(ctx, c.mix, it.b, st.t, s16, it.first);
-      st.t += barLen; st.i++; if (st.i >= st.seq.length) st.i = st.loopAt;
+      st.t += barLen; st.i++; if (st.i >= st.seq.length) { if (song.once) { clearInterval(timer); timer = null; return; } st.i = st.loopAt; }
     }
   };
   st.tick = tick; tick(); timer = setInterval(tick, 100);

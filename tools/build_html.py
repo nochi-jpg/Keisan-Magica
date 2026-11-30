@@ -5,13 +5,13 @@
 import base64, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-MIME = {'.png': 'image/png', '.woff': 'font/woff', '.mp3': 'audio/mpeg'}
+MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.woff': 'font/woff', '.mp3': 'audio/mpeg'}
 
 def inline(text):
     def rep(m):
         f = (SRC / m.group(2)).resolve()
         return m.group(1) + f'data:{MIME[f.suffix]};base64,' + base64.b64encode(f.read_bytes()).decode() + m.group(1)
-    return re.sub(r"(['\"])(\.\./[^'\"]+\.(?:png|woff|mp3))\1", rep, text)
+    return re.sub(r"(['\"])(\.\./[^'\"]+\.(?:png|jpg|woff|mp3))\1", rep, text)
 
 html = (SRC / 'index.html').read_text(encoding='utf-8')
 html = inline(html)

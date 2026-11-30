@@ -38,11 +38,11 @@ const VAR_RATE = [[90, 10, 0], [70, 20, 10], [45, 35, 20]];
 // ボス：絵は使い回し。scale は大きさ（1.5 で画面の画素3つぶん＝くずれない）
 const BOSSES = {
   ironSlime:  { base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
-  splitSlime: { base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと 中スライム→小スライムに わかれる' },
+  splitSlime: { base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
   dashSlime:  { base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
   armorBird:  { base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
   boltBird:   { base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
-  diveBird:   { base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく見て' },
+  diveBird:   { base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
   armorBoar:  { base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
   zigBoar:    { base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
   leaderBoar: { base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },

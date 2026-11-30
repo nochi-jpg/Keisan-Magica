@@ -35,7 +35,7 @@ const SRC = {
   face_levelup: '../assets/sprites/faces/face_levelup.png', face_awaken: '../assets/sprites/faces/face_awaken.png',
   face_itemget: '../assets/sprites/faces/face_itemget.png', result_win: '../assets/sprites/faces/result_win.png', result_lose: '../assets/sprites/witch/result_lose.png', cutin_big: '../assets/sprites/faces/cutin_big.png',
   logo: '../assets/sprites/story/logo.png',
-  king_sad: '../assets/sprites/story/king_sad.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
+  king_normal: '../assets/sprites/story/king_normal.png', king_cry: '../assets/sprites/story/king_cry.png', king_laugh: '../assets/sprites/story/king_laugh.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
   ui_heart: '../assets_licensed/ui/heart.png', ui_stamina: '../assets_licensed/ui/stamina.png', ui_gem: '../assets_licensed/ui/gem.png',
   ui_shield: '../assets_licensed/ui/shield.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
   ui_hit: '../assets_licensed/ui/hit.png', ui_warning: '../assets_licensed/ui/warning.png', ring5: '../assets_licensed/ui/magic_5.png', chest: '../assets_licensed/ui/chest.png',
@@ -55,7 +55,7 @@ const SND = {
   ok: '../assets_licensed/se/ok.mp3', start: '../assets_licensed/se/start.mp3', wave: '../assets_licensed/se/money.mp3',
   chest: '../assets_licensed/se/chest.mp3', heal: '../assets_licensed/se/heart.mp3',
 };
-const BGM = { title: '../assets_licensed/bgm/title.mp3' };   // たたかいの曲は 内蔵音源
+const BGM = {};   // 曲は ぜんぶ 内蔵音源（src/bgm.js）
 const IMG = {};
 for (const k in SRC) { IMG[k] = new Image(); IMG[k].src = SRC[k]; }
 
@@ -76,22 +76,22 @@ const WAVES = [{ bg: 'day' }, { bg: 'evening' }, { bg: 'night' }];
 // ---------- 強化（レベルアップ3種×3段階・宝箱9種は各1回） ----------
 const ATK = [100, 150, 200, 300], BLAST = [28, 36, 46, 58], SPMUL = [1, 2.4, 4, 6];   // ばくふうは奥行きの大きさをかけた円（たて GR）
 const UPS = [
-  { id: 'power', name: '威力アップ', icon: 'u_power', desc: l => `光弾の ダメージが ${ATK[l]} → ${ATK[Math.min(3, l + 1)]}` },
-  { id: 'blast', name: 'ばくふう範囲拡大', icon: 'u_blast', desc: () => 'たおした てきの ばくふうが 広がる。まわりを まきこもう' },
-  { id: 'special', name: 'ひっさつわざきょうか', icon: 'u_special', desc: () => 'ひっさつゲージが たまりやすく、ひっさつわざの はんいと いりょくも 上がる。いまの ゲージも ＋50%' },
+  { id: 'power', name: 'いりょくアップ', icon: 'u_power', desc: l => `まほうの たまの ダメージが ${ATK[l]} → ${ATK[Math.min(3, l + 1)]}` },
+  { id: 'blast', name: 'ばくふうアップ', icon: 'u_blast', desc: () => 'たおした てきの ばくふうが ひろがる。まわりを まきこもう' },
+  { id: 'special', name: 'ひっさつわざきょうか', icon: 'u_special', desc: () => 'ゲージが たまりやすく、わざも つよくなる。いまの ゲージ ＋50%' },
 ];
 const BOXES = [
-  { id: 'chain', name: 'らいうんのくも', eff: 'チェーンレイ', icon: 'b_chain', desc: '光弾で たおした てきから 近くの てき1体に 電撃' },
-  { id: 'pierce', name: 'でんせつの弓', eff: 'かんつう弾', icon: 'b_pierce', desc: '光弾が 後ろの てきにも 当たる（いりょくは 半分）' },
-  { id: 'crit', name: 'ねらいのメガネ', eff: 'クリティカル', icon: 'b_crit', desc: 'ときどき ダメージ 3倍' },
-  { id: 'gauge', name: '竜の逆鱗', eff: 'ゲージブースト', icon: 'b_gauge', desc: 'ひっさつゲージが たまりやすい' },
-  { id: 'keep', name: 'ふしぎなウォッチ', eff: 'コンボキープ', icon: 'b_keep', desc: 'コンボが 切れるまでの 時間が のびる。ミスしても 半分 のこる' },
-  { id: 'maxhp', name: '巨人のハート', eff: 'マックスHP', icon: 'b_maxhp', desc: 'さいだいの たいりょく＋5、ぜんぶ 回復' },
-  { id: 'regen', name: 'いのちの実', eff: 'じどうかいふく', icon: 'b_regen', desc: '12びょうごとに たいりょく＋1' },
-  { id: 'meteor', name: 'メテオのかけら', eff: 'メテオへチェンジ', icon: 'b_meteor', desc: '必殺技が メテオストームに なる（硬い てきに 強い）' },
-  { id: 'thunder', name: 'かみなりぐも', eff: 'イナズマへチェンジ', icon: 'b_thunder', desc: '必殺技が サンダーレインに なる（ざこの 大群に 強い）' },
+  { id: 'chain', name: 'らいうんのくも', eff: 'チェーンレイ', icon: 'b_chain', desc: 'たおした てきから ちかくの てきに でんげき' },
+  { id: 'pierce', name: 'でんせつの ゆみ', eff: 'かんつうだん', icon: 'b_pierce', desc: 'うしろの てきにも あたる（いりょくは はんぶん）' },
+  { id: 'crit', name: 'ねらいのメガネ', eff: 'クリティカル', icon: 'b_crit', desc: 'ときどき ダメージ 3ばい' },
+  { id: 'gauge', name: 'ドラゴンの うろこ', eff: 'ゲージブースト', icon: 'b_gauge', desc: 'ひっさつゲージが たまりやすい' },
+  { id: 'keep', name: 'ふしぎなウォッチ', eff: 'コンボキープ', icon: 'b_keep', desc: 'コンボが きれにくい。ミスしても はんぶん のこる' },
+  { id: 'maxhp', name: 'きょじんの ハート', eff: 'マックスHP', icon: 'b_maxhp', desc: 'さいだいの たいりょく＋5、ぜんぶ かいふく' },
+  { id: 'regen', name: 'いのちの きのみ', eff: 'じどうかいふく', icon: 'b_regen', desc: '12びょうごとに たいりょく＋1' },
+  { id: 'meteor', name: 'メテオのかけら', eff: 'メテオへチェンジ', icon: 'b_meteor', desc: 'ひっさつわざが メテオストームに なる（かたい てきに つよい）' },
+  { id: 'thunder', name: 'かみなりぐも', eff: 'イナズマへチェンジ', icon: 'b_thunder', desc: 'ひっさつわざが サンダーレインに なる（ざこの むれに つよい）' },
 ];
-const HEAL = { id: 'heal', name: '赤のポーション', eff: '回復', icon: 'b_heal', desc: 'たいりょく＋5', repeat: true };
+const HEAL = { id: 'heal', name: 'あかい ポーション', eff: 'かいふく', icon: 'b_heal', desc: 'たいりょく＋5', repeat: true };
 const SPK = {
   beam: { name: 'マジカルビーム', circle: 'moon', col: '#c77dff' },
   meteor: { name: 'メテオストーム', circle: 'fire', col: '#ff6a3a' },
@@ -147,7 +147,7 @@ const bgmEl = {}; let bgmNow = null;
 // たたかいの曲は 内蔵音源（src/bgm.js）。k が w0・w0b・w1… のとき。タイトルの曲は mp3
 let bgmGain = null;
 function music(k) {
-  const synth = k && /^w\d/.test(k);
+  const synth = !!(k && window.KM_BGM && KM_BGM.SONGS[k]);
   if (bgmNow === k) { if (k && !synth && bgmEl[k].paused) bgmEl[k].play().catch(() => {}); return; }
   for (const n in bgmEl) bgmEl[n].pause();
   if (window.KM_BGM) KM_BGM.stop();
@@ -156,7 +156,7 @@ function music(k) {
   if (!bgmEl[k]) { bgmEl[k] = new Audio(BGM[k]); bgmEl[k].loop = true; bgmEl[k].volume = k === 'title' ? .28 : .32; }
   bgmEl[k].currentTime = 0; bgmEl[k].play().catch(() => {});
 }
-function musicPause(on) { if (bgmNow && /^w\d/.test(bgmNow)) { KM_BGM.pause(on); return; } if (bgmNow && bgmEl[bgmNow]) { if (on) bgmEl[bgmNow].pause(); else bgmEl[bgmNow].play().catch(() => {}); } }
+function musicPause(on) { if (bgmNow && window.KM_BGM && KM_BGM.SONGS[bgmNow]) { KM_BGM.pause(on); return; } if (bgmNow && bgmEl[bgmNow]) { if (on) bgmEl[bgmNow].pause(); else bgmEl[bgmNow].play().catch(() => {}); } }
 const seLast = {};
 const SE = {
   key: () => play('key', 1.15, .5) || tone('square', 900, 900, .03, .12),
@@ -509,7 +509,7 @@ function updatePick(dt) {
 function itemList() {
   const out = UPS.filter(u => S.up[u.id] > 0).map(u => ({ key: 'u_' + u.id, icon: u.icon, name: `${u.name}（${S.up[u.id]}/3）`, desc: descOf({ ...u, stage: Math.max(0, S.up[u.id] - 1) }), stage: S.up[u.id] }));
   for (const id of S.boxOrder) { const b = BOXES.find(x => x.id === id); out.push({ key: id, icon: b.icon, name: `${b.name}（${b.eff}）`, desc: b.desc }); }
-  out.push({ key: 'sp', icon: S.spKind === 'beam' ? 'u_special' : S.spKind === 'meteor' ? 'b_meteor' : 'b_thunder', name: `${SPK[S.spKind].name} Lv.${S.up.special + 1}`, desc: S.spKind === 'beam' ? 'まえに よこ一直線の ビーム' : S.spKind === 'meteor' ? '落ちた ところの まわりに 特大ダメージ' : '画面の てき ぜんぶに 小ダメージを なんども', sp: true });
+  out.push({ key: 'sp', icon: S.spKind === 'beam' ? 'u_special' : S.spKind === 'meteor' ? 'b_meteor' : 'b_thunder', name: `${SPK[S.spKind].name} Lv.${S.up.special + 1}`, desc: S.spKind === 'beam' ? 'まえに よこ いっちょくせんの ビーム' : S.spKind === 'meteor' ? 'おちた ところの まわりに だいダメージ' : 'がめんの てき ぜんぶに なんども でんげき', sp: true });
   return out;
 }
 function renderItems(fresh) {
@@ -1062,9 +1062,9 @@ function ui() {
 
 // ---------- おはなし ----------
 const STORY = [
-  { who: '王さま', img: 'king_sad', t: `${NAME}どの、たのむ！\nけいさんの まものが、おうこくに せめてくるのじゃ……` },
+  { who: 'おうさま', img: 'king_cry', t: `${NAME}どの、たのむ！\nけいさんの まものが、おうこくに せめてくるのじゃ……` },
   { who: NAME, img: 'witch_normal', t: 'えー……めんどくさい' },
-  { who: '王さま', img: 'king_sad', t: 'おれいに、おかしを 1ねんぶん だすぞ！' },
+  { who: 'おうさま', img: 'king_laugh', t: 'おれいに、おかしを 1ねんぶん だすぞ！' },
   { who: NAME, img: 'witch_levelup', t: '……5ふんだけね' },
 ];
 let storyPage = 0, storyAfter = null;
@@ -1134,7 +1134,7 @@ function renderRec() {
     const seen = jget('km_zukan', []), per = 10, pages = Math.ceil(D.ZUKAN.length / per); zPage = Math.min(zPage, pages - 1);
     const list = D.ZUKAN.slice(zPage * per, zPage * per + per);
     body.innerHTML = `<div class="recSum">みつけた まもの ${D.ZUKAN.filter(z => seen.includes(z.id)).length} / ${D.ZUKAN.length}</div>
-      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="96" height="96" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ 見つけていない')}</div></div>`; }).join('')}</div>
+      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="96" height="96" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ みつけていない')}</div></div>`; }).join('')}</div>
       <div id="zNav"><button id="zPrev">まえへ</button><span>${zPage + 1} / ${pages}</span><button id="zNext">つぎへ</button></div>`;
     body.querySelectorAll('canvas').forEach(c => { const z = D.ZUKAN.find(q => q.id === c.dataset.z); zThumb(c, z, seen.includes(z.id)); });
     $('zPrev').disabled = zPage === 0; $('zNext').disabled = zPage >= pages - 1;
@@ -1172,7 +1172,7 @@ function startGame() {
 }
 function endGame(clear) {
   if (mode === 'end') return;
-  mode = 'end'; music(null); $('cutin').classList.remove('show');
+  mode = 'end'; music(clear ? 'win' : 'lose'); $('cutin').classList.remove('show');
   if (clear) S.score += S.hp * 100;
   const rank = rankOf(S.score, clear), prevB = hsGet(opt.course, opt.diff), old = prevB.s, rec = S.score > old;
   if (rec) jset(`km_hs_${opt.course}_${opt.diff}`, { s: S.score, r: rank });
@@ -1185,7 +1185,7 @@ function endGame(clear) {
   $('newRec').classList.toggle('show', rec && S.score > 0);
   $('hiLine').textContent = rec ? `まえの ハイスコア ${old}` : `ハイスコア ${old}`;
   const tt = Math.min(S.t, GAME_LEN);
-  const rows = [['たおした数', S.kills], ['最大コンボ', S.maxCombo], ['最大チェーン', S.maxChain], ['正解数（正答率）', `${S.correct}（${S.tries ? Math.round(S.correct / S.tries * 100) : 0}%）`], ['レベル', S.lv], ['そうダメージ', S.totalDmg], ['さいだいダメージ', S.maxHit], ['生存時間', `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}`]];
+  const rows = [['たおした かず', S.kills], ['さいだいコンボ', S.maxCombo], ['さいだいチェーン', S.maxChain], ['せいかい（せいかいりつ）', `${S.correct}（${S.tries ? Math.round(S.correct / S.tries * 100) : 0}%）`], ['レベル', S.lv], ['そうダメージ', S.totalDmg], ['さいだいダメージ', S.maxHit], ['いきのこった じかん', `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}`]];
   $('stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   showScreen('end'); se(clear ? 'combo' : 'miss');
   anim(document.querySelector('#end .panel'), 'a-pop'); anim($('endArt'), 'a-l', .2); anim($('endScore'), 'a-r', .25); anim($('endRank'), 'a-pop', 1.5); anim($('newTitles'), 'a-u', 1.7); animAll('#stats div', 'a-u', .06, .35); animAll('#endBtns button', 'a-u', .08, .8);
@@ -1228,7 +1228,7 @@ async function runTutorial(after) {
     await say('これは <b>けいけんち</b>ゲージ。<br>ジェムを ひろうと たまるよ。', ['rowEX']);
     await say('いっぱいに なると、レベルが あがるよ。<br>いまは レベル1。', ['rowEX', 'lvBadge']);
     tutEnemy('slime', '6', '2＋4', W + 30, 200, 300); tutEnemy('slime', '6', '3＋3', W + 70, 236, 340); tutEnemy('slime', '6', '5＋1', W + 110, 214, 380); tutEnemy('slime', '8', '3＋5', W + 150, 246, 430);
-    await say('てきが きたよ。あたまの うえの しきを 見てね。', [], false); await arrive(); await tw(1.2);
+    await say('てきが きたよ。あたまの うえの しきを みてね。', [], false); await arrive(); await tw(1.2);
     await say('こたえを いれて Enter。<br><b>おなじ こたえの てきは、ぜんぶ いっきに</b> たおせるよ。', ['pad']);
     await say('2＋4、3＋3、5＋1 は ぜんぶ 6。<br>やってみるね。', ['pad']);
     await say('「6」と いれて……', ['pad'], false); await autoType('6'); await tw(1.6);
@@ -1238,7 +1238,7 @@ async function runTutorial(after) {
     await say('こんどは <b>ばくふう</b>。<br>たおした てきの まわりの てきも まきこめるよ。', [], false); await arrive(); await tw(1.6);
     await say('きいろい わが、ばくふうの とどく はんい。', [], false); await tw(1.6);
     await say('3＋5 の こたえ「8」を いれると……<br>となりの てきも まきこむよ。', ['pad'], false); await autoType('8'); await tw(1.8);
-    await say('ばくふうで まとめて たおせた！<br>はんいは レベルアップで 広げられるよ。', []);
+    await say('ばくふうで まとめて たおせた！<br>はんいは レベルアップで ひろげられるよ。', []);
     S.up.blast = 0;
     [['12', '5＋7'], ['14', '6＋8'], ['15', '7＋8'], ['16', '9＋7'], ['18', '9＋9']].forEach(([a, q], i) => tutEnemy('slime', a, q, W + 30 + i * 26, LANES[1 + i], 150 + i * 22));
     await arrive(); await tw(.4); setFace('face_damage', 2);

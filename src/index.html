@@ -153,7 +153,7 @@ button:disabled::before{opacity:.3}
 #courseNote{position:absolute;left:0;top:672px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* おはなし */
-#portrait{position:absolute;left:483px;top:110px;width:400px;height:400px;filter:drop-shadow(0 0 18px #000)}
+#portrait{position:absolute;left:0;right:0;margin:0 auto;top:110px;width:auto;height:400px;image-rendering:pixelated;filter:drop-shadow(0 0 18px #000)}
 #portrait.in{animation:pin .25s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #msg{position:absolute;left:80px;top:500px;width:1206px;height:240px;padding:44px 40px 0}
@@ -173,7 +173,7 @@ button:disabled::before{opacity:.3}
 .card .no{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffe9a0,#e9a52a);color:#3a1c00;font-size:24px;line-height:40px;text-align:center;text-shadow:none;border:2px solid #6a3a08}
 .card img{width:88px;height:88px;filter:drop-shadow(0 6px 0 #0008)}
 .card .n{font-size:24px;height:34px;line-height:34px;margin-top:4px}
-.card .d{font-size:16px;line-height:24px;height:72px;color:#e6d8ff;text-align:center;width:250px}
+.card .d{font-size:16px;line-height:24px;height:72px;overflow:hidden;color:#e6d8ff;text-align:center;width:250px}
 .card .lv{margin-top:8px;height:28px;display:flex;gap:8px;align-items:center;font-size:15px;color:#cdbde8}
 .card .lv i{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold2);background:#0b0716}
 .card .lv i.next{border-color:#8ae8ff;animation:pnext .8s infinite}
@@ -385,7 +385,7 @@ button:disabled::before{opacity:.3}
 
   <!-- あそびかた、見る？ -->
   <div id="tutAsk" class="ov dim"><div class="panel frame" style="width:640px;height:300px;padding:30px 0;justify-content:space-between">
-    <h1>あそびかた、見る？</h1>
+    <h1>あそびかた、みる？</h1>
     <div style="font-size:19px;color:#d9c8f5">まじょが じっさいに やってみせるよ（いつでも やめられるよ）</div>
     <div style="display:flex;gap:16px"><button class="btn gold" id="askYes">みる</button><button class="btn" id="askNo">みない</button></div>
   </div></div>
@@ -423,7 +423,7 @@ button:disabled::before{opacity:.3}
     <div id="titleShadow"></div><div id="titleArt"></div>
     <div id="titleBtns"><button class="gold" id="tStart">はじめる（Enter）</button><button id="tHow">あそびかた</button><button id="tRec">きろく</button><button id="tStory">おはなし</button></div>
     <div id="fxRow"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
-    <div id="credit">BGM：MusMus　効果音：効果音ラボ　魔法陣の一部：いらすとや　絵：K.nom</div>
+    <div id="credit">効果音：効果音ラボ　魔法陣の一部：いらすとや　絵：K.nom</div>
   </div>
 </div>
 <script src="questions.js"></script>
