@@ -14,7 +14,7 @@ const dsc = y => .7 + .5 * Math.max(0, Math.min(1, (y - BT) / (BB - BT)));   // 
 const LANES = (() => { const w = [], n = 8; let s = 0; for (let i = 0; i < n - 1; i++) { const m = .7 + .5 * (i + .5) / (n - 1); w.push(m); s += m; } const out = [BT]; let y = BT; for (const m of w) { y += m / s * (BB - BT); out.push(Math.round(y * 10) / 10); } return out; })();
 const psc = y => .85 + .2 * (dsc(y) - .7) / .5;   // 式プレート・数字：奥0.85倍〜手前1.05倍（読めるように小さくしすぎない）
 const WAVE_END = [60, 150, 300], WAVE_START = [0, 60, 150], GAME_LEN = 300;
-const BOSS_AT = [40, 130, 280];   // 各WAVEの残り20秒でボス
+const BOSS_AT = [30, 120, 270];   // 各WAVEの残り30秒でボス
 const CAM0 = { x: W / 2, y: 160, z: 1 }, CY = 160;
 const NAME = 'アーネシ';
 const $ = id => document.getElementById(id);
@@ -202,7 +202,7 @@ function newGame(tut) {
     special: null, dying: -1, warnT: -1, lastTick: 99, cast: 0, faceT: 0, regenT: 0,
     bgFrom: null, bgK: 1, cine: false, waits: [], pickQ: [], mimicI: MIMIC_T.findIndex(x => x >= t0),
     up: { power: 0, blast: 0, special: 0 }, box: {}, boxOrder: [], spKind: 'beam',
-    bossI: BOSS_AT.findIndex(x => x >= t0), focus: null, barT: 0, dmgs: [], totalDmg: 0, maxHit: 0, missW: 0, nomiss: false, talkT: 0, bossKills: [],
+    bossI: BOSS_AT.findIndex(x => x >= t0), focus: null, barT: 0, dmgs: [], totalDmg: 0, maxHit: 0, recentA: {}, missW: 0, nomiss: false, talkT: 0, bossKills: [],
     cam: { ...CAM0 }, camQ: [], camCur: null,
   };
   if (S.mimicI < 0) S.mimicI = MIMIC_T.length;
@@ -307,6 +307,10 @@ function submit() {
   const targets = key ? S.enemies.filter(e => !e.dead && !e.lock && e.a === key && e.x < W + 10 && (e.air || 0) <= 30) : [];
   const ans = $('ansBox');
   ans.classList.remove('ok', 'ng'); void ans.offsetWidth;
+  const late = key && !targets.length && (S.enemies.some(e => !e.dead && e.a === key && e.lock) || (S.recentA[key] || -9) > S.t - 1.5);
+  if (late) { // 答えは合っている。弾や爆風で もう たおれる／たおれた敵：ミスにしない（コンボも つづく）
+    ans.classList.add('ok'); S.bub = .35; S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.comboT = S.box.keep ? 16 : 10; se('key'); return;
+  }
   if (!targets.length) {
     ans.classList.add('ng'); S.bubNg = .4; se('miss'); setFace('face_damage', 1); S.missW++; talk('miss');
     S.combo = S.box.keep ? Math.floor(S.combo / 2) : 0; if (!S.combo) S.comboT = 0;
@@ -322,7 +326,7 @@ function submit() {
   S.castT = S.t; S.circleT = performance.now() / 1000; S.circleK = 'moon'; se('shot');
   targets.forEach((e, i) => {
     const ang = -Math.PI / 4 + rnd(-.9, .6);
-    S.bullets.push({ x: WX + 18, y: WY - 76, vx: Math.cos(ang) * 320, vy: Math.sin(ang) * 320, e, wait: i * .012, cast, life: 1.2 });
+    S.bullets.push({ x: WX + 18, y: WY - 76, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, e, wait: i * .012, cast, life: 1.2 });
     e.lock++;
   });
 }
@@ -359,7 +363,7 @@ function gainSp(cast) {
 }
 function kill(e, cast, depth, quiet) {
   const def = EN[e.k];
-  e.dead = true; S.kills++;
+  e.dead = true; S.kills++; S.recentA[e.a] = S.t;
   const cy = e.y - efly(e) - eh(e) * .45;
   burst(e.x, cy, opt.low ? 8 : 22, ['#ffd35a', '#ff9a3c', '#ffffff', '#ff6fa8']);
   shards(e.x, cy, opt.low ? 3 : 8); se('boom');
@@ -397,7 +401,7 @@ function kill(e, cast, depth, quiet) {
       near.forEach(o => { S.bolts.push({ x1: e.x, y1: cy, x2: o.x, y2: o.y - eh(o) / 2, t: 0, c: '#8ae8ff' }); hit(o, 100, cast, depth + 1, true, true); });
       if (near.length) se('zap');
     }
-  }, 110);
+  }, 60);
 }
 
 // ---------- 必殺技 ----------
@@ -700,7 +704,7 @@ function updateBullets(dt) {
     b.life -= dt;
     const e = b.e, tx = e.x, ty = e.y - efly(e) - eh(e) * .5;
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1;
-    const sp = Math.hypot(b.vx, b.vy), want = Math.min(1400, sp + 3000 * dt);
+    const sp = Math.hypot(b.vx, b.vy), want = Math.min(2200, sp + 6000 * dt);
     b.vx += (dx / d * want - b.vx) * Math.min(1, dt * 14); b.vy += (dy / d * want - b.vy) * Math.min(1, dt * 14);
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (!opt.low && S.parts.length < PMAX()) S.parts.push({ x: b.x, y: b.y, vx: rnd(-10, 10), vy: rnd(-10, 10), l: .25, m: .25, c: '#e0b3ff', s: 2, g: 0 });
@@ -822,10 +826,13 @@ function plates(list) {
   ps.sort((a, b) => a.e.id - b.e.id);
   const placed = [];
   for (const p of ps) {
-    for (let n = 0, moved = true; moved && n < 24; n++) { moved = false; for (const q of placed) if (p.x < q.x + q.w + 2 && p.x + p.w + 2 > q.x && p.y < q.y + q.h + 2 && p.y + p.h + 2 > q.y) { p.y = q.y - p.h - 2; moved = true; } }
-    p.y = Math.max(62, p.y); placed.push(p);
+    const y0 = p.y, m = p.e.stack ? 8 : 2;   // 前のフレームでずらしていた式は、少しはなれるまで ずらしたまま（行ったり来たりしない）
+    for (let n = 0, moved = true; moved && n < 24; n++) { moved = false; for (const q of placed) if (p.x < q.x + q.w + m && p.x + p.w + m > q.x && p.y < q.y + q.h + 2 && p.y + p.h + 2 > q.y) { p.y = q.y - p.h - 2; moved = true; } }
+    p.e.stack = p.y !== y0; p.y = Math.max(62, p.y); placed.push(p);
   }
   for (const p of placed) p.x = Math.max(2, Math.min(W - p.w - 2, p.x)); // 画面から切れないように
+  const nowT = performance.now(), pdt = Math.min(.05, (nowT - (plates.t || nowT)) / 1000); plates.t = nowT;
+  for (const p of placed) { const e = p.e; e.py = e.py == null || Math.abs(e.py - p.y) > 60 ? p.y : e.py + (p.y - e.py) * Math.min(1, pdt * 14); p.y = Math.round(e.py); }   // ずれるときは すっと動く
   for (const p of placed) {
     g.fillStyle = p.e.lock ? 'rgba(255,211,90,.92)' : 'rgba(20,14,32,.9)'; g.fillRect(p.x, p.y, p.w, p.h);
     g.strokeStyle = p.boss || p.e.lock ? '#ffd35a' : '#e0b3ff'; g.lineWidth = 1; g.strokeRect(p.x + .5, p.y + .5, p.w - 1, p.h - 1);
@@ -1113,14 +1120,14 @@ function renderRec() {
     $('zPrev').onclick = () => { se('ok'); zPage--; renderRec(); }; $('zNext').onclick = () => { se('ok'); zPage++; renderRec(); };
   } else {
     const got = jget('km_titles', []);
-    body.innerHTML = `<div class="recSum">しょうごう ${got.length} / ${D.TITLES.length}　そうダメージ ${jget('km_stats', {}).total || 0}</div>
+    body.innerHTML = `<div class="recSum">しょうごう ${got.length} / ${D.TITLES.length}　そうダメージ ${jget('km_stats', {}).total || 0}　そうせいかいすう ${jget('km_stats', {}).correct || 0}</div>
       <div id="tGrid" style="margin-top:24px;height:496px">${D.TITLES.map(t => { const ok = got.includes(t.id); return `<div class="tc${ok ? '' : ' no'}"><img src="${IMG.ui_trophy.src}" alt=""><div class="n">${ok ? t.n : '？？？'}</div><div class="t">${t.t}</div></div>`; }).join('')}</div>`;
   }
 }
 // 称号：ゲームのおわりに しらべる
 function checkTitles(clear, rank) {
   const st = jget('km_stats', { total: 0, bosses: [], clears: [] });
-  st.total = (st.total || 0) + S.totalDmg; st.bosses = [...new Set([...(st.bosses || []), ...S.bossKills])];
+  st.total = (st.total || 0) + S.totalDmg; st.correct = (st.correct || 0) + S.correct; st.bosses = [...new Set([...(st.bosses || []), ...S.bossKills])];
   if (clear) st.clears = [...new Set([...(st.clears || []), opt.course])];
   jset('km_stats', st);
   const zk = jget('km_zukan', []), got = jget('km_titles', []), add = [];

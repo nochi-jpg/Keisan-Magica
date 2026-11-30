@@ -13,7 +13,7 @@ U = A + 'ts/Tiny Swords (Update 010)/'
 OUT = '/home/claude/bg/'
 W, H = 683, 384; HOR = 150
 # ゲームで見える範囲（この絵の座標）：x 191〜676、y 13〜301（その下は下の帯にかくれる）
-ROAD_Y, ROAD_H = 182, (14, 22, 32)   # 道の上のはしと、3段（奥・まん中・手前）の高さ
+ROAD_Y, ROAD_H = 204, (14, 22, 32)   # アーネシ（足元 y244）が道のまん中に立つ   # 道の上のはしと、3段（奥・まん中・手前）の高さ
 def L(p): return Image.open(p).convert('RGBA')
 def half(im): return im.resize((im.width // 2, im.height // 2), Image.BOX)
 def scl(im, s): return im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.BOX)
@@ -61,12 +61,12 @@ def build(season, castle, seed=7):
     road_bot = ROAD_Y + sum(ROAD_H)
     def free(y): return y < ROAD_Y - 2 or y > road_bot + 6
     # 奥の列（道の上）と手前の列（道の下）に、小物を散らす
-    for x, y in ((205, 166), (300, 170), (395, 164), (470, 172), (560, 168), (650, 174),
-                 (230, 268), (330, 280), (420, 262), (505, 286), (590, 270), (668, 292), (150, 300), (260, 330), (460, 340), (620, 350)):
+    for x, y in ((205, 172), (300, 180), (395, 170), (470, 184), (560, 176), (650, 186),
+                 (230, 290), (330, 300), (420, 286), (505, 304), (590, 292), (668, 306), (150, 312), (260, 334), (460, 344), (620, 352)):
         deco.append((half(random.choice(small)), x + random.randrange(-12, 12), y, depth(y)))
-    for x, y in ((250, 174), (520, 165), (380, 296), (640, 262)):   # しげみ・石
+    for x, y in ((250, 180), (520, 172), (380, 310), (640, 298)):   # しげみ・石
         deco.append((half(random.choice(bush + rock)), x, y, depth(y) * .8))
-    deco.append((half(dk[16]), 204, 178, depth(178) * 1.2))          # 城のほうをさす 立てふだ（アーネシのうしろ）
+    deco.append((half(dk[16]), 204, 194, depth(194) * 1.2))          # 城のほうをさす 立てふだ（アーネシのうしろ）
     for im, x, y, s in sorted(deco, key=lambda d: d[2]):
         if s != 1: im = scl(im, s)
         c.alpha_composite(im, (int(x - im.width / 2), int(y - im.height)))
