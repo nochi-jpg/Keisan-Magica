@@ -677,7 +677,7 @@ function update(dt) {
   if (before < WAVE_END[w] - 10 && S.t >= WAVE_END[w] - 10 && !bossAlive()) talk('end10', true);
   if (S.hp <= 3 && Math.random() < dt * .15) talk('pinch');
   if (S.box.regen) { S.regenT += dt; if (S.regenT >= 12) { S.regenT = 0; if (S.hp < S.hpMax) { S.hp++; pulse('rowHP'); addText('＋1', WX, WY - 104, '#7dff9a', 14, .9, -20, true); } } }
-  const left = Math.ceil(GAME_LEN - S.t); if (left <= 10 && left !== S.lastTick) { S.lastTick = left; se('tick'); }
+  const left = Math.ceil(WAVE_END[w] - S.t), tk = w * 100 + left; if (left <= 10 && tk !== S.lastTick) { S.lastTick = tk; se('tick'); }   // どの WAVEも のこり 10びょうで カウントダウン
   updateEnemies(dt, false);
   if (S.dying >= 0) return;
   updateGems(dt); updateBullets(dt); updateFx(dt);
@@ -1099,7 +1099,7 @@ function render() {
     g.fillStyle = `rgba(255,210,0,${a})`; for (let x = -40 + (S.warnT * 120) % 40; x < W; x += 40) { g.fillRect(x, 122, 20, 4); g.fillRect(x + 10, 164, 20, 4); }
     if (Math.floor(S.warnT * 5) % 2 === 0) { text('WARNING', cx, 146, 30, '#ffe27a', a, true); g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(IMG.ui_warning, cx - 130, 130, 32, 32); g.drawImage(IMG.ui_warning, cx + 98, 130, 32, 32); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
   }
-  const left = GAME_LEN - S.t;
+  const left = WAVE_END[S.wave] - S.t;
   if (left <= 10 && left > 0 && !S.cine && !S.tut) { const n = Math.ceil(left), f = left - Math.floor(left); text(String(n), W / 2 + 30, 100, Math.round(44 + f * 24), '#ffe9a0', .4 + f * .6, true); }
 }
 function drawCharge() { // 杖の先に光が集まる
