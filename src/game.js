@@ -1240,13 +1240,13 @@ const rkHtml = r => `<div class="rk ${r || 'none'}">${r || 'ー'}</div>`;
 function toDiff() {
   mode = 'diff'; showScreen('diff'); battleUI(false);
   $('diffSub').textContent = `${course().name}コース（${course().grade}）`;
-  $('diffCards').innerHTML = D.DIFFS.map((d, i) => { const h = hsGet(opt.course, d.id);
-    return `<button class="dc ${d.id}" data-d="${d.id}"><div class="n">${d.n}</div><div class="k">${i + 1}キー</div><ul>${d.t.map(x => `<li>${x}</li>`).join('')}</ul>
+  $('diffCards').innerHTML = D.DIFFS.map((d, i) => { const h = hsGet(opt.course, d.id), op = diffOpen(d.id), pv = D.DIFFS.find(x => x.id === PREV_DIFF[d.id]);
+    return `<button class="dc ${d.id}${op ? '' : ' lock'}" data-d="${d.id}" ${op ? '' : 'disabled'}><div class="n">${d.n}</div><div class="k">${op ? `${i + 1}キー` : 'まだ えらべないよ'}</div><ul>${op ? d.t.map(x => `<li>${x}</li>`).join('') : `<li class="lk">「${pv.n}」を<br>どれかの コースで<br>クリアすると あくよ</li>`}</ul>
       <div class="best"><div><span>ハイスコア</span><b>${h.s || 'ー'}</b></div>${rkHtml(h.r)}</div></button>`; }).join('');
   $('diffCards').querySelectorAll('.dc').forEach(b => b.onclick = () => chooseDiff(b.dataset.d));
   anim($('diffBack'), 'a-l'); animAll('#diffCards .dc', 'a-pop', .06, .05);
 }
-function chooseDiff(id) { se('ok'); opt.diff = id; store.set('km_diff', id); if (!seenStory(id + '_op')) showStory(id + '_op', startGame); else startGame(); }
+function chooseDiff(id) { if (!diffOpen(id)) return; se('ok'); opt.diff = id; store.set('km_diff', id); if (!seenStory(id + '_op')) showStory(id + '_op', startGame); else startGame(); }
 let recTab = 'hs', zPage = 0;
 function toRecords(tab) {
   audio(); se('ok'); mode = 'records'; showScreen('records'); recTab = tab || recTab; zPage = 0; renderRec();
@@ -1318,8 +1318,13 @@ function startGame() {
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
   waveIntro(S.wave);
 }
+// なんいどの かいほう：やさしいを クリア → ふつう、ふつうを クリア → むずかしい（おはなしの じゅんばん）
+const PREV_DIFF = { normal: 'easy', hard: 'normal' };
+const diffOpen = id => !PREV_DIFF[id] || jget('km_clear_diff', []).includes(PREV_DIFF[id]);
+{ const cd = jget('km_clear_diff', []), sn = jget('km_seen', []); for (const d of ['easy', 'normal', 'hard']) if (sn.includes(d + '_clear') && !cd.includes(d)) cd.push(d); jset('km_clear_diff', cd); }   // まえの セーブ
 function endGame(clear) {
   if (mode === 'end' || mode === 'story') return;
+  if (clear && !S.tut) { const cd = jget('km_clear_diff', []); if (!cd.includes(opt.diff)) { cd.push(opt.diff); jset('km_clear_diff', cd); } }
   const sid = `${opt.diff}_clear`;
   if (clear && !S.tut && !seenStory(sid)) { music(null); $('cutin').classList.remove('show'); showStory(sid, () => showResult(true)); return; }   // はじめて クリア：おはなし → リザルト
   showResult(clear);
