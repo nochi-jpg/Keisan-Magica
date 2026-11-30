@@ -22,3 +22,7 @@ out = ROOT / 'dist' / 'keisan-magica.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding='utf-8')
 print(out, f'{out.stat().st_size / 1024 / 1024:.2f} MB')
+# GitHub Pages 用：リポジトリの いちばん上の index.html にも おなじものを おく（素材は ぜんぶ HTMLに うめこみ済み）
+pages = ROOT / 'index.html'
+pages.write_text(html, encoding='utf-8')
+print(pages, '(GitHub Pages)')

@@ -1,6 +1,8 @@
 # けいさんマギカ
 
-計算問題に答えて敵の大群をまとめて吹き飛ばす、5分間スコアアタックの学習ゲーム。
+計算問題に答えて敵の大群をまとめて吹き飛ばす、スコアアタックの学習ゲーム。
+
+あそぶ：https://nochi-jpg.github.io/Keisan-Magica/
 仕様書（v0.3）：docs/spec.md（原本：https://claude.ai/artifact/8SQeAaEUn5ewHanZKVCYAU）
 
 新しいチャットで続けるときは、まず HANDOFF.md を読む。

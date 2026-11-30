@@ -67,7 +67,8 @@ v0.6 に、難易度・ダメージ100倍（ドゥン！の数字）・色ちが
 ## ビルド
 
 1. 非公開リポジトリ keisan-magica-assets の backgrounds/ の bg_day.png・bg_evening.png・bg_night.png を assets_licensed/backgrounds/ に、licensed/ の ui・se・bgm を assets_licensed/ にコピー
-2. `python3 tools/build_html.py` → dist/keisan-magica.html（画像・フォント・音・JSを全部入れた1ファイル。dist/ は .gitignore）
+2. `python3 tools/build_html.py` → dist/keisan-magica.html（画像・フォント・音・JSを全部入れた1ファイル。dist/ は .gitignore）と、リポジトリ直下の index.html（おなじもの。GitHub Pages 用）
+3. 遊べるURL：https://nochi-jpg.github.io/Keisan-Magica/ （GitHub Pages。素材は HTMLに うめこんだ 1ファイルなので「固めた HTMLは 再配布に あたらない」方針で 公開。なおしたら かならず ビルドして index.html も コミットする）
 
 ## ファイル
 
