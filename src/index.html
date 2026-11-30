@@ -366,6 +366,23 @@ button:disabled::before{opacity:.3}
 .a-shake{animation:shake .45s}
 .por.back{filter:brightness(.45) drop-shadow(0 0 14px #000a);transform:scale(.94)}
 .por.in{animation:pin .25s ease-out}
+.tw-rest{opacity:0}
+#storyFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#storyFlash.on{animation:sflash .5s ease-out}
+@keyframes sflash{0%{opacity:.85}100%{opacity:0}}
+.a-shake-s{animation:shakeS .25s}
+@keyframes shakeS{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+.por.fx-hop{animation:fxHop .35s ease-out}
+@keyframes fxHop{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+.por.fx-jump{animation:fxJump .5s ease-out}
+@keyframes fxJump{0%{transform:translateY(0)}25%{transform:translateY(-24px)}50%{transform:translateY(0)}70%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+.por.fx-shiver{animation:fxShiver .3s}
+@keyframes fxShiver{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.por.fx-droop{animation:fxDroop .5s ease-out}
+@keyframes fxDroop{0%{transform:translateY(0)}50%{transform:translateY(10px) scale(.98)}100%{transform:translateY(0)}}
+.por.fx-zoom{animation:fxZoom .35s ease-out}
+@keyframes fxZoom{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.por.back.fx-hop,.por.back.fx-jump,.por.back.fx-shiver,.por.back.fx-droop,.por.back.fx-zoom{animation:none}
 #storyCg{position:absolute;inset:0;width:1366px;height:768px;object-fit:cover;display:none;image-rendering:pixelated}
 #storyCg.show{display:block}
 #storyBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -505,7 +522,7 @@ button:disabled::before{opacity:.3}
   <div id="story" class="ov screen">
     <img class="bgimg" id="storyBg" alt="">
     <img id="pL" class="por" alt=""><img id="pR" class="por" alt="">
-    <img id="storyCg" alt=""><div id="storyBlack"></div>
+    <img id="storyCg" alt=""><div id="storyBlack"></div><div id="storyFlash"></div>
     <button id="skip" class="corner">スキップ</button>
     <div id="msg" class="frame"><div id="who"></div><div id="line"></div><div id="pageNo"></div><button class="btn" id="nextBtn">つぎへ（Enter）</button></div>
   </div>

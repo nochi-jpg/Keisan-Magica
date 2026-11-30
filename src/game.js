@@ -1155,6 +1155,30 @@ function showStory(id, after) {
   showScreen('story'); $('storyBg').src = IMG[def.bg].src; $('storyCg').classList.remove('show'); $('storyBlack').classList.remove('show');
   drawStory(); anim($('msg'), 'a-u'); anim($('skip'), 'a-l');
 }
+// ---------- おはなしの えんしゅつ（テンポは そのまま：もじは はやめに ながれ、おすと すぐ ぜんぶ 出る） ----------
+let typ = null;
+function typeLine(t) {
+  clearInterval(typ && typ.iv); const chars = [...t], el = $('line'); let n = 0;
+  const put = () => { el.innerHTML = chars.slice(0, n).join('').replace(/\n/g, '<br>') + `<span class="typ-rest">${chars.slice(n).join('').replace(/\n/g, '<br>')}</span>`; };   // のこりは とうめいで 場所を とっておく（がたつかない）
+  typ = { chars, iv: setInterval(() => { n = Math.min(chars.length, n + 2); put(); if (n % 4 === 0 && chars[n - 1] && chars[n - 1].trim()) tone('square', 1100, 1100, .018, .025); if (n >= chars.length) { clearInterval(typ.iv); typ = null; } }, 28) };
+  put();
+}
+function typeDone() { if (!typ) return false; clearInterval(typ.iv); $('line').innerHTML = typ.chars.join('').replace(/\n/g, '<br>'); typ = null; return true; }   // とちゅうで おしたら ぜんぶ 出すだけ
+function porFx(el, cls) { if (!el) return; el.classList.remove('fx-hop', 'fx-shiver', 'fx-droop', 'fx-zoom', 'fx-jump'); void el.offsetWidth; el.classList.add(cls); }
+function storyFx(w, f, t, ex) {
+  const el = w === 'a' ? $('pL') : w ? $('pR') : null, big = /！！|ーー/.test(t), q = /？？|？$/.test(t);
+  if (ex.cg) { $('storyFlash').classList.remove('on'); void $('storyFlash').offsetWidth; $('storyFlash').classList.add('on'); tone('triangle', 660, 1320, .35, .18); tone('triangle', 990, 1980, .35, .12, .08); }
+  else if (ex.black === true) noise(.6, .12, 500);
+  else if (ex.bg) se('whoosh');
+  if (!w) return;
+  if (f === 'happy' || f === 'laugh') { porFx(el, big ? 'fx-jump' : 'fx-hop'); tone('triangle', 880, 1320, .1, .12); tone('triangle', 1320, 1760, .1, .1, .07); }
+  else if (f === 'pout') { porFx(el, 'fx-shiver'); tone('square', 320, 200, .12, .1); }
+  else if (f === 'cry' || f === 'sad') { porFx(el, 'fx-droop'); tone('sine', 520, 330, .3, .14); }
+  else if (f === 'worry' || f === 'scared') { porFx(el, 'fx-shiver'); if (q) { tone('sine', 600, 900, .14, .13); } else tone('sine', 440, 380, .18, .1); }
+  else if (f === 'smug') { porFx(el, 'fx-zoom'); tone('square', 300, 450, .1, .08); tone('square', 450, 600, .1, .08, .08); }
+  else if (q) tone('sine', 600, 900, .14, .12);
+  if (big && !ex.shake) { $('story').classList.remove('a-shake-s'); void $('story').offsetWidth; $('story').classList.add('a-shake-s'); noise(.15, .12, 900); }   // 「！！」は かるく ゆらす
+}
 function drawStory() {
   const [w, f, t, ex = {}] = story.def.lines[story.i];
   if (ex.bg) { $('storyBg').src = IMG[ex.bg].src; anim($('storyBg'), 'a-fade'); }
@@ -1170,13 +1194,13 @@ function drawStory() {
   pl.classList.toggle('solo', !story.R);   // アーネシ ひとりの ときは まん中
   const who = w === 'a' ? $('pL') : w ? $('pR') : null; if (who) { who.classList.remove('in'); void who.offsetWidth; who.classList.add('in'); }
   $('who').textContent = ST.WHO[w]; $('who').style.display = w ? '' : 'none';
-  $('line').innerHTML = t.replace(/\n/g, '<br>');
+  typeLine(t); storyFx(w, f, t, ex);
   $('pageNo').textContent = `${story.i + 1} / ${story.def.lines.length}`;
   $('nextBtn').textContent = story.i === story.def.lines.length - 1 ? 'すすむ（Enter）' : 'つぎへ（Enter）';
 }
-function storyNext() { if (!story) return; se('ok'); if (++story.i >= story.def.lines.length) return storyEnd(); drawStory(); }
+function storyNext() { if (!story) return; if (typeDone()) return; se('ok'); if (++story.i >= story.def.lines.length) return storyEnd(); drawStory(); }
 function storyEnd() {
-  if (!story) return; const st = story; story = null; markSeen(st.id); $('storyCg').classList.remove('show');
+  if (!story) return; if (typ) { clearInterval(typ.iv); typ = null; } const st = story; story = null; markSeen(st.id); $('storyCg').classList.remove('show');
   if (st.def.next) { $('storyBlack').classList.add('show'); setTimeout(() => { showStory(st.def.next, st.after); $('storyBlack').classList.remove('show'); }, 900); }   // つぎの はなしへは あんてんして つなぐ
   else { $('storyBlack').classList.remove('show'); st.after(); }
 }
