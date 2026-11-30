@@ -503,7 +503,7 @@ function updateMeteors(dt) {
 let pickOpts = [], pickKind = '', pickT = 0, pickDone = null;
 const descOf = o => typeof o.desc === 'function' ? o.desc(o.stage || 0) : o.desc;
 function pickOptions(kind) {
-  if (kind === 'lv') return shuffle(UPS.filter(u => S.up[u.id] < 3).slice()).slice(0, 3).map(u => ({ ...u, kind: 'lv', stage: S.up[u.id] }));
+  if (kind === 'lv') return UPS.filter(u => S.up[u.id] < 3).map(u => ({ ...u, kind: 'lv', stage: S.up[u.id] }));   // ならびは いつも いりょく → ばくふう → ひっさつ
   const left = shuffle(BOXES.filter(b => !S.box[b.id]).slice()).slice(0, 3).map(b => ({ ...b, kind: 'box' }));
   while (left.length < 3) left.push({ ...HEAL, kind: 'box' });
   return left;
@@ -514,7 +514,7 @@ function openPick(kind) {
   const opts = pickOptions(kind); if (!opts.length) return Promise.resolve();
   pickOpts = opts; pickKind = kind; pickT = 20; mode = 'pick'; stopInput();
   if ($('talk').classList.contains('show')) { $('talk').classList.remove('show'); clearTimeout(talk.tm); talk.held = talk.kind; }
-  $('pickHead').textContent = kind === 'lv' ? 'LEVEL UP' : 'たからばこ';
+  $('pickHead').textContent = kind === 'lv' ? 'LEVEL UP' : 'たからばこ'; $('pick').classList.toggle('box', kind !== 'lv'); $('pick').classList.toggle('lv', kind === 'lv');
   $('pickSub').textContent = kind === 'lv' ? `レベル ${S.lv}！ つよくなる ほうほうを えらんでね（カードを クリック）` : 'なかみを 1つ えらんでね（カードを クリック）';
   $('cards').innerHTML = opts.map((o, i) => {
     const lv = o.kind === 'lv' ? `<div class="lv">${[0, 1, 2].map(j => `<i class="${j < o.stage ? 'on' : j === o.stage ? 'next' : ''}"></i>`).join('')}<span>${o.stage} → ${o.stage + 1} / 3</span></div>`

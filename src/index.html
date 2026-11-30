@@ -193,6 +193,16 @@ button:disabled::before{opacity:.3}
 #pickTimer{width:600px;height:30px;display:flex;align-items:center;gap:12px;font-size:17px;color:#e6d8ff}
 #pickTimer .bar{height:16px}
 #pickTimer i{background:linear-gradient(#ffe9a0,#e9a52a)}
+/* レベルアップ＝あおい（みずいろ）、たからばこ＝きんいろ。ひとめで ちがいが わかるように */
+#pick.lv{background:radial-gradient(ellipse at 50% 40%,#123a6ae0,#060d22f0);box-shadow:inset 0 0 0 4px #5ac8ff88}
+#pick.lv #pickHead{background:linear-gradient(#fff 20%,#a8ecff 55%,#4aa8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #0b2a5a;filter:drop-shadow(0 4px 0 #061634)}
+#pick.lv #pickSub{color:#cfeeff}
+#pick.lv .card{--b1:#2a5a9a;--b2:#204a84;--b3:#183c70;--b4:#1e4680;--ed:#5ac8ff}
+#pick.lv #pickTimer i{background:linear-gradient(#bff0ff,#4aa8ff)}
+#pick.box{background:radial-gradient(ellipse at 50% 40%,#5a3a0ae0,#1c0f02f0);box-shadow:inset 0 0 0 4px #ffd35a99}
+#pick.box #pickHead{background:linear-gradient(#fff 20%,#ffe9a0 55%,#f0a020);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #4a2a00;filter:drop-shadow(0 4px 0 #2a1600)}
+#pick.box #pickSub{color:#ffeccc}
+#pick.box .card{--b1:#8a5a1a;--b2:#744a12;--b3:#5e3a0c;--b4:#6a4210;--ed:#ffd35a}
 
 /* カットイン */
 #cutin{position:absolute;left:0;top:190px;width:1046px;height:220px;display:none;z-index:8;pointer-events:none;overflow:hidden}
