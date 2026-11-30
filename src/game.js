@@ -271,8 +271,13 @@ function spawnGroup(kind, n0) {
   const ph = phaseAt(S.t), d = ph.d, k = kind || wpick(ph.kinds);
   const n = n0 || Math.min(ri(ph.size[0], ph.size[1]), k === 'knight' ? 3 : 9);
   if (S.enemies.length + n > 34) return [];   // 敵の数の上限
-  const q = chooseAnswer(ph, d); if (!q) return [];
-  const ex = shuffle(q.ex.slice()), out = [], span = Math.min(8, Math.max(2, Math.ceil(n * .6))), lane0 = ri(0, 8 - span);
+  let q = chooseAnswer(ph, d), weak = null;
+  if (!S.tut && (k === 'boar' || k === 'knight') && Math.random() < .35) {   // にがての しきは かたい 敵に（なにも 出さずに こっそり）
+    const L = jget(missKey(), []); if (L.length) { weak = pick(L); const c = (() => { for (let i = 0; i < 250; i++) { const c = course().gen(d); if (c && c.a === weak.a) return c; } return null; })(); q = { a: weak.a, ex: c ? c.ex : [weak.q] }; }
+  }
+  if (!q) return [];
+  const ex = shuffle(q.ex.filter(x => !weak || x !== weak.q)); if (weak) ex.unshift(weak.q);
+  const out = [], span = Math.min(8, Math.max(2, Math.ceil(n * .6))), lane0 = ri(0, 8 - span);
   for (let i = 0; i < n; i++) {
     const e = mkEnemy(k, q.a, ex[i % ex.length], { v: S.tut ? 0 : pickVar() });
     e.x = W + 24 + i * (36 + rnd(0, 22)); e.y = LANES[lane0 + Math.floor(i * span / n)] + rnd(-1.5, 1.5);   // 右の端から、となりあうレーンに
@@ -314,9 +319,33 @@ function press(k, auto) {
   S.input += k; se('key');
 }
 function busy() { return !!(S.special || S.cine || S.dying >= 0); }
+// まちがえた しき（コースごとに さいご 20こ）。ミスの とき、いちばん まえの 敵の しきを のこす。せいかいを 2かい すると きえる
+const missKey = () => 'km_miss_' + opt.course;
+// どの しきを まちがえたか：がめんの こたえの なかで、いれた かずに いちばん ちかい もの（56 と 54、56 と 65 など）。
+// ちかい ものが なければ（111 のような うちまちがい）のこさない。おなじ くらいなら まえの 敵
+function missGuess(inp) {
+  const v = +inp; if (!inp || isNaN(v)) return null; const rev = s => s.split('').reverse().join('');
+  let best = null, bd = 1e9;
+  for (const e of S.enemies) {
+    if (e.dead || e.boss || !e.q || e.x > W || (e.air || 0) > 30) continue;
+    const a = +e.a, d = rev(e.a) === inp && inp.length > 1 ? .5 : Math.abs(a - v);   // じゅんばんの いれかえも ちかい
+    if (d > Math.max(2, a * .2)) continue;
+    const sc = d + e.x / 1000; if (sc < bd) { bd = sc; best = e; }
+  }
+  return best;
+}
+function missAdd(inp) {
+  if (S.tut) return; const e = missGuess(inp); if (!e) return;
+  const L = jget(missKey(), []).filter(m => m.q !== e.q); L.push({ q: e.q, a: e.a, n: 2 }); jset(missKey(), L.slice(-20));
+}
+function missHit(qs) {
+  if (S.tut) return; const L = jget(missKey(), []); if (!L.length) return; let ch = false;
+  for (const m of L) if (qs.includes(m.q)) { m.n--; ch = true; }
+  if (ch) jset(missKey(), L.filter(m => m.n > 0));
+}
 function submit() {
   if (!S.input || busy()) return;
-  const key = course().key(S.input); S.input = ''; S.tries++;
+  const inp = S.input, key = course().key(S.input); S.input = ''; S.tries++;
   const targets = key ? S.enemies.filter(e => !e.dead && !e.lock && e.a === key && e.x < W + 10 && (e.air || 0) <= 30) : [];
   const ans = $('ansBox');
   ans.classList.remove('ok', 'ng'); void ans.offsetWidth;
@@ -325,11 +354,11 @@ function submit() {
     ans.classList.add('ok'); S.bub = .35; S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.comboT = S.box.keep ? 16 : 10; se('key'); return;
   }
   if (!targets.length) {
-    ans.classList.add('ng'); S.bubNg = .4; se('miss'); setFace('face_damage', 1); S.missW++; if (S.talkT < 2.5) talk('miss', true);
+    missAdd(key || inp); ans.classList.add('ng'); S.bubNg = .4; se('miss'); setFace('face_damage', 1); S.missW++; if (S.talkT < 2.5) talk('miss', true);
     S.combo = S.box.keep ? Math.floor(S.combo / 2) : 0; if (!S.combo) S.comboT = 0;
     return;
   }
-  ans.classList.add('ok'); S.bub = .35; S.correct++;
+  missHit(targets.map(e => e.q)); ans.classList.add('ok'); S.bub = .35; S.correct++;
   S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.comboT = S.box.keep ? 16 : 10;
   if (S.combo === 10 || S.combo === 25 || S.combo === 50) {
     se('combo'); talk('combo', true); S.edge = 1; S.edgeC = S.combo >= 50 ? '#ff5ad2' : S.combo >= 25 ? '#ff9a3c' : '#ffd35a';
@@ -792,12 +821,22 @@ function costumeImg(key, cid) {
   const ck = key + ':' + cid; if (costumeCache[ck]) return costumeCache[ck];
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
   const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
-  for (let i = 0; i < p.length; i += 4) {
-    if (p[i + 3] < 128) continue;
-    const [h, s, l] = rgb2hsl(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255);
+  const W0 = cv.width, H0 = cv.height, M = new Uint8Array(W0 * H0), Cd = new Uint8Array(W0 * H0), HSL = [];
+  for (let j = 0; j < W0 * H0; j++) {
+    const i = j * 4; if (p[i + 3] < 128) continue;
+    const [h, s, l] = rgb2hsl(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255); HSL[j] = [h, s, l];
     let cloth = (l < .23 && (h > 230 || (h < 20 && l < .12))) || (h > 270 && h < 300 && s > .3 && l < .42);
     if (h > 0 && h < 40 && s > .3 && l > .12) cloth = false;   // つえ（ちゃいろ）
-    if (!cloth) continue;
+    if (cloth) M[j] = 1; else if (s > .1 && (h > 230 || h < 10) && l < .6) Cd[j] = 1;   // のこりの むらさき（かみの けも ここ）
+  }
+  for (let it = 0; it < 4; it++) {   // まわりが ほとんど いしょうの むらさきは いしょうに いれる（すそもよう など。かみは まわりが かみなので のこる）
+    const add = [];
+    for (let y = 1; y < H0 - 1; y++) for (let x = 1; x < W0 - 1; x++) { const j = y * W0 + x; if (!Cd[j] || M[j]) continue;
+      let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) n += M[j + dy * W0 + dx] ? 1 : 0; if (n >= 5) add.push(j); }
+    for (const j of add) M[j] = 2;
+  }
+  for (let j = 0; j < W0 * H0; j++) {
+    if (!M[j]) continue; const i = j * 4, s = HSL[j][1], l = M[j] === 2 ? Math.min(HSL[j][2], .2 + (HSL[j][2] - .2) * .4) : HSL[j][2];
     const [r, g, b] = hsl2rgb(C.hue, Math.min(1, Math.max(s, .35) * C.sat), Math.min(1, l * C.light));
     p[i] = r * 255; p[i + 1] = g * 255; p[i + 2] = b * 255;
   }
@@ -1157,7 +1196,7 @@ function bTalkNext(skip) {
   $('tutBox').classList.remove('show', 'talkbox'); $('tutQuit').classList.remove('show'); $('tutQuit').textContent = 'やめる'; b.res();
 }
 // せってい：おんがく・こうかおんの 大きさ、エフェクト、クレジット。「せ」を 20かい おすと デバッグモード
-function toSetting() { resetArm = false; $('resetSave').textContent = 'セーブデータを しょきか'; $('resetSave').classList.remove('warn'); mode = 'setting'; showScreen('setting'); drawSetting(); anim($('stBack'), 'a-l'); animAll('#stBody .row, #credits', 'a-u', .05, .05); }
+function toSetting() { resetArm = false; $('resetSave').textContent = 'しょきか'; $('resetSave').classList.remove('warn'); mode = 'setting'; showScreen('setting'); drawSetting(); anim($('stBack'), 'a-l'); animAll('#stBody .row, #credits', 'a-u', .05, .05); }
 function drawSetting() {
   for (const k of ['bgm', 'se']) { $('v_' + k).textContent = vol[k]; $('b_' + k).style.width = vol[k] * 10 + '%'; }
   const dbg = store.get('km_debug', '0') === '1'; sel(); $('dbgMark').style.display = dbg ? '' : 'none'; $('resetSave').style.display = dbg ? '' : 'none';
@@ -1170,14 +1209,86 @@ function setVol(k, d) {
 // デバッグモードのときだけ：セーブデータを しょきか（2かい おして けってい）
 let resetArm = false;
 $('resetSave').onclick = () => {
-  if (!resetArm) { resetArm = true; se('miss'); $('resetSave').textContent = 'ほんとうに けす？（もう1かい）'; $('resetSave').classList.add('warn'); return; }
+  if (!resetArm) { resetArm = true; se('miss'); $('resetSave').textContent = 'もう1かい おすと けす'; $('resetSave').classList.add('warn'); return; }
   try { Object.keys(localStorage).filter(k => k.startsWith('km_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  location.reload();
+};
+// ---------- セーブデータの かきだし・よみこみ（QRの がぞう） ----------
+// なかみ：km_ で はじまる データ ぜんぶ（デバッグ いがい）を JSONにして ちぢめる（deflate）。さいしょの 3バイトは "KM" + しるし（1=ちぢめた 0=そのまま）
+async function deflate(u8, inflate) {
+  if (typeof CompressionStream === 'undefined') return null;
+  const cs = inflate ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer());
+}
+async function packSave() {
+  const o = {}; try { for (const k of Object.keys(localStorage)) if (k.startsWith('km_') && k !== 'km_debug') o[k.slice(3)] = localStorage.getItem(k); } catch (e) {}
+  const raw = new TextEncoder().encode(JSON.stringify(o)), z = await deflate(raw);
+  const body = z && z.length < raw.length ? z : raw, out = new Uint8Array(body.length + 3);
+  out.set([75, 77, body === raw ? 48 : 49]); out.set(body, 3); return out;
+}
+async function unpackSave(u8) {
+  if (!u8 || u8.length < 4 || u8[0] !== 75 || u8[1] !== 77) return null;
+  let body = u8.slice(3); if (u8[2] === 49) body = await deflate(body, true); if (!body) return null;
+  try { const o = JSON.parse(new TextDecoder().decode(body)); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+}
+const saveSummary = get => { const J = (k, d) => { try { return JSON.parse(get(k)) || d; } catch (e) { return d; } }; const t = J('titles', []);
+  return [['しょうごう', `${t.length} / ${D.TITLES.length}`], ['いしょう', `${D.COSTUMES.filter(c => c.id === 'none' || t.includes(c.title)).length} / ${D.COSTUMES.length}`], ['おはなし', `${J('seen', []).length} / ${ST.ORDER.length}`], ['まものずかん', `${J('zukan', []).length} / ${D.ZUKAN.length}`]]; };
+async function makeSaveImage() {
+  const bytes = await packSave(); let s = ''; for (const b of bytes) s += String.fromCharCode(b);
+  const qr = qrcode(0, 'L'); qr.addData(s, 'Byte'); qr.make();
+  try { await document.fonts.load('800 20px MPR'); } catch (e) {}
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 1060; const x = cv.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 1060); gr.addColorStop(0, '#3a2468'); gr.addColorStop(1, '#140c28'); x.fillStyle = gr; x.fillRect(0, 0, 800, 1060);
+  x.strokeStyle = '#f3c969'; x.lineWidth = 8; x.strokeRect(14, 14, 772, 1032); x.lineWidth = 2; x.strokeRect(26, 26, 748, 1008);
+  const lg = IMG.logo, lw = 520, lh = lg.naturalHeight / lg.naturalWidth * lw; x.drawImage(lg, 400 - lw / 2, 34, lw, Math.min(lh, 200));
+  x.textAlign = 'center'; x.fillStyle = '#ffe9a0'; x.font = "800 34px MPR, sans-serif"; x.fillText('セーブデータ', 400, 270);
+  const d = new Date(); x.fillStyle = '#fff'; x.font = "800 26px MPR, sans-serif"; x.fillText(`${d.getFullYear()}ねん ${d.getMonth() + 1}がつ ${d.getDate()}にち　${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, 400, 312);
+  const n = qr.getModuleCount(), q = 540, cell = Math.floor(q / (n + 8)), size = cell * (n + 8), qx = 400 - size / 2, qy = 336;
+  x.fillStyle = '#fff'; x.fillRect(qx, qy, size, size); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) x.fillRect(qx + (c + 4) * cell, qy + (r + 4) * cell, cell, cell);
+  const wi = costumeImg('witch_idle', opt.costume), sw = (wi.naturalWidth || wi.width) / 4, sh = wi.naturalHeight || wi.height; x.imageSmoothingEnabled = false;
+  const wk = 120 / sh; x.drawImage(wi, 0, 0, sw, sh, 70, 880, sw * wk, 120);
+  x.textAlign = 'left'; x.font = "800 24px MPR, sans-serif";
+  saveSummary(k => store.get('km_' + k, '')).forEach(([a, b], i) => { x.fillStyle = '#cdbde8'; x.fillText(a, 200 + (i % 2) * 280, 926 + Math.floor(i / 2) * 44); x.fillStyle = '#fff'; x.textAlign = 'right'; x.fillText(b, 440 + (i % 2) * 280, 926 + Math.floor(i / 2) * 44); x.textAlign = 'left'; });
+  x.textAlign = 'center'; x.fillStyle = '#9d8fbd'; x.font = "800 18px MPR, sans-serif"; x.fillText('けいさんマギカの タイトル →「データを よみこむ」で つかえるよ', 400, 1024);
+  return cv;
+}
+$('saveBtn').onclick = async () => {
+  se('ok'); const cv = await makeSaveImage(), url = cv.toDataURL('image/png'), d = new Date();
+  $('saveImg').src = url; $('saveDl').dataset.fn = `keisan-magica-save-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.png`;
+  $('saveOv').classList.add('show'); anim(document.querySelector('#saveOv .panel'), 'a-pop');
+};
+$('saveDl').onclick = () => { se('ok'); const a = document.createElement('a'); a.href = $('saveImg').src; a.download = $('saveDl').dataset.fn; document.body.appendChild(a); a.click(); a.remove(); };
+$('saveClose').onclick = () => { se('ok'); $('saveOv').classList.remove('show'); };
+let loadData = null;
+$('loadBtn').onclick = () => { audio(); se('ok'); $('loadFile').value = ''; $('loadFile').click(); };
+$('loadFile').onchange = async () => {
+  const f = $('loadFile').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url; try { await im.decode(); } catch (e) { return loadErr('がぞうを ひらけなかったよ'); }
+  let code = null;
+  for (const m of [1, 1600 / Math.max(im.width, im.height), 900 / Math.max(im.width, im.height)]) {   // 大きすぎる がぞうは ちぢめて ためす
+    const w = Math.round(im.width * Math.min(1, m)), h = Math.round(im.height * Math.min(1, m)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c = cv.getContext('2d'); c.drawImage(im, 0, 0, w, h); code = jsQR(c.getImageData(0, 0, w, h).data, w, h); if (code) break;
+  }
+  URL.revokeObjectURL(url);
+  if (!code) return loadErr('QRコードが よみとれなかったよ');
+  const o = await unpackSave(new Uint8Array(code.binaryData)); if (!o) return loadErr('けいさんマギカの データじゃ ないみたい');
+  loadData = o; $('loadH').textContent = 'この データを よみこむ？';
+  $('loadInfo').innerHTML = saveSummary(k => o[k] || '').map(([a, b]) => `<p><span>${a}</span>${b}</p>`).join('');
+  $('loadWarn').style.display = ''; $('loadOk').style.display = ''; $('loadNo').textContent = 'やめる';
+  $('loadOv').classList.add('show'); se('chest'); anim(document.querySelector('#loadOv .panel'), 'a-pop');
+};
+function loadErr(t) { loadData = null; se('miss'); $('loadH').textContent = 'よみこめなかったよ'; $('loadInfo').innerHTML = `<p style="justify-content:center">${t}</p>`; $('loadWarn').style.display = 'none'; $('loadOk').style.display = 'none'; $('loadNo').textContent = 'とじる'; $('loadOv').classList.add('show'); }
+$('loadNo').onclick = () => { se('ok'); loadData = null; $('loadOv').classList.remove('show'); };
+$('loadOk').onclick = () => {
+  if (!loadData) return; se('level');
+  try { Object.keys(localStorage).filter(k => k.startsWith('km_') && k !== 'km_debug').forEach(k => localStorage.removeItem(k)); for (const k in loadData) localStorage.setItem('km_' + k, String(loadData[k])); } catch (e) {}
   location.reload();
 };
 let seTap = 0;
 function tapSe() {
   if (++seTap < 20) return;
-  seTap = 0; store.set('km_debug', '1'); jset('km_seen', ST.ORDER.slice()); jset('km_clear_diff', ['easy', 'normal', 'hard']);
+  seTap = 0; store.set('km_debug', '1'); jset('km_seen', ST.ORDER.slice()); jset('km_clear_diff', ['easy', 'normal', 'hard']); jset('km_titles', D.TITLES.map(t => t.id));
   se('level'); bigToast('デバッグモード オン'); drawSetting();
 }
 function bigToast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
@@ -1315,12 +1426,14 @@ function battleUI(tut) {
 }
 function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
 function startGame() {
+  $('missOv').classList.remove('show');
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
   waveIntro(S.wave);
 }
 // なんいどの かいほう：やさしいを クリア → ふつう、ふつうを クリア → むずかしい（おはなしの じゅんばん）
 const PREV_DIFF = { normal: 'easy', hard: 'normal' };
 const diffOpen = id => !PREV_DIFF[id] || jget('km_clear_diff', []).includes(PREV_DIFF[id]);
+if (jget('km_clear_diff', []).length || jget('km_seen', []).some(x => x.endsWith('_clear'))) jset('km_clear_once', 1);
 { const cd = jget('km_clear_diff', []), sn = jget('km_seen', []); for (const d of ['easy', 'normal', 'hard']) if (sn.includes(d + '_clear') && !cd.includes(d)) cd.push(d); jset('km_clear_diff', cd); }   // まえの セーブ
 function endGame(clear) {
   if (mode === 'end' || mode === 'story') return;
@@ -1344,14 +1457,22 @@ function showResult(clear) {
   const newT = checkTitles(clear, rank);
   costQ = D.COSTUMES.filter(c => newT.some(t => t.id === c.title)); if (costQ.length) setTimeout(costNext, 2300);
   $('endRank').innerHTML = rkHtml(rank);
-  $('newTitles').innerHTML = newT.length ? `しょうごう ゲット ${newT.slice(0, 3).map(t => `<b>${t.n}</b>`).join('')}` : '';
+  const shT = newT.length > 3 ? newT.slice(0, 2) : newT;   // 3つまで。4つ いじょうは「ほか ◯こ」
+  $('newTitles').innerHTML = newT.length ? `<span>しょうごう</span>${shT.map(t => `<b>${t.n}</b>`).join('')}${newT.length > 3 ? `<i>ほか ${newT.length - 2}こ</i>` : ''}` : '';
+  // アーネシの ふきだし
+  const RL = D.RESULT_LINES, firstClear = clear && !jget('km_clear_once', 0);
+  if (clear) jset('km_clear_once', 1);
+  const kind = !clear ? 'lose' : firstClear ? 'first' : rec && S.score > 0 ? 'record' : opt.diff === 'hard' && Math.random() < .5 ? 'hard' : S.tries > 20 && S.tries === S.correct ? 'nomiss' : S.hp === 1 ? 'close' : rank;
+  $('endTalk').textContent = pick(RL[kind] || RL.B); $('endTalk').classList.remove('show');
+  setTimeout(() => { if (mode === 'end') { $('endTalk').classList.add('show'); anim($('endTalk'), 'a-pop'); } }, 1900);
+  $('missBtn').disabled = !jget(missKey(), []).length;
   $('endTitle').textContent = clear ? 'クリア！' : 'ゲームオーバー';
   $('endCourse').textContent = `${course().name}コース・${DIFF().n}`;
   $('endImg').src = clear ? IMG.result_win.src : IMG.result_lose.src; $('endArt').classList.toggle('win', clear);
   $('newRec').classList.toggle('show', rec && S.score > 0);
   $('hiLine').textContent = rec ? `まえの ハイスコア ${old}` : `ハイスコア ${old}`;
   const tt = Math.min(S.t, GAME_LEN);
-  const rows = [['たおした かず', S.kills], ['さいだいコンボ', S.maxCombo], ['さいだいチェーン', S.maxChain], ['せいかい（せいかいりつ）', `${S.correct}（${S.tries ? Math.round(S.correct / S.tries * 100) : 0}%）`], ['レベル', S.lv], ['そうダメージ', S.totalDmg], ['さいだいダメージ', S.maxHit], ['いきのこった じかん', `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}`]];
+  const rows = [['たおした かず', S.kills], ['さいだいコンボ', S.maxCombo], ['さいだいチェーン', S.maxChain], ['せいかい（りつ）', `${S.correct}（${S.tries ? Math.round(S.correct / S.tries * 100) : 0}%）`], ['レベル', S.lv], ['そうダメージ', S.totalDmg], ['さいだいダメージ', S.maxHit], ['いきのこった じかん', `${Math.floor(tt / 60)}:${String(Math.floor(tt % 60)).padStart(2, '0')}`]];
   $('stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   showScreen('end'); se(clear ? 'combo' : 'miss');
   anim(document.querySelector('#end .panel'), 'a-pop'); anim($('endArt'), 'a-l', .2); anim($('endScore'), 'a-r', .25); anim($('endRank'), 'a-pop', 1.5); anim($('newTitles'), 'a-u', 1.7); animAll('#stats div', 'a-u', .06, .35); animAll('#endBtns button', 'a-u', .08, .8);
@@ -1456,6 +1577,18 @@ $('quit').onclick = () => {
   if (!quitArm) { se('miss'); quitArm = true; $('quit').textContent = 'ほんとうに やめる'; $('quit').classList.add('warn'); $('pauseMsg').textContent = 'やめると、この バトルの スコアは のこらないよ'; anim($('pauseMsg'), 'a-pop'); return; }
   se('ok'); quitReset(); toCourse();
 };
+// まちがえた しきの いちらん（10こずつ ページ）
+let mPage = 0;
+function showMiss(p) {
+  const L = jget(missKey(), []).slice().reverse(), pages = Math.max(1, Math.ceil(L.length / 10)); mPage = Math.max(0, Math.min(p, pages - 1));
+  $('missGrid').innerHTML = L.slice(mPage * 10, mPage * 10 + 10).map(m => `<div><b>${m.q}</b><span>＝ ${m.a}</span><i>${'●'.repeat(2 - m.n)}${'○'.repeat(m.n)}</i></div>`).join('');
+  $('missPg').textContent = `${mPage + 1} / ${pages}`; $('missPrev').disabled = mPage === 0; $('missNext').disabled = mPage >= pages - 1;
+  $('missSub').textContent = `${course().name}コース　${L.length}こ`;
+  $('missOv').classList.add('show');
+}
+$('missBtn').onclick = () => { se('ok'); showMiss(0); anim(document.querySelector('#missOv .panel'), 'a-pop'); };
+$('missPrev').onclick = () => { se('ok'); showMiss(mPage - 1); }; $('missNext').onclick = () => { se('ok'); showMiss(mPage + 1); };
+$('missClose').onclick = () => { se('ok'); $('missOv').classList.remove('show'); };
 $('again').onclick = () => { se('ok'); startGame(); }; $('toCourse').onclick = () => { se('ok'); toCourse(); };
 $('tStart').onclick = titleStart;
 $('tHow').onclick = () => { audio(); se('ok'); runTutorial('title'); };

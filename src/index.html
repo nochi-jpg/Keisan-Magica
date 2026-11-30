@@ -32,6 +32,7 @@ button:disabled::before{opacity:.3}
 .btn{width:200px;height:52px;font-size:21px}
 .frame{background:linear-gradient(#2c1d4ae8,#170f2ae8);border:2px solid var(--gold2);border-radius:14px;box-shadow:0 0 0 2px #0b0716,inset 0 0 0 1px #f3c96940,inset 0 2px 0 #ffffff18}
 .corner{position:absolute;left:12px;top:10px;width:120px;height:52px;font-size:20px;z-index:5}
+#loadBtn{left:auto;right:12px;width:220px;font-size:19px}
 
 /* ===== UIの動き（決まった位置に着くまでは押せない：JSで pointer-events を止める） ===== */
 .a-l{animation:aL .45s cubic-bezier(.2,.9,.25,1.15) backwards}
@@ -220,8 +221,8 @@ button:disabled::before{opacity:.3}
 #pause .panel{width:560px;height:300px;padding:36px 0;justify-content:space-between}
 #pauseMsg{height:30px;line-height:30px;font-size:20px;color:#cdbde8}
 #end .panel{width:1100px;height:620px;position:relative;padding:0}
-#endArt{position:absolute;left:40px;top:150px;width:320px;height:320px;display:flex;align-items:flex-end;justify-content:center}
-#endArt img{max-width:320px;max-height:320px}
+#endArt{position:absolute;left:50px;top:206px;width:300px;height:300px;display:flex;align-items:flex-end;justify-content:center}
+#endArt img{max-width:300px;max-height:300px}
 #endArt.win img{border-radius:20px;border:4px solid var(--gold);box-shadow:0 0 30px #ffd35a88}
 #endTitle{position:absolute;left:0;top:26px;width:1100px;text-align:center;font-size:52px;height:64px;line-height:64px;background:linear-gradient(#fff 20%,#ffe9a0 60%,#f39ad8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a1470}
 #endCourse{position:absolute;left:0;top:96px;width:1100px;text-align:center;font-size:18px;color:#cdbde8;height:24px}
@@ -235,12 +236,30 @@ button:disabled::before{opacity:.3}
 .stats{position:absolute;left:400px;top:270px;width:640px;height:206px;display:grid;grid-template-columns:repeat(2,310px);grid-auto-rows:44px;gap:10px 20px}
 #endRank{position:absolute;left:968px;top:150px;width:72px;height:72px}
 #endRank .rk{position:absolute;left:0;top:0}
-#newTitles{position:absolute;left:400px;top:486px;width:640px;height:32px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;color:var(--gold)}
-#newTitles b{height:30px;line-height:26px;padding:0 12px;border-radius:15px;background:#0b0716;border:2px solid var(--gold);color:#fff;font-size:16px}
-.stats div{display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;font-size:20px}
+#newTitles{position:absolute;left:400px;top:486px;width:640px;height:32px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:var(--gold);white-space:nowrap}
+#newTitles span{flex:none}
+#newTitles b{flex:none;height:30px;line-height:26px;padding:0 10px;border-radius:15px;background:#0b0716;border:2px solid var(--gold);color:#fff;font-size:15px;white-space:nowrap}
+#newTitles i{flex:none;font-style:normal;font-size:15px;color:#cdbde8}
+#endTalk{word-break:keep-all;position:absolute;left:30px;top:128px;width:340px;height:64px;border-radius:16px;background:#fff;color:#2a1450;font-size:17px;line-height:22px;display:none;align-items:center;justify-content:center;text-align:center;padding:0 14px;text-shadow:none;box-shadow:0 3px 0 #0006}
+#endTalk.show{display:flex}
+#endTalk::after{content:'';position:absolute;left:160px;bottom:-12px;border:10px solid transparent;border-top:12px solid #fff;border-bottom:0}
+#missOv{z-index:24;background:#07050dd8}
+#missOv .panel{width:760px;height:560px;padding:26px 0;justify-content:space-between}
+#missOv h1{font-size:30px;height:40px;color:var(--gold)}
+#missSub{font-size:17px;height:22px;color:#cdbde8}
+#missNote{font-size:15px;height:20px;color:#9d8fbd}
+#missGrid{width:680px;height:300px;display:grid;grid-template-columns:repeat(2,330px);grid-template-rows:repeat(5,52px);gap:10px 20px}
+#missGrid div{display:flex;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;white-space:nowrap}
+#missGrid b{font-size:24px;width:150px}
+#missGrid span{font-size:22px;color:var(--gold);width:100px}
+#missGrid i{font-style:normal;font-size:16px;color:#8ae8ff;width:44px;text-align:right}
+#missNav{display:flex;align-items:center;gap:20px;height:52px}
+#missNav span{width:80px;text-align:center;font-size:18px}
+#missNav button{width:140px;height:48px;font-size:19px}
+.stats div{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;font-size:20px}
 .stats div span{color:#d9c8f5;font-size:17px}
 #endBtns{position:absolute;left:0;top:530px;width:1100px;display:flex;justify-content:center;gap:24px}
-#endBtns button{width:260px;height:60px;font-size:24px}
+#endBtns button{width:280px;height:60px;font-size:24px}
 
 /* まもりの結界（顔の左上）・ひとこと・ボス登場 */
 /* まもりの結界：たいりょくの行の右はし。使えるときは光る、使ったあとは暗くなって下からたまる */
@@ -309,6 +328,18 @@ button:disabled::before{opacity:.3}
 .cos.on .t{color:var(--gold);font-size:17px;line-height:40px}
 .cos.no{opacity:1;filter:none}
 .cos.no .n{color:#8a7aa8}
+#saveOv,#loadOv{z-index:26}
+#saveOv .panel{width:700px;height:740px;padding:16px 0;justify-content:space-between}
+#saveOv h1,#loadOv h1{font-size:28px;height:38px;color:var(--gold)}
+#saveImg{width:400px;height:530px;border-radius:12px}
+#saveNote{font-size:16px;height:22px;color:#cdbde8}
+.sbtns{display:flex;gap:24px;height:56px}
+.sbtns .btn{width:240px;height:56px;font-size:21px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff}
+#loadOv .panel{width:640px;height:420px;padding:30px 0;justify-content:space-between}
+#loadInfo{width:520px;height:170px;border-radius:14px;background:#0b071699;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 30px;font-size:19px}
+#loadInfo p{height:28px;line-height:28px;display:flex;justify-content:space-between;white-space:nowrap}
+#loadInfo p span{color:#cdbde8}
+#loadWarn{font-size:17px;height:24px;color:#ff8a9a}
 #costGet{z-index:25;background:#07050dcc}
 #costGet .panel{width:620px;height:430px;padding:30px 0;justify-content:space-between}
 #costGet h1{font-size:30px;height:40px;color:var(--gold)}
@@ -370,12 +401,12 @@ button:disabled::before{opacity:.3}
 #stBody .btn.opt{width:200px;height:56px;font-size:22px}
 #stBody .bar{flex:none;width:340px;height:22px}
 #stBody .bar i{background:linear-gradient(#ffe9a0,#e9a52a)}
-#resetSave{position:absolute;left:503px;top:690px;width:360px;height:56px;font-size:21px}
+#stBody #saveBtn{width:240px}#stBody #resetSave{width:300px}
 #resetSave.warn,#quit.warn{--b1:#a8323c;--b2:#8a2430;--b3:#6e1a24;--b4:#7a1e2a;color:#fff}
 #stBody .row b{width:50px;font-size:28px;text-align:right}
-#credits{height:220px;padding:18px 40px}
+#credits{height:176px;padding:14px 40px}
 #credits h2{font-size:24px;height:40px;color:var(--gold)}
-#credits p{font-size:22px;height:44px;display:flex;align-items:center}
+#credits p{font-size:21px;height:36px;display:flex;align-items:center}
 #credits p span{width:260px;color:#cdbde8;font-size:20px}
 #toast{position:absolute;left:1006px;top:10px;width:340px;height:52px;border-radius:16px;background:#0b0716e8;border:2px solid var(--gold);display:none;align-items:center;justify-content:center;font-size:20px;z-index:30;pointer-events:none}
 #toast.show{display:flex;animation:talkIn 2.6s forwards}
@@ -451,9 +482,29 @@ button:disabled::before{opacity:.3}
     <div id="hiLine"></div>
     <div class="stats" id="stats"></div>
     <div id="newTitles"></div>
-    <div id="endBtns"><button id="again">もういちど</button><button id="toCourse">コースをえらぶ</button></div>
+    <div id="endBtns"><button id="again">もういちど</button><button id="missBtn">まちがえた しき</button><button id="toCourse">コースをえらぶ</button></div>
+    <div id="endTalk"></div>
   </div></div>
 
+  <div id="missOv" class="ov"><div class="panel frame">
+    <h1>まちがえた しき</h1>
+    <div id="missSub"></div>
+    <div id="missGrid"></div>
+    <div id="missNote">●は せいかいした かず。2かい せいかいすると きえるよ</div>
+    <div id="missNav"><button class="btn" id="missPrev">まえへ</button><span id="missPg"></span><button class="btn" id="missNext">つぎへ</button><button class="btn" id="missClose">とじる</button></div>
+  </div></div>
+  <div id="saveOv" class="ov dim"><div class="panel frame">
+    <h1>セーブデータ（QR）</h1>
+    <img id="saveImg" alt="">
+    <div id="saveNote">この がぞうを ほぞんしておけば、タイトルの「データを よみこむ」で もとに もどせるよ</div>
+    <div class="sbtns"><button class="btn gold" id="saveDl">がぞうを ほぞん</button><button class="btn" id="saveClose">とじる</button></div>
+  </div></div>
+  <div id="loadOv" class="ov dim"><div class="panel frame">
+    <h1 id="loadH">データを よみこむ</h1>
+    <div id="loadInfo"></div>
+    <div id="loadWarn">いまの データは きえて、この データに うわがき されるよ</div>
+    <div class="sbtns"><button class="btn" id="loadOk">うわがき する</button><button class="btn" id="loadNo">やめる</button></div>
+  </div></div>
   <div id="costGet" class="ov dim"><div class="panel frame">
     <h1>あたらしい いしょうを てにいれた！</h1>
     <canvas id="costCv" width="136" height="170"></canvas>
@@ -505,9 +556,10 @@ button:disabled::before{opacity:.3}
       <div class="row frame"><div class="lb">こうかおん</div><button class="btn sq" data-vol="se" data-d="-1">－</button><div class="bar"><i id="b_se"></i></div><button class="btn sq" data-vol="se" data-d="1">＋</button><b id="v_se"></b></div>
       <div class="row frame"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
       <div class="row frame"><div class="lb">とまったとき</div><div class="sub">こたえを</div><button class="btn opt" data-ki="0">けす</button><button class="btn opt" data-ki="1">のこす</button></div>
+      <div class="row frame"><div class="lb">セーブデータ</div><button class="btn opt on" id="saveBtn">かきだす（QR）</button><button class="btn opt" id="resetSave">しょきか</button></div>
       <div id="credits" class="frame"><h2>クレジット</h2><p><span>ゲームデザイン</span>K.nom</p><p><span>プログラム・BGM</span>Claude</p><p><span>SE</span>効果音ラボ</p></div>
     </div>
-    <button class="btn" id="resetSave">セーブデータを しょきか</button>
+
   </div>
 
   <div id="slist" class="ov screen">
@@ -536,10 +588,13 @@ button:disabled::before{opacity:.3}
     <img class="bgimg" id="titleBg" alt="">
     <div id="logo"><img id="logoImg" alt="けいさんマギカ 魔女アーネシVS魔物軍団"></div>
     <div id="titleShadow"></div><div id="titleArt"></div>
-    <div id="ver">ver 0.8</div><div id="author">さくしゃ：K.nom</div>
+    <div id="ver">ver 0.9</div><div id="author">さくしゃ：K.nom</div>
+    <button id="loadBtn" class="corner">データを よみこむ</button><input type="file" id="loadFile" accept="image/*" style="display:none">
     <div id="titleBtns"><button class="gold" id="tStart">はじめる</button><button id="tHow">あそびかた</button><button id="tRec">きろく</button><button id="tStory">おはなし</button><button id="tSet">せってい</button></div>
   </div>
 </div>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
 <script src="questions.js"></script>
 <script src="data.js"></script>
 <script src="story.js"></script>
