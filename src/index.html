@@ -199,7 +199,9 @@ button:disabled::before{opacity:.3}
 #tutBox img{position:absolute;left:14px;top:14px;width:116px;height:116px;border-radius:12px;border:2px solid var(--gold)}
 #tutText{font-size:22px;line-height:34px;height:102px;text-shadow:0 2px 0 #000}
 #tutNext{position:absolute;right:14px;bottom:12px;width:170px;height:44px;font-size:18px}
-#tutQuit{display:none}
+#tutDim{position:absolute;inset:0;z-index:10;background:#07050d80;pointer-events:none;opacity:0;transition:opacity .25s}
+#tutDim.show{opacity:1}
+#tutQuit{display:none;z-index:12}
 #tutQuit.show{display:block}
 .hl{z-index:11 !important;box-shadow:0 0 0 4px var(--gold),0 0 26px var(--gold) !important;animation:hlp 1s infinite;border-radius:12px}
 @keyframes hlp{50%{box-shadow:0 0 0 4px #fff,0 0 36px var(--gold)}}
@@ -342,6 +344,7 @@ button:disabled::before{opacity:.3}
   <div id="cutin"><div class="band"></div><img id="cutImg" alt=""><div id="cutName"></div><div id="cutLv"></div></div>
 
   <!-- チュートリアル -->
+  <div id="tutDim"></div>
   <div id="tutBox" class="frame"><img id="tutFace" alt=""><div id="tutText"></div><button id="tutNext">つぎへ（Enter）</button></div>
 
   <!-- レベルアップ・宝箱 -->

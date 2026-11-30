@@ -9,7 +9,7 @@ const W = 523, H = 384;
 const WX = 62, WY = 244;              // アーネシの足元（手前寄り）
 // 疑似3D（11/30）：見えないレーン8本。奥（上）のレーンほど小さく、レーンの間もせまい
 const BT = 176, BB = 286, BY = 231;   // いちばん奥・いちばん手前・まん中のレーン（足元のy）
-const GR = .5;                        // 地面にねかせた円のつぶれ方（魔法陣・爆風・宝箱の光）。ぜんぶこれでそろえる
+const GR = .5;                        // 地面にねかせた円のつぶれ方（魔法陣・ばくふう・宝箱の光）。ぜんぶこれでそろえる
 const dsc = y => .7 + .5 * Math.max(0, Math.min(1, (y - BT) / (BB - BT)));   // 奥行きの大きさ：奥0.7倍〜手前1.2倍
 const LANES = (() => { const w = [], n = 8; let s = 0; for (let i = 0; i < n - 1; i++) { const m = .7 + .5 * (i + .5) / (n - 1); w.push(m); s += m; } const out = [BT]; let y = BT; for (const m of w) { y += m / s * (BB - BT); out.push(Math.round(y * 10) / 10); } return out; })();
 const psc = y => .85 + .2 * (dsc(y) - .7) / .5;   // 式プレート・数字：奥0.85倍〜手前1.05倍（読めるように小さくしすぎない）
@@ -73,15 +73,15 @@ const SHADOW = { day: { c: '20,50,12', a: .40, sx: 1, dx: 0 }, evening: { c: '70
 const WAVES = [{ bg: 'day' }, { bg: 'evening' }, { bg: 'night' }];
 
 // ---------- 強化（レベルアップ3種×3段階・宝箱9種は各1回） ----------
-const ATK = [100, 150, 200, 300], BLAST = [28, 36, 46, 58], SPMUL = [1, 2.4, 4, 6];   // 爆風は奥行きの大きさをかけた円（たて GR）
+const ATK = [100, 150, 200, 300], BLAST = [28, 36, 46, 58], SPMUL = [1, 2.4, 4, 6];   // ばくふうは奥行きの大きさをかけた円（たて GR）
 const UPS = [
   { id: 'power', name: '威力アップ', icon: 'u_power', desc: l => `光弾の ダメージが ${ATK[l]} → ${ATK[Math.min(3, l + 1)]}` },
-  { id: 'blast', name: '爆風範囲拡大', icon: 'u_blast', desc: () => 'たおした てきの 爆風が 広がる。まわりを まきこもう' },
-  { id: 'special', name: '必殺技強化', icon: 'u_special', desc: () => 'ひっさつゲージが たまりやすく、必殺技の 範囲と 威力も 上がる。いまの ゲージも ＋50%' },
+  { id: 'blast', name: 'ばくふう範囲拡大', icon: 'u_blast', desc: () => 'たおした てきの ばくふうが 広がる。まわりを まきこもう' },
+  { id: 'special', name: 'ひっさつわざきょうか', icon: 'u_special', desc: () => 'ひっさつゲージが たまりやすく、ひっさつわざの はんいと いりょくも 上がる。いまの ゲージも ＋50%' },
 ];
 const BOXES = [
-  { id: 'chain', name: 'らいうんのくも', eff: 'チェーンレイ', icon: 'b_chain', desc: 'たおした てきから 近くの てき2体に 電撃' },
-  { id: 'pierce', name: 'でんせつの弓', eff: 'かんつう弾', icon: 'b_pierce', desc: '光弾が 後ろの てきにも 当たる' },
+  { id: 'chain', name: 'らいうんのくも', eff: 'チェーンレイ', icon: 'b_chain', desc: '光弾で たおした てきから 近くの てき1体に 電撃' },
+  { id: 'pierce', name: 'でんせつの弓', eff: 'かんつう弾', icon: 'b_pierce', desc: '光弾が 後ろの てきにも 当たる（いりょくは 半分）' },
   { id: 'crit', name: 'ねらいのメガネ', eff: 'クリティカル', icon: 'b_crit', desc: 'ときどき ダメージ 3倍' },
   { id: 'gauge', name: '竜の逆鱗', eff: 'ゲージブースト', icon: 'b_gauge', desc: 'ひっさつゲージが たまりやすい' },
   { id: 'keep', name: 'ふしぎなウォッチ', eff: 'コンボキープ', icon: 'b_keep', desc: 'コンボが 切れるまでの 時間が のびる。ミスしても 半分 のこる' },
@@ -98,7 +98,7 @@ const SPK = {
 };
 const SP_DMG = [1, 1.25, 1.5, 1.9];   // 必殺技強化で威力も上がる
 const BEAM_H = [30, 40, 50, 60], METEOR_N = [5, 7, 9, 12], METEOR_R = [40, 48, 56, 66], THUNDER_N = [3, 4, 5, 6];
-const need = lv => 10 + lv * 9;   // 3びょうに1回こたえるペースで、WAVE3の中盤にだいたいレベル8
+const need = lv => Math.round(10 + lv * 9 * (lv <= 3 ? 1 : 1.45));   // はじめは早く、Lv4から ゆっくり（Lv10は 速くて正確な子だけ）   // 3びょうに1回こたえるペースで、WAVE3の中盤にだいたいレベル8
 const MAX_LV = 10;
 
 // ---------- 時間の流れ ----------
@@ -308,11 +308,11 @@ function submit() {
   const ans = $('ansBox');
   ans.classList.remove('ok', 'ng'); void ans.offsetWidth;
   const late = key && !targets.length && (S.enemies.some(e => !e.dead && e.a === key && e.lock) || (S.recentA[key] || -9) > S.t - 1.5);
-  if (late) { // 答えは合っている。弾や爆風で もう たおれる／たおれた敵：ミスにしない（コンボも つづく）
+  if (late) { // 答えは合っている。弾やばくふうで もう たおれる／たおれた敵：ミスにしない（コンボも つづく）
     ans.classList.add('ok'); S.bub = .35; S.correct++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.comboT = S.box.keep ? 16 : 10; se('key'); return;
   }
   if (!targets.length) {
-    ans.classList.add('ng'); S.bubNg = .4; se('miss'); setFace('face_damage', 1); S.missW++; talk('miss');
+    ans.classList.add('ng'); S.bubNg = .4; se('miss'); setFace('face_damage', 1); S.missW++; if (S.talkT < 2.5) talk('miss', true);
     S.combo = S.box.keep ? Math.floor(S.combo / 2) : 0; if (!S.combo) S.comboT = 0;
     return;
   }
@@ -336,7 +336,7 @@ const atk = () => ATK[S.up.power];
 const blastR = () => BLAST[S.up.blast];
 const chainColor = n => n >= 20 ? `hsl(${(performance.now() / 4) % 360},100%,65%)` : n >= 10 ? '#ff5ad2' : n >= 5 ? '#ff9a3c' : '#ffe27a';
 const fmtD = v => String(Math.round(v * 10) / 10);
-// dmg は100倍の数字。fixed＝ゆらがない（爆風・チェーンレイ）
+// dmg は100倍の数字。fixed＝ゆらがない（ばくふう・チェーンレイ）
 function hit(e, dmg, cast, depth, noCrit, fixed) {
   if (e.dead || (e.air || 0) > 30) return;
   let crit = false;
@@ -380,24 +380,25 @@ function kill(e, cast, depth, quiet) {
   S.score += Math.round((e.boss ? (e.k === 'demon' ? 3000 : 1000) : Math.max(10, e.hpMax / 10)) * m) + (cast.kills >= 5 ? 20 * cast.kills : 0);
   gainSp(cast);
   S.hitstop = Math.min(.07, S.hitstop + .035);
-  S.rings.push({ x: e.x, y: e.y, t: 0, r: blastR() * dsc(e.y), c: chainColor(cast.kills) });
+  if (depth < 2) S.rings.push({ x: e.x, y: e.y, t: 0, r: blastR() * dsc(e.y), c: chainColor(cast.kills) });
   for (let i = 0; i < e.gems; i++) S.gems.push({ x: e.x + rnd(-8, 8), y: e.y - 4, y0: e.y - 4 + rnd(-4, 4), t: -i * .04, vx: rnd(-40, 40), vy: rnd(-90, -50) });
   if (cast.kills >= 2) {
     S.shake = Math.min(6, S.shake + .6 + cast.kills * .15); se('chain', cast.kills);
     const old = S.texts.find(t => t.chain), txt = `CHAIN ×${cast.kills}`, sz = Math.min(32, 20 + cast.kills);   // タイマーの下に1つだけ（ダメージの数字をかくさない）
     if (old) { old.text = txt; old.t = 0; old.c = chainColor(cast.kills); old.size = sz; }
     else { const t = bigText(txt, W / 2, 52, chainColor(cast.kills), sz, 1.2); t.chain = true; }
-    if (cast.kills === 5) setFace('face_levelup', 1);
+    if (cast.kills === 5) { setFace('face_levelup', 1); talk('chain', true); }
+    if (cast.kills === 12) talk('chainBig', true);
   } else S.shake = Math.min(6, S.shake + .8);
-  if (e.boss) { S.shake = 8; S.white = .6; S.hitstop = .2; stampText(`${D.BOSSES[e.boss].n}を たおした！`, W / 2, 140, '#ffd35a', 28, 2.2); talk('big', true); }
-  if (S.special) return;
-  // 爆風：まわりの敵を巻きこむ（少しおくれて連鎖）。威力は1
+  if (e.boss) { S.shake = 8; S.white = .6; S.hitstop = .2; stampText(`${D.BOSSES[e.boss].n}を たおした！`, W / 2, 140, '#ffd35a', 28, 2.2); talk('bossDown', true); }
+  if (S.special || depth >= 2) return;   // ばくふうの連鎖は2段まで（ばくふうで たおれた敵の ばくふう まで）
+  // ばくふう：まわりの敵を巻きこむ（少しおくれて連鎖）。威力は100
   const R = blastR() * dsc(e.y), sid = S;
   setTimeout(() => {
     if (S !== sid || mode !== 'play') return;
     for (const o of S.enemies) { if (o.dead || o === e) continue; if (inGround(o, e.x, e.y, R)) hit(o, 100, cast, depth + 1, true, true); }
-    if (S.box.chain) { // チェーンレイ：近くの2体へ電撃
-      const near = S.enemies.filter(o => !o.dead && o !== e && Math.hypot(o.x - e.x, (o.y - e.y) / GR) < 80 && o.x < W + 5).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, 2);
+    if (S.box.chain && depth === 0) { // チェーンレイ：光弾で たおした敵から、近くの1体へ電撃
+      const near = S.enemies.filter(o => !o.dead && o !== e && Math.hypot(o.x - e.x, (o.y - e.y) / GR) < 80 && o.x < W + 5).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, 1);
       near.forEach(o => { S.bolts.push({ x1: e.x, y1: cy, x2: o.x, y2: o.y - eh(o) / 2, t: 0, c: '#8ae8ff' }); hit(o, 100, cast, depth + 1, true, true); });
       if (near.length) se('zap');
     }
@@ -480,14 +481,14 @@ function openPick(kind) {
 function choosePick(i) {
   if (mode !== 'pick' || !pickOpts[i]) return;
   const o = pickOpts[i]; se('ok');
-  if (o.kind === 'lv') { S.up[o.id]++; if (o.id === 'special') { S.sp = Math.min(100, S.sp + 50); pulse('rowSP'); } bigText(`${o.name}！`, W / 2 + 30, 120, '#8ae8ff', 26, 1.4); }
+  if (o.kind === 'lv') { S.up[o.id]++; if (o.id === 'special') { S.sp = Math.min(100, S.sp + 50); pulse('rowSP'); } bigText(`${o.name}！`, W / 2, 120, '#8ae8ff', 26, 1.4); }
   else {
     if (!o.repeat) { S.box[o.id] = true; S.boxOrder.push(o.id); }
     if (o.id === 'maxhp') { S.hpMax += 5; S.hp = S.hpMax; }
     if (o.id === 'heal') { S.hp = Math.min(S.hpMax, S.hp + 5); se('heal'); }
     if (o.id === 'meteor') S.spKind = 'meteor';
     if (o.id === 'thunder') S.spKind = 'thunder';
-    setFace('face_itemget', 1.6); bigText(`${o.eff}！`, W / 2 + 30, 120, '#ffe27a', 26, 1.4);
+    setFace('face_itemget', 1.6); bigText(`${o.eff}！`, W / 2, 120, '#ffe27a', 26, 1.4);
   }
   renderItems(o.kind === 'lv' ? 'u_' + o.id : o.repeat ? null : o.id);
   $('pick').classList.remove('show'); mode = 'play';
@@ -530,7 +531,11 @@ async function waveIntro(w) {
   await wait(.8); if (S !== sid) return;
   if (first) { S.hand = 1; camTo(first.x - 60, first.y - 40, 2, .9); se('whoosh'); await wait(1.3); if (S !== sid) return; }
   camHome(.6); S.hand = 0; await wait(.45); if (S !== sid) return;
-  stampText(`WAVE ${w + 1}`, W / 2, 130, '#e0b3ff', 44, 1.5); se('start'); if (w === 0) talk('start', true);
+  if (w === 0 && !S.tut) { // はじめの ひとこと
+    bigText('しろにむかう　まもののむれを　やっつけよう！', W / 2, 128, '#ffe9a0', 20, 2.1); se('ok');
+    await wait(1.9); if (S !== sid) return;
+  }
+  stampText(`WAVE ${w + 1}`, W / 2, 130, '#e0b3ff', 44, 1.5); se('start'); talk(['start', 'wave2', 'wave3'][w], true);
   await wait(.3); if (S !== sid) return;
   S.cine = false; S.spawnT = 1.6;
 }
@@ -550,7 +555,7 @@ async function waveOutro(w) {
   const bonus = 300 * (w + 1); S.score += bonus;
   camTo(WX + 34, WY - 49, 2, .6); setFace('face_levelup', 3); se('wave'); talk(w >= 2 ? 'clear' : 'wave', true);
   if (!S.missW) S.nomiss = true; S.missW = 0;
-  stampText('WAVE CLEAR', W / 2, 120, '#ffe27a', 36, 1.8); const bt = addText(`ボーナス ＋${bonus}`, W / 2, 158, '#ffd23f', 18, 1.8, -30); bt.big = true;
+  stampText('WAVE CLEAR', W / 2, 120, '#ffe27a', 36, 1.8); const bt = addText(`ボーナス ＋${bonus}`, W / 2, 158, '#ffd23f', 18, 1.8, -30); bt.big = true; bt.noBand = true;
   S.enemies.forEach((e, i) => setTimeout(() => { if (S === sid && !e.dead) kill(e, null, 0, true); }, 400 + i * 40));
   await wait(1.8); if (S !== sid) return;
   S.enemies = S.enemies.filter(e => !e.dead); S.gems.forEach(gm => { gm.t = Math.max(gm.t, .45); });
@@ -573,7 +578,8 @@ function setFace(k, dur = 0) { if (S) S.faceT = dur; const img = $('faceImg'); i
 // アーネシのひとこと（顔グラのとなりのふきだし）
 function talk(kind, force) {
   if (!S || S.tut || (!force && S.talkT > 0)) return;
-  S.talkT = 6; const el = $('talk'); $('talkText').textContent = pick(D.LINES[kind]);
+  const ls = D.LINES[kind].filter(l => l !== talk.last), line = pick(ls.length ? ls : D.LINES[kind]); talk.last = line;
+  S.talkT = 4; const el = $('talk'); $('talkText').textContent = line;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(talk.tm); talk.tm = setTimeout(() => el.classList.remove('show'), 2300);
 }
@@ -612,6 +618,8 @@ function update(dt) {
   else if (!lastFive) { S.spawnT -= dt; if (S.spawnT <= 0) { spawnGroup(); S.spawnT = ph.gap * (course().pace || 1) / DIFF().cnt * rnd(.8, 1.2); } }
   if (S.combo > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
   S.barT = Math.max(0, S.barT - dt); S.talkT = Math.max(0, S.talkT - dt);
+  const mid = (WAVE_START[w] + WAVE_END[w]) / 2; if (before < mid && S.t >= mid) talk('half', true);   // WAVEの はんぶん
+  if (before < WAVE_END[w] - 10 && S.t >= WAVE_END[w] - 10 && !bossAlive()) talk('end10', true);
   if (S.hp <= 3 && Math.random() < dt * .15) talk('pinch');
   if (S.box.regen) { S.regenT += dt; if (S.regenT >= 12) { S.regenT = 0; if (S.hp < S.hpMax) { S.hp++; pulse('rowHP'); addText('＋1', WX, WY - 104, '#7dff9a', 14, .9, -20, true); } } }
   const left = Math.ceil(GAME_LEN - S.t); if (left <= 10 && left !== S.lastTick) { S.lastTick = left; se('tick'); }
@@ -666,7 +674,7 @@ function updateEnemies(dt, frozen) {
     e.x = line; e.kb = e.boss ? 170 : 70;
     if (S.inv <= 0 && S.barT <= 0) { barrier(); continue; }   // まもりの結界：ダメージなし・まわりを押しもどす
     if (S.inv <= 0) {
-      S.hp -= e.dmg; S.inv = 1; talk('pinch'); S.flash = .5; S.shake = 5; se('hurt'); setFace('face_damage', 1.2); pulse('rowHP');
+      S.hp -= e.dmg; S.inv = 1; talk(S.hp <= 3 ? 'pinch' : 'hurt', true); S.flash = .5; S.shake = 5; se('hurt'); setFace('face_damage', 1.2); pulse('rowHP');
       if (S.hp <= 0) { S.hp = 0; S.dying = 0; S.input = ''; music(null); se('down'); setFace('face_damage'); camTo(WX + 40, WY - 30, 1.8, 1.2); return; }
     }
   }
@@ -713,7 +721,7 @@ function updateBullets(dt) {
       b.gone = true; e.lock = Math.max(0, e.lock - 1);
       const back = S.box.pierce ? S.enemies.find(o => !o.dead && o !== e && o.x > e.x && o.x - e.x < 90 && Math.abs(o.y - e.y) < 24) : null;
       hit(e, atk(), b.cast, 0);
-      if (back) { S.bolts.push({ x1: e.x, y1: ty, x2: back.x, y2: back.y - eh(back) / 2, t: 0, c: '#e0b3ff', straight: true }); hit(back, atk(), b.cast, 0); }
+      if (back) { S.bolts.push({ x1: e.x, y1: ty, x2: back.x, y2: back.y - eh(back) / 2, t: 0, c: '#e0b3ff', straight: true }); hit(back, Math.round(atk() / 2), b.cast, 0); }
     }
   }
   S.bullets = S.bullets.filter(b => !b.gone);
@@ -917,7 +925,7 @@ function render() {
     }
     shadow(e.x, e.y, def.shw * esc(e) * (def.fly ? .8 : 1), def.fly ? .55 : Math.max(.35, 1 - j / 26));
   }
-  g.setLineDash([4, 3]); g.lineDashOffset = -ms / 40;   // ねらった敵の足元に、爆風の範囲の輪
+  g.setLineDash([4, 3]); g.lineDashOffset = -ms / 40;   // ねらった敵の足元に、ばくふうの範囲の輪
   for (const e of S.enemies) { if (!e.lock) continue; const R = blastR() * dsc(e.y); g.globalAlpha = .9; g.strokeStyle = '#ffd35a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y, R, R * GR, 0, 0, 6.29); g.stroke(); g.globalAlpha = .16; g.fillStyle = '#ffd35a'; g.fill(); }
   g.setLineDash([]); g.globalAlpha = 1;
   for (const r of S.rings) {
@@ -970,6 +978,11 @@ function render() {
   g.setTransform(2, 0, 0, 2, 0, 0);
   for (const t of S.texts) {
     if (t.world) continue; const k = t.t / t.life;
+    if (t.big && !t.chain && !t.noBand && t.x === W / 2) { // 大きいメッセージの下に 半とうめいの黒い帯（よこは画面いっぱい・テンキーには かからない）
+      const a = Math.min(1, t.t / .12) * fadeK(k), h = Math.round(t.size * 1.55);
+      g.globalAlpha = .55 * a; g.fillStyle = '#07050d'; g.fillRect(0, t.y - h / 2, W, h);
+      g.globalAlpha = .7 * a; g.fillStyle = '#f3c969'; g.fillRect(0, t.y - h / 2, W, 1); g.fillRect(0, t.y + h / 2 - 1, W, 1); g.globalAlpha = 1;
+    }
     if (t.stamp) { const e = Math.min(1, t.t / .3), b = backOut(e); text(t.text, t.x, t.y, t.size, t.c, Math.min(1, t.t / .1) * fadeK(k), true, 2.6 - 1.6 * b, -.44 * (1 - b)); }
     else text(t.text, t.x, t.y, t.size, t.c, fadeK(k), t.big, t.big ? popK(Math.min(k, t.t / .9)) : 1);
   }
@@ -1180,7 +1193,11 @@ function pause(on) {
 // ---------- チュートリアル（アーネシがやってみせる。プレイヤーは操作しない） ----------
 let tutRes = null, tutAbort = false;
 const TUT_HL = ['rowHP', 'rowSP', 'rowEX', 'lvBadge', 'pad', 'sp', 'items'];
-function hl(ids) { TUT_HL.forEach(id => $(id).classList.toggle('hl', ids.includes(id))); }
+// チュートリアル：説明しているものに枠。ほかの所は ほんのり暗くする
+function hl(ids) {
+  TUT_HL.forEach(id => { const el = $(id), on = ids.includes(id); el.classList.toggle('hl', on); if (on && getComputedStyle(el).position === 'static') el.style.position = 'relative'; });
+  $('tutDim').classList.toggle('show', ids.length > 0);
+}
 function say(txt, ids = [], btn = true) {
   if (tutAbort) throw 'abort';
   $('tutText').innerHTML = txt; hl(ids); $('tutNext').style.display = btn ? '' : 'none'; anim($('tutText'), 'a-u');
@@ -1193,35 +1210,43 @@ async function autoType(ans) { for (const ch of ans) { await tw(.35); press(ch, 
 async function arrive() { for (let i = 0; i < 60 && S.enemies.some(e => !e.dead && e.x > e.stopX + .5); i++) await tw(.1); }
 function tutEnemy(k, a, q, x, y, stopX) { const e = mkEnemy(k, a, q); e.x = x; e.y = y; e.stopX = stopX; S.enemies.push(e); return e; }
 async function runTutorial(after) {
-  tutAbort = false; const saveCourse = opt.course; opt.course = 'kuku';
+  tutAbort = false; const saveCourse = opt.course; opt.course = 'add1';   // チュートリアルは たし算
   audio(); newGame(true); uiCache = {}; mode = 'play'; showScreen(null); battleUI(true); setKeys(); music('battle');
   $('tutFace').src = IMG.face_normal.src; $('tutBox').classList.add('show'); anim($('tutBox'), 'a-d');
   try {
     await say(`あたしは ${NAME}。あそびかたを おしえるね。<br>まずは したの ゲージから。`, []);
-    await say('これは <b>たいりょく</b>ゲージ。<br>てきに さわられると へって、なくなると ゲームオーバーだよ。', ['rowHP']);
+    await say('これは <b>たいりょく</b>ゲージ。<br>てきに さわられると へって、0で ゲームオーバー。', ['rowHP']);
     await say('これは <b>ひっさつ</b>ゲージ。てきを たおすと たまるよ。<br>チェーンや コンボで たおすと、たくさん たまる！', ['rowSP']);
-    await say('これは <b>けいけんち</b>ゲージ。ジェムを ひろうと たまって、<br>いっぱいに なると レベルが あがるよ。いまは レベル1。', ['rowEX', 'lvBadge']);
-    tutEnemy('slime', '6', '2×3', W + 30, 200, 300); tutEnemy('slime', '6', '3×2', W + 70, 236, 340); tutEnemy('slime', '6', '6×1', W + 110, 214, 380); tutEnemy('slime', '8', '2×4', W + 150, 246, 430);
+    await say('これは <b>けいけんち</b>ゲージ。<br>ジェムを ひろうと たまるよ。', ['rowEX']);
+    await say('いっぱいに なると、レベルが あがるよ。<br>いまは レベル1。', ['rowEX', 'lvBadge']);
+    tutEnemy('slime', '6', '2＋4', W + 30, 200, 300); tutEnemy('slime', '6', '3＋3', W + 70, 236, 340); tutEnemy('slime', '6', '5＋1', W + 110, 214, 380); tutEnemy('slime', '8', '3＋5', W + 150, 246, 430);
     await say('てきが きたよ。あたまの うえの しきを 見てね。', [], false); await arrive(); await tw(1.2);
-    await say('こたえを いれて Enter。<b>おなじ こたえの てきは、ぜんぶ いっきに</b> たおせるよ。<br>2×3、3×2、6×1 は ぜんぶ 6。やってみるね。', ['pad']);
+    await say('こたえを いれて Enter。<br><b>おなじ こたえの てきは、ぜんぶ いっきに</b> たおせるよ。', ['pad']);
+    await say('2＋4、3＋3、5＋1 は ぜんぶ 6。<br>やってみるね。', ['pad']);
     await say('「6」と いれて……', ['pad'], false); await autoType('6'); await tw(1.6);
-    await say('3たい いっきに たおせた！ たおすと ジェムが でて、けいけんちが たまるよ。', ['rowEX']);
+    await say('3たい いっきに たおせた！<br>たおすと ジェムが でて、けいけんちが たまるよ。', ['rowEX']);
     S.up.blast = 2;
-    tutEnemy('slime', '9', '3×3', W + 30, 240, 452); tutEnemy('slime', '10', '2×5', W + 60, 250, 410);
-    await say('こんどは <b>爆風</b>。たおした てきの まわりの てきも まきこめるよ。<br>きいろい わが、爆風の とどく はんい。', [], false); await arrive(); await tw(1.4);
-    await say('2×4 の こたえ「8」を いれると……となりの てきも まきこむよ。', ['pad'], false); await autoType('8'); await tw(1.8);
-    await say('爆風で まとめて たおせた！ はんいは レベルアップで 広げられるよ。', []);
+    tutEnemy('slime', '9', '4＋5', W + 30, 240, 452); tutEnemy('slime', '10', '3＋7', W + 60, 250, 410);
+    await say('こんどは <b>ばくふう</b>。<br>たおした てきの まわりの てきも まきこめるよ。', [], false); await arrive(); await tw(1.6);
+    await say('きいろい わが、ばくふうの とどく はんい。', [], false); await tw(1.6);
+    await say('3＋5 の こたえ「8」を いれると……<br>となりの てきも まきこむよ。', ['pad'], false); await autoType('8'); await tw(1.8);
+    await say('ばくふうで まとめて たおせた！<br>はんいは レベルアップで 広げられるよ。', []);
     S.up.blast = 0;
-    [['12', '3×4'], ['14', '2×7'], ['15', '3×5'], ['16', '2×8'], ['18', '3×6']].forEach(([a, q], i) => tutEnemy('slime', a, q, W + 30 + i * 30, 222 + i * 4, 300 + i * 20));
-    await arrive(); await tw(.6); S.tutSp = true; S.sp = 100; pulse('rowSP');
-    await say('ひっさつゲージが いっぱいに なったら、<b>Spaceキー</b>か この ボタンで<br><b>ひっさつわざ</b>！ やってみるね。', ['sp', 'rowSP']);
+    [['12', '5＋7'], ['14', '6＋8'], ['15', '7＋8'], ['16', '9＋7'], ['18', '9＋9']].forEach(([a, q], i) => tutEnemy('slime', a, q, W + 30 + i * 26, LANES[1 + i], 150 + i * 22));
+    await arrive(); await tw(.4); setFace('face_damage', 2);
+    await say('うわっ、かこまれて ピンチに なっちゃった……<br>でも こんな ときは！', []);
+    S.tutSp = true; S.sp = 100; pulse('rowSP');
+    await say('ひっさつゲージが いっぱいに なったら、<br><b>Spaceキー</b>か この ボタンで <b>ひっさつわざ</b>！', ['sp', 'rowSP']);
     hl([]); $('tutBox').classList.remove('show'); fireSpecial(); await tw(3.4); $('tutBox').classList.add('show');
+    await say('まとめて ふきとばせた！<br>ピンチの ときこそ、ひっさつわざを つかおう。', []);
     await say('ひっさつわざは 3しゅるい。たからばこで かえられるよ。<br>てに いれた ものは、したの もちものに ならぶよ。', ['items']);
     S.lv = 2; const p = openPick('lv');
-    await say('レベルが あがると、つよく なる ほうほうを 3つから えらべるよ。<br><b>20びょう</b> たつと じどうで きまるよ。こんかいは あたしが えらぶね。', [], false); await new Promise(r => setTimeout(r, 3200));
+    await say('レベルが あがると、つよく なる ほうほうを<br>3つから えらべるよ。', [], false); await new Promise(r => setTimeout(r, 2600));
+    if (tutAbort) throw 'abort';
+    await say('<b>20びょう</b> たつと、じどうで きまるよ。<br>こんかいは あたしが えらぶね。', [], false); await new Promise(r => setTimeout(r, 2400));
     if (tutAbort) throw 'abort';
     choosePick(0); await p;
-    await say('いりょく・ばくふう・ひっさつ、どれを そだてても クリアできるよ。<br>さあ、やってみよう！', []);
+    await say('いりょく・ばくふう・ひっさつ、どれを そだてても<br>クリアできるよ。さあ、やってみよう！', []);
   } catch (e) { if (e !== 'abort') console.error(e); }
   $('tutBox').classList.remove('show'); hl([]); $('pick').classList.remove('show'); $('cutin').classList.remove('show'); tutRes = null;
   store.set('km_tut', '1'); opt.course = saveCourse; S.tut = false; mode = 'menu';
