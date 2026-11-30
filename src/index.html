@@ -58,7 +58,7 @@ button:disabled::before{opacity:.3}
 #hud{position:absolute;left:0;top:622px;width:1046px;height:146px;background:linear-gradient(#24163ef4,#0b0716f8);border-top:3px solid var(--gold2);box-shadow:0 -1px 0 #f3c96955,0 -8px 18px #0008}
 #face{position:absolute;left:14px;top:578px;width:172px;height:172px;border-radius:18px;overflow:hidden;border:3px solid var(--gold);background:radial-gradient(circle at 50% 40%,#6a46a0,#24163e);box-shadow:0 0 0 3px #0b0716,0 6px 14px #000a}
 #face img{width:166px;height:166px;display:block}
-#lvBadge{position:absolute;left:120px;top:712px;width:76px;height:46px;border-radius:12px;display:flex;align-items:baseline;justify-content:center;gap:2px;padding-top:4px;
+#lvBadge{position:absolute;left:118px;top:560px;z-index:2;width:76px;height:46px;border-radius:12px;display:flex;align-items:baseline;justify-content:center;gap:2px;padding-top:4px;
   background:linear-gradient(#ffe9a0,#e9a52a);border:3px solid #6a3a08;color:#3a1c00;box-shadow:0 3px 0 #6a3a08,0 0 10px #ffd35a88}
 #lvBadge small{font-size:15px}#lvBadge b{font-size:28px;line-height:32px}
 #lvBadge.up{animation:lvup .9s}
@@ -162,19 +162,21 @@ button:disabled::before{opacity:.3}
 #pageNo{position:absolute;left:40px;bottom:34px;font-size:17px;color:#9d8fbd}
 
 /* レベルアップ・宝箱 */
-#pick{inset:70px 320px 152px 0;background:#07050dd0;flex-direction:column;gap:12px;border-radius:0 0 18px 18px;z-index:9}
+#pick{inset:70px 320px 216px 0;background:#07050dd0;flex-direction:column;gap:8px;border-radius:0 0 18px 18px;z-index:9}
 #pickHead{font-size:44px;height:54px;line-height:54px;background:linear-gradient(#fff 20%,#ffe9a0 60%,#f39ad8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a1470;filter:drop-shadow(0 4px 0 #1a0b3a)}
 #pickSub{font-size:19px;color:#e6d8ff;height:26px}
-#cards{display:flex;gap:24px;height:350px;align-items:center}
-.card{width:280px;height:340px;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+#cards{display:flex;gap:24px;height:306px;align-items:center}
+.card{width:280px;height:300px;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
 .card.chest{--ed:#e9b44c;--b1:#4a3060;--b2:#3a2450}
 @keyframes cin{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
 .card .no{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffe9a0,#e9a52a);color:#3a1c00;font-size:24px;line-height:40px;text-align:center;text-shadow:none;border:2px solid #6a3a08}
-.card img{width:104px;height:104px;filter:drop-shadow(0 6px 0 #0008)}
-.card .n{font-size:26px;height:38px;line-height:38px;margin-top:6px}
+.card img{width:88px;height:88px;filter:drop-shadow(0 6px 0 #0008)}
+.card .n{font-size:24px;height:34px;line-height:34px;margin-top:4px}
 .card .d{font-size:16px;line-height:24px;height:72px;color:#e6d8ff;text-align:center;width:250px}
 .card .lv{margin-top:8px;height:28px;display:flex;gap:8px;align-items:center;font-size:15px;color:#cdbde8}
 .card .lv i{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold2);background:#0b0716}
+.card .lv i.next{border-color:#8ae8ff;animation:pnext .8s infinite}
+@keyframes pnext{50%{background:#8ae8ff88;box-shadow:0 0 8px #8ae8ff}}
 .card .lv i.on{background:radial-gradient(#fff6c8,#f3b744);border-color:var(--gold);box-shadow:0 0 6px var(--gold)}
 #pickTimer{width:600px;height:30px;display:flex;align-items:center;gap:12px;font-size:17px;color:#e6d8ff}
 #pickTimer .bar{height:16px}

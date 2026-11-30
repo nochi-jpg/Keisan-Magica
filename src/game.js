@@ -211,6 +211,10 @@ function updateCam(dt) {
   S.cam.x = c.fx + (c.x - c.fx) * e; S.cam.y = c.fy + (c.y - c.fy) * e; S.cam.z = c.fz + (c.z - c.fz) * e;
   if (k >= 1) S.camCur = null;
 }
+function camClamp(c) { // 背景（x -206〜530・y -14〜400）の外を映さない
+  const hw = W / 2 / c.z, top = CY / c.z, bot = (H - CY) / c.z;
+  return { x: Math.max(-206 + hw, Math.min(530 - hw, c.x)), y: Math.max(-14 + top, Math.min(400 - bot, c.y)), z: c.z };
+}
 const camHome = dur => camTo(CAM0.x, CAM0.y, CAM0.z, dur);
 
 // ---------- 敵を出す ----------
@@ -415,7 +419,7 @@ function openPick(kind) {
   $('pickHead').textContent = kind === 'lv' ? 'LEVEL UP' : 'たからばこ';
   $('pickSub').textContent = kind === 'lv' ? `レベル ${S.lv}！ つよくなる ほうほうを えらんでね（1・2・3キー）` : 'なかみを 1つ えらんでね（1・2・3キー）';
   $('cards').innerHTML = opts.map((o, i) => {
-    const lv = o.kind === 'lv' ? `<div class="lv">${[0, 1, 2].map(j => `<i class="${j < o.stage + 1 ? 'on' : ''}"></i>`).join('')}<span>${o.stage + 1} / 3</span></div>`
+    const lv = o.kind === 'lv' ? `<div class="lv">${[0, 1, 2].map(j => `<i class="${j < o.stage ? 'on' : j === o.stage ? 'next' : ''}"></i>`).join('')}<span>${o.stage} → ${o.stage + 1} / 3</span></div>`
       : `<div class="lv"><span>${o.eff}</span></div>`;
     return `<button class="card${o.kind === 'box' ? ' chest' : ''}" data-i="${i}"><div class="no">${i + 1}</div><img src="${IMG[o.icon].src}" alt=""><div class="n">${o.name}</div><div class="d">${descOf(o)}</div>${lv}</button>`;
   }).join('');
@@ -473,11 +477,11 @@ function renderItems(fresh) {
 async function waveIntro(w) {
   const sid = S; S.cine = true; S.input = '';
   const first = spawnGroup(w === 0 ? 'slime' : null)[0];
-  if (first) first.x = W - 60;
+  if (first) first.x = W - 150;
   camSet(WX + 34, WY - 49, 2); setFace('face_normal');
   await wait(.8); if (S !== sid) return;
-  if (first) { camTo(first.x - 20, first.y - 30, 2, .9); se('whoosh'); await wait(1.3); if (S !== sid) return; }
-  camHome(.6); await wait(.45); if (S !== sid) return;
+  if (first) { S.hand = 1; camTo(first.x - 60, first.y - 40, 2, .9); se('whoosh'); await wait(1.3); if (S !== sid) return; }
+  camHome(.6); S.hand = 0; await wait(.45); if (S !== sid) return;
   bigText(`WAVE ${w + 1}`, W / 2 + 30, 130, '#e0b3ff', 44, 1.4); se('start');
   await wait(.3); if (S !== sid) return;
   S.cine = false; S.spawnT = 1.6;
@@ -736,7 +740,9 @@ function drawBolts() {
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 function render() {
-  const sh = S.shake, ox = sh ? rnd(-sh, sh) : 0, oy = sh ? rnd(-sh, sh) : 0, c = S.cam;
+  const tt = performance.now() / 1000, hd = S.hand ? 2.2 : 0;   // 手ぶれ：ゆっくり不規則にゆれる
+  const sh = S.shake, ox = (sh ? rnd(-sh, sh) : 0) + hd * (Math.sin(tt * 5.3) + Math.sin(tt * 11.7) * .5), oy = (sh ? rnd(-sh, sh) : 0) + hd * (Math.sin(tt * 6.1 + 1) + Math.sin(tt * 13.3) * .5), c = camClamp(S.cam);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d0818'; g.fillRect(0, 0, cv.width, cv.height);
   g.setTransform(2 * c.z, 0, 0, 2 * c.z, 2 * (W / 2 - c.x * c.z + ox), 2 * (CY - c.y * c.z + oy)); g.imageSmoothingEnabled = false;
   const now = performance.now() / 1000, ms = performance.now(), bgKey = WAVES[S.wave].bg;
   const home = c.z === 1 && c.x === CAM0.x && c.y === CAM0.y, bc = home && bgCanvas(bgKey);
