@@ -235,6 +235,8 @@ const ARR = {
 };
 // タイトル：ゆったり（92）。笛と ハープ、太鼓なし
 ARR.title = { bpm: 92, T: 0, intro: 'harp', p1: { lead: 'flute', bass: 'whole', ost: false, arp: true, drums: 'none' }, p2: { lead: 'flute', harm: true, bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' } };
+// エンディング：あたたかく（100）。笛 → 金管と コーラス
+ARR.ending = { bpm: 100, T: 0, intro: 'harp', p1: { lead: 'flute', harm: true, bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' }, p2: { lead: 'brass', harm: true, bass: 'eighth', ost: false, arp: true, drums: 'light', pad: 'both' } };
 for (const id in ARR) {
   const R0 = ARR[id], P = (o, k) => MAIN.mel.map((m, j) => ({ ch: MAIN.ch[j], mel: m, j, A: { T: R0.T, ...o }, crash: j === 0 && k > 0, fill: j === 7 }));
   const iA = { T: R0.T, ...R0.p1 };

@@ -125,7 +125,7 @@ button:disabled::before{opacity:.3}
 .panel h1{font-size:34px;height:48px;line-height:48px;color:#fff;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
 .screen{background:#0d0818}
 .screen .bgimg{position:absolute;inset:0;width:1366px;height:768px;filter:brightness(.5) saturate(.9)}
-#titleBg{filter:brightness(.82) saturate(1)}
+#titleBg{filter:brightness(.55) saturate(.95)}
 .heading{position:absolute;left:383px;top:10px;width:600px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
 
 /* タイトル */
@@ -154,8 +154,6 @@ button:disabled::before{opacity:.3}
 #courseNote{position:absolute;left:0;top:672px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* おはなし */
-#portrait{position:absolute;left:0;right:0;margin:0 auto;top:110px;width:auto;height:400px;image-rendering:pixelated;filter:drop-shadow(0 0 18px #000)}
-#portrait.in{animation:pin .25s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #msg{position:absolute;left:80px;top:500px;width:1206px;height:240px;padding:44px 40px 0}
 #who{position:absolute;left:24px;top:-26px;width:200px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink);background:linear-gradient(#ffe9a0,#e9b44c);border:2px solid #7a4f12;border-radius:12px}
@@ -308,6 +306,26 @@ button:disabled::before{opacity:.3}
 .tc .t{font-size:16px;color:#d9c8f5;white-space:nowrap}
 .tc.no{border-color:#4a3f66}.tc.no .n{color:#6a6088}.tc.no img{filter:grayscale(1) brightness(.5)}
 .recSum{position:absolute;left:0;top:-2px;width:1266px;height:24px;text-align:right;font-size:16px;color:#cdbde8}
+
+/* おはなし：2人の たちえ（はなしている人が まえ、もう1人は うしろで くらく）・イベントCG */
+#storyBg{filter:brightness(.85)}
+.por{position:absolute;top:70px;height:440px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 0 14px #000a);transition:filter .2s,transform .2s}
+#pL{left:120px}#pR{right:120px}
+.por.back{filter:brightness(.45) drop-shadow(0 0 14px #000a);transform:scale(.94)}
+.por.in{animation:pin .25s ease-out}
+#storyCg{position:absolute;inset:0;width:1366px;height:768px;object-fit:cover;display:none;image-rendering:pixelated}
+#storyCg.show{display:block}
+.a-fade{animation:aFade .5s backwards}
+@keyframes aFade{from{opacity:0}}
+#tutBox.talkbox{border-color:#ff8a9a}
+#tutText .who{font-size:18px;color:var(--gold)}
+#slGrid{position:absolute;left:83px;top:110px;width:1200px;height:520px;display:grid;grid-template-columns:repeat(3,380px);grid-template-rows:repeat(4,110px);gap:26px 30px}
+#slGrid button{width:380px;height:110px;font-size:22px}
+#press{cursor:pointer}
+#pressBg{filter:brightness(.4) saturate(.9)}
+#pressLogo{position:absolute;left:313px;top:150px;width:740px;height:285px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 22px #b06cffaa);animation:aP .6s cubic-bezier(.2,.9,.3,1.4) backwards}
+#pressText{position:absolute;left:0;top:540px;width:1366px;text-align:center;font-size:34px;color:#fff;text-shadow:0 0 10px #b06cff,0 3px 0 #1a0b3a;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -379,7 +397,8 @@ button:disabled::before{opacity:.3}
   <!-- おはなし -->
   <div id="story" class="ov screen">
     <img class="bgimg" id="storyBg" alt="">
-    <img id="portrait" alt="">
+    <img id="pL" class="por" alt=""><img id="pR" class="por" alt="">
+    <img id="storyCg" alt="">
     <button id="skip" class="corner">スキップ</button>
     <div id="msg" class="frame"><div id="who"></div><div id="line"></div><div id="pageNo"></div><button class="btn" id="nextBtn">つぎへ（Enter）</button></div>
   </div>
@@ -409,6 +428,13 @@ button:disabled::before{opacity:.3}
     <div id="recBody"></div>
   </div>
 
+  <div id="slist" class="ov screen">
+    <img class="bgimg" id="slBg" alt="">
+    <button id="slBack" class="corner">もどる</button>
+    <div class="heading">おはなし</div>
+    <div id="slGrid"></div>
+  </div>
+
   <div id="course" class="ov screen">
     <img class="bgimg" id="courseBg" alt="">
     <button id="courseBack" class="corner">もどる</button>
@@ -418,7 +444,13 @@ button:disabled::before{opacity:.3}
   </div>
 
   <!-- タイトル -->
-  <div id="title" class="ov screen show">
+  <div id="press" class="ov screen show">
+    <img class="bgimg" id="pressBg" alt="">
+    <img id="pressLogo" alt="けいさんマギカ">
+    <div id="pressText">がめんを クリックしてね</div>
+  </div>
+
+  <div id="title" class="ov screen">
     <img class="bgimg" id="titleBg" alt="">
     <div id="logo"><img id="logoImg" alt="けいさんマギカ 魔女アーネシVS魔物軍団"></div>
     <div id="titleShadow"></div><div id="titleArt"></div>
@@ -429,6 +461,7 @@ button:disabled::before{opacity:.3}
 </div>
 <script src="questions.js"></script>
 <script src="data.js"></script>
+<script src="story.js"></script>
 <script src="bgm.js"></script>
 <script src="game.js"></script>
 </body>

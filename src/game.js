@@ -35,6 +35,10 @@ const SRC = {
   face_levelup: '../assets/sprites/faces/face_levelup.png', face_awaken: '../assets/sprites/faces/face_awaken.png',
   face_itemget: '../assets/sprites/faces/face_itemget.png', result_win: '../assets/sprites/faces/result_win.png', result_lose: '../assets/sprites/witch/result_lose.png', cutin_big: '../assets/sprites/faces/cutin_big.png',
   logo: '../assets/sprites/story/logo.png',
+  arnesi_pout: '../assets/sprites/story/arnesi_pout.png', arnesi_happy: '../assets/sprites/story/arnesi_happy.png', arnesi_worry: '../assets/sprites/story/arnesi_worry.png',
+  demon_smug: '../assets/sprites/story/demon_smug.png', demon_scared: '../assets/sprites/story/demon_scared.png', demon_happy: '../assets/sprites/story/demon_happy.png', demon_sad: '../assets/sprites/story/demon_sad.png',
+  bg_throne: '../assets/sprites/story/bg_throne.jpg', bg_throne_evening: '../assets/sprites/story/bg_throne_evening.jpg', bg_road_evening: '../assets/sprites/story/bg_road_evening.jpg', bg_house_evening: '../assets/sprites/story/bg_house_evening.jpg',
+  cg_sweets: '../assets/sprites/story/cg_sweets.jpg', cg_angry: '../assets/sprites/story/cg_angry.jpg',
   king_normal: '../assets/sprites/story/king_normal.png', king_cry: '../assets/sprites/story/king_cry.png', king_laugh: '../assets/sprites/story/king_laugh.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
   ui_heart: '../assets_licensed/ui/heart.png', ui_stamina: '../assets_licensed/ui/stamina.png', ui_gem: '../assets_licensed/ui/gem.png',
   ui_shield: '../assets_licensed/ui/shield.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
@@ -290,6 +294,7 @@ function spawnBoss(w) {
 function flashKey(k) { const b = document.querySelector(`#keys button[data-k="${k}"]`); if (!b) return; b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 90); }
 function press(k, auto) {
   if (mode === 'story') { if (k === 'enter') storyNext(); return; }
+  if (mode === 'bstory') { if (k === 'enter') bTalkNext(); return; }
   if (mode === 'title') { if (k === 'enter') titleStart(); return; }
   if (mode === 'course') { const n = +k; if (n >= 1 && n <= COURSES.length) chooseCourse(COURSES[n - 1].id); return; }
   if (mode === 'diff') { const n = +k; if (n >= 1 && n <= 3) chooseDiff(D.DIFFS[n - 1].id); return; }
@@ -377,6 +382,7 @@ function kill(e, cast, depth, quiet) {
   if (quiet) return;  // WAVEの切りかえで片づけるとき
   if (e.k === 'mimic') S.chests.push({ x: e.x, y: e.y, t: 0 });
   if (!e.boss && !e.small && e.split === 0 && D.VARIANTS[e.k]) seeZukan(`${e.k}${e.v}`);
+  if (e.boss === 'demon' && !S.tut && !seenStory(`${opt.diff}_down`)) { S.cine = true; const sid = S; setTimeout(async () => { if (S !== sid) return; await battleTalk(`${opt.diff}_down`); if (S === sid) S.cine = false; }, 1100); }
   if (e.boss) { seeZukan(e.boss); if (!S.bossKills.includes(e.boss)) S.bossKills.push(e.boss); }
   if (e.split > 0) { // ぶんれつ：中スライム→小スライム
     for (let i = 0; i < 2; i++) { const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('slime', r.a, pick(r.ex), { sc: e.split === 2 ? 1 : .5, hp: e.split === 2 ? 300 : 100, split: e.split - 1 }); c.x = e.x + (i ? 16 : -6); c.y = Math.max(BT, Math.min(BB, e.y + (i ? 16 : -16))); c.kb = 40; S.enemies.push(c); }
@@ -554,6 +560,7 @@ async function bossIntro(w) {
   const bn = $('bossBanner'); $('bossName').textContent = D.BOSSES[e.boss].n; bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
   await wait(.55); if (S !== sid) return; talk('boss', true); S.shake = 4; se('boom');
   await wait(.75); if (S !== sid) return;
+  if (w === 2) { await battleTalk(`${opt.diff}_boss`); if (S !== sid) return; }
   camHome(.35); await wait(.3); if (S !== sid) return;
   bn.classList.remove('show'); S.focus = null; S.cine = false;
 }
@@ -1061,35 +1068,78 @@ function ui() {
 }
 
 // ---------- おはなし ----------
-const STORY = [
-  { who: 'おうさま', img: 'king_cry', t: `${NAME}どの、たのむ！\nけいさんの まものが、おうこくに せめてくるのじゃ……` },
-  { who: NAME, img: 'witch_normal', t: 'えー……めんどくさい' },
-  { who: 'おうさま', img: 'king_laugh', t: 'おれいに、おかしを 1ねんぶん だすぞ！' },
-  { who: NAME, img: 'witch_levelup', t: '……5ふんだけね' },
-];
-let storyPage = 0, storyAfter = null;
-const SCREENS = ['title', 'course', 'diff', 'records', 'story', 'tutAsk', 'pause', 'end', 'pick'];
+const ST = window.KM_STORY;
+const seenStory = id => jget('km_seen', []).includes(id);
+function markSeen(id) { const z = jget('km_seen', []); if (!z.includes(id)) { z.push(id); jset('km_seen', z); } }
+let story = null;
+const SCREENS = ['press', 'title', 'course', 'diff', 'records', 'story', 'slist', 'tutAsk', 'pause', 'end', 'pick'];
 function showScreen(id) { SCREENS.forEach(s => $(s).classList.toggle('show', s === id)); $('tip').classList.remove('show'); if (id) { $('talk').classList.remove('show'); $('bossBanner').classList.remove('show'); } }
-function showStory(after) {
-  audio(); storyAfter = after; storyPage = 0; mode = 'story'; music('title');
-  showScreen('story'); $('storyBg').src = IMG.bg_day.src; drawStory(); anim($('msg'), 'a-u'); anim($('skip'), 'a-l');
+// おはなしの画面（はいけい・2人の たちえ・ことばの まど）
+function showStory(id, after) {
+  const def = ST.S[id]; audio(); story = { id, def, i: 0, after, L: null, R: null, cg: null };
+  mode = 'story'; if (def.music) music(def.music);
+  showScreen('story'); $('storyBg').src = IMG[def.bg].src; $('storyCg').classList.remove('show');
+  drawStory(); anim($('msg'), 'a-u'); anim($('skip'), 'a-l');
 }
 function drawStory() {
-  const p = STORY[storyPage];
-  $('who').textContent = p.who; $('line').innerHTML = p.t.replace(/\n/g, '<br>'); $('portrait').src = IMG[p.img].src;
-  $('portrait').classList.remove('in'); void $('portrait').offsetWidth; $('portrait').classList.add('in');
-  $('pageNo').textContent = `${storyPage + 1} / ${STORY.length}`;
-  $('nextBtn').textContent = storyPage === STORY.length - 1 ? 'すすむ（Enter）' : 'つぎへ（Enter）';
+  const [w, f, t, ex = {}] = story.def.lines[story.i];
+  if (ex.bg) { $('storyBg').src = IMG[ex.bg].src; anim($('storyBg'), 'a-fade'); }
+  if (ex.cg) { story.cg = ex.cg; $('storyCg').src = IMG[ex.cg].src; $('storyCg').classList.add('show'); anim($('storyCg'), 'a-fade'); }
+  if (w === 'a' && f) story.L = ST.FACE.a[f]; else if (w && f) story.R = ST.FACE[w][f];
+  const pl = $('pL'), pr = $('pR'), cg = !!story.cg;
+  pl.style.display = story.L && !cg ? '' : 'none'; pr.style.display = story.R && !cg ? '' : 'none';
+  if (story.L) pl.src = IMG[story.L].src; if (story.R) pr.src = IMG[story.R].src;
+  pl.classList.toggle('back', w !== 'a'); pr.classList.toggle('back', w === 'a' || !w);
+  const who = w === 'a' ? $('pL') : w ? $('pR') : null; if (who) { who.classList.remove('in'); void who.offsetWidth; who.classList.add('in'); }
+  $('who').textContent = ST.WHO[w]; $('who').style.display = w ? '' : 'none';
+  $('line').innerHTML = t.replace(/\n/g, '<br>');
+  $('pageNo').textContent = `${story.i + 1} / ${story.def.lines.length}`;
+  $('nextBtn').textContent = story.i === story.def.lines.length - 1 ? 'すすむ（Enter）' : 'つぎへ（Enter）';
 }
-function storyNext() { se('ok'); if (++storyPage >= STORY.length) return storyEnd(); drawStory(); }
-function storyEnd() { store.set('km_story', '1'); if (storyAfter === 'first') afterStory(); else toTitle(); }
+function storyNext() { se('ok'); if (++story.i >= story.def.lines.length) return storyEnd(); drawStory(); }
+function storyEnd() { if (!story) return; const st = story; story = null; markSeen(st.id); $('storyCg').classList.remove('show'); st.after(); }
+// バトルの とちゅうの 会話（まおう）：時間を止めて 上の まどに
+let btalk = null;
+function battleTalk(id) {
+  if (S.tut || seenStory(id)) return Promise.resolve();
+  const def = ST.S[id]; markSeen(id);
+  return new Promise(res => {
+    btalk = { def, i: 0, res, back: mode }; mode = 'bstory';
+    $('tutBox').classList.add('show', 'talkbox'); anim($('tutBox'), 'a-d');
+    $('tutQuit').textContent = 'スキップ'; $('tutQuit').classList.add('show'); drawBTalk();
+  });
+}
+function drawBTalk() {
+  const [w, f, t] = btalk.def.lines[btalk.i];
+  $('tutFace').src = IMG[ST.FACE[w][f] || 'witch_normal'].src;
+  $('tutText').innerHTML = `<span class="who">${ST.WHO[w]}</span><br>${t.replace(/\n/g, '<br>')}`; anim($('tutText'), 'a-u');
+  $('tutNext').style.display = ''; $('tutNext').textContent = 'つぎへ（Enter）';
+}
+function bTalkNext(skip) {
+  if (!btalk) return; se('ok');
+  if (!skip && ++btalk.i < btalk.def.lines.length) return drawBTalk();
+  const b = btalk; btalk = null; mode = b.back === 'bstory' ? 'play' : b.back;
+  $('tutBox').classList.remove('show', 'talkbox'); $('tutQuit').classList.remove('show'); $('tutQuit').textContent = 'やめる'; b.res();
+}
+// タイトルの「おはなし」：見た おはなしを えらんで 見なおす
+function toStoryList() {
+  mode = 'slist'; showScreen('slist'); music('title');
+  const seen = jget('km_seen', []);
+  $('slGrid').innerHTML = ST.ORDER.map((id, i) => `<button data-s="${id}" ${seen.includes(id) ? '' : 'disabled'}>${seen.includes(id) ? ST.S[id].name : '？？？'}</button>`).join('');
+  $('slGrid').querySelectorAll('button').forEach(b => b.onclick = () => { se('ok'); playStory(b.dataset.s); });
+  anim($('slBack'), 'a-l'); animAll('#slGrid button', 'a-pop', .03, .05);
+}
+function playStory(id) { // バトル中の会話も、ふつうの おはなし画面で 見る
+  const def = ST.S[id]; if (def.battle) def.bg = id.endsWith('down') ? 'bg_road_evening' : 'bg_road_evening';
+  showStory(id, toStoryList);
+}
 
 // ---------- 画面の流れ：タイトル →（初回）おはなし →（初回）あそびかた？ → コース選択 → バトル → リザルト ----------
 function toTitle() {
   mode = 'title'; showScreen('title'); music('title'); battleUI(false);
   anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2); anim($('fxRow'), 'a-u', .4);
 }
-function titleStart() { audio(); se('ok'); if (store.get('km_story', '0') !== '1') showStory('first'); else afterStory(); }
+function titleStart() { audio(); se('ok'); if (!seenStory('easy_op')) showStory('easy_op', afterStory); else afterStory(); }
 function afterStory() { if (store.get('km_tut', '0') !== '1') { mode = 'ask'; showScreen('tutAsk'); anim(document.querySelector('#tutAsk .panel'), 'a-pop'); } else toCourse(); }
 function toCourse() {
   mode = 'course'; showScreen('course'); music('title'); battleUI(false);
@@ -1114,7 +1164,7 @@ function toDiff() {
   $('diffCards').querySelectorAll('.dc').forEach(b => b.onclick = () => chooseDiff(b.dataset.d));
   anim($('diffBack'), 'a-l'); animAll('#diffCards .dc', 'a-pop', .06, .05);
 }
-function chooseDiff(id) { se('ok'); opt.diff = id; store.set('km_diff', id); startGame(); }
+function chooseDiff(id) { se('ok'); opt.diff = id; store.set('km_diff', id); if (!seenStory(id + '_op')) showStory(id + '_op', startGame); else startGame(); }
 let recTab = 'hs', zPage = 0;
 function toRecords(tab) {
   audio(); se('ok'); mode = 'records'; showScreen('records'); recTab = tab || recTab; zPage = 0; renderRec();
@@ -1171,7 +1221,12 @@ function startGame() {
   waveIntro(S.wave);
 }
 function endGame(clear) {
-  if (mode === 'end') return;
+  if (mode === 'end' || mode === 'story') return;
+  const sid = `${opt.diff}_clear`;
+  if (clear && !S.tut && !seenStory(sid)) { music(null); $('cutin').classList.remove('show'); showStory(sid, () => showResult(true)); return; }   // はじめて クリア：おはなし → リザルト
+  showResult(clear);
+}
+function showResult(clear) {
   mode = 'end'; music(clear ? 'win' : 'lose'); $('cutin').classList.remove('show');
   if (clear) S.score += S.hp * 100;
   const rank = rankOf(S.score, clear), prevB = hsGet(opt.course, opt.diff), old = prevB.s, rec = S.score > old;
@@ -1214,7 +1269,7 @@ function say(txt, ids = [], btn = true) {
 }
 function tutNext() { if (tutRes) { se('ok'); $('tutNext').style.display = 'none'; const r = tutRes; tutRes = null; r(); } }
 async function tw(sec) { await wait(sec); if (tutAbort) throw 'abort'; }
-async function autoType(ans) { for (const ch of ans) { await tw(.35); press(ch, true); } await tw(.4); press('enter', true); }
+async function autoType(ans) { for (const ch of ans) { await tw(.35); press(ch, true); } await tw(.4); hl([]); await tw(.25); press('enter', true); }   // うったら 明るく もどしてから こうげき
 async function arrive() { for (let i = 0; i < 60 && S.enemies.some(e => !e.dead && e.x > e.stopX + .5); i++) await tw(.1); }
 function tutEnemy(k, a, q, x, y, stopX) { const e = mkEnemy(k, a, q); e.x = x; e.y = y; e.stopX = stopX; S.enemies.push(e); return e; }
 async function runTutorial(after) {
@@ -1233,6 +1288,7 @@ async function runTutorial(after) {
     await say('2＋4、3＋3、5＋1 は ぜんぶ 6。<br>やってみるね。', ['pad']);
     await say('「6」と いれて……', ['pad'], false); await autoType('6'); await tw(1.6);
     await say('3たい いっきに たおせた！<br>たおすと ジェムが でて、けいけんちが たまるよ。', ['rowEX']);
+    await say('キーボードの すうじキーと Enter でも<br>こたえられるよ。やりやすい ほうで どうぞ。', ['pad']);
     S.up.blast = 2;
     tutEnemy('slime', '9', '4＋5', W + 30, 240, 452); tutEnemy('slime', '10', '3＋7', W + 60, 250, 410);
     await say('こんどは <b>ばくふう</b>。<br>たおした てきの まわりの てきも まきこめるよ。', [], false); await arrive(); await tw(1.6);
@@ -1267,12 +1323,13 @@ function fit() { const s = Math.min(innerWidth / 1366, innerHeight / 768), app =
 addEventListener('resize', fit); fit();
 addEventListener('keydown', ev => {
   const k = ev.key;
+  if (mode === 'press') { pressStart(); ev.preventDefault(); return; }
   if (/^[0-9]$/.test(k)) press(k);
   else if (k === 'Backspace' || k === 'Delete') press('back');
   else if (k === 'Enter') press('enter');
   else if (k === ' ') trySpecial();
   else if (k === '/' || k === '.') press(k);
-  else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') storyEnd(); else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
+  else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') { se('ok'); storyEnd(); } else if (mode === 'bstory') bTalkNext(true); else if (mode === 'slist') { se('ok'); toTitle(); } else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
   else return;
   ev.preventDefault();
 });
@@ -1284,7 +1341,8 @@ $('quit').onclick = () => { se('ok'); toCourse(); };
 $('again').onclick = () => { se('ok'); startGame(); }; $('toCourse').onclick = () => { se('ok'); toCourse(); };
 $('tStart').onclick = titleStart;
 $('tHow').onclick = () => { audio(); se('ok'); runTutorial('title'); };
-$('tStory').onclick = () => { audio(); se('ok'); showStory('title'); };
+$('tStory').onclick = () => { audio(); se('ok'); toStoryList(); };
+$('slBack').onclick = () => { se('ok'); toTitle(); };
 $('courseBack').onclick = () => { se('ok'); toTitle(); };
 $('diffBack').onclick = () => { se('ok'); toCourse(); };
 $('tRec').onclick = () => toRecords('hs');
@@ -1294,19 +1352,21 @@ $('nextBtn').onclick = storyNext;
 $('skip').onclick = () => { se('ok'); storyEnd(); };
 $('askYes').onclick = () => { se('ok'); runTutorial('course'); };
 $('askNo').onclick = () => { se('ok'); store.set('km_tut', '1'); toCourse(); };
-$('tutNext').onclick = tutNext; $('tutQuit').onclick = quitTutorial;
+$('tutNext').onclick = () => btalk ? bTalkNext() : tutNext(); $('tutQuit').onclick = () => btalk ? bTalkNext(true) : quitTutorial();
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 function sel() { document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('on', (b.dataset.fx === '1') === opt.low)); }
 sel();
-$('titleBg').src = IMG.bg_house.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
+$('titleBg').src = IMG.bg_house.src; $('slBg').src = IMG.bg_house_evening.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
 $('faceImg').src = IMG.face_normal.src;
 $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').src = IMG.ui_gem.src; $('icSP2').src = IMG.ui_stamina.src;
-document.addEventListener('pointerdown', () => { audio(); if (mode === 'title' && !bgmNow) music('title'); }, { once: true });
+// はじめの画面：ブラウザは 画面に ふれるまで 音を 出せないので、1回 クリックしてもらう
+function pressStart() { if (mode !== 'press') return; audio(); se('ok'); toTitle(); }
+$('press').addEventListener('pointerdown', pressStart);
 
 // ---------- ループ ----------
 let prev = performance.now();
 newGame(false);
-toTitle();
+mode = 'press'; showScreen('press'); $('pressBg').src = IMG.bg_house.src; $('pressLogo').src = IMG.logo.src;
 function loop(t) {
   const dt = Math.min(.05, (t - prev) / 1000) * opt.speed; prev = t;
   if (mode === 'play') update(dt);
