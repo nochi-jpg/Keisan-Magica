@@ -1596,8 +1596,18 @@ async function runTutorial(after) {
 function quitTutorial() { tutAbort = true; se('ok'); if (tutRes) { const r = tutRes; tutRes = null; r(); } if (mode === 'pick') { $('pick').classList.remove('show'); mode = 'play'; const d = pickDone; pickDone = null; if (d) d(); } }
 
 // ---------- イベント ----------
-function fit() { const s = Math.min(innerWidth / 1366, innerHeight / 768), app = $('app'); app.style.transform = `scale(${s})`; app.style.left = `${(innerWidth - 1366 * s) / 2}px`; app.style.top = `${(innerHeight - 768 * s) / 2}px`; }
-addEventListener('resize', fit); fit();
+// 画面に あわせる（スマホは アドレスバーの のびちぢみも あるので visualViewport で はかる。まなびバトル2と おなじ やり方）
+function fit() {
+  const v = window.visualViewport, W = v ? v.width : innerWidth, H = v ? v.height : innerHeight;
+  const s = Math.min(W / 1366, H / 768), app = $('app'); app.style.transform = `scale(${s})`; app.style.left = `${(W - 1366 * s) / 2}px`; app.style.top = `${(H - 768 * s) / 2}px`;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+document.addEventListener('fullscreenchange', fit); document.addEventListener('webkitfullscreenchange', fit);
+fit(); setTimeout(fit, 100);
+// Androidだけ：タップ（指を はなしたとき）の たびに、ぜんがめんで なければ ぜんがめんに もどす（ブラウザの きまりで タップの ときしか はじめられない）
+const ANDROID = /Android/i.test(navigator.userAgent || '');
+if (ANDROID) { document.documentElement.classList.add('mob'); document.addEventListener('pointerup', androidFull, true); }
 addEventListener('keydown', ev => {
   const k = ev.key;
   if (mode === 'press') { pressStart(); ev.preventDefault(); return; }
@@ -1652,11 +1662,11 @@ $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').
 // はじめの画面：ブラウザは 画面に ふれるまで 音を 出せないので、1回 クリックしてもらう
 // Androidだけ：さいしょの タップで ぜんがめん＋よこむき（ゲーム画面に ぜんがめんボタンは おかない）
 function androidFull() {
-  if (!/Android/i.test(navigator.userAgent) || document.fullscreenElement) return;
+  if (!/Android/i.test(navigator.userAgent) || document.fullscreenElement || document.webkitFullscreenElement) return;
   const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) return;
   try { const p = rq.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
 }
-function pressStart() { if (mode !== 'press') return; androidFull(); audio(); se('ok'); toTitle(); }
+function pressStart() { if (mode !== 'press') return; audio(); se('ok'); toTitle(); }
 $('press').addEventListener('pointerdown', pressStart);
 
 // ---------- ループ ----------

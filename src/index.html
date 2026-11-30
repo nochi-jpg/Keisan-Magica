@@ -2,12 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>けいさんマギカ</title>
 <style>
 @font-face{font-family:'MPR';src:url('../fonts/MPLUSRounded1c-ExtraBold.woff') format('woff');font-weight:800}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#07050d;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#07050d;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html.mob,html.mob body{position:fixed;inset:0;height:100dvh}
 body{font-family:'MPR',sans-serif;font-weight:800;color:#fff}
 #app{position:absolute;left:0;top:0;width:1366px;height:768px;transform-origin:0 0;overflow:hidden;background:#1b1626}
 #cv{position:absolute;left:0;top:0;width:1046px;height:768px}
