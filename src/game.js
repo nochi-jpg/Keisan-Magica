@@ -1199,7 +1199,7 @@ function bTalkNext(skip) {
   $('tutBox').classList.remove('show', 'talkbox'); $('tutQuit').classList.remove('show'); $('tutQuit').textContent = 'やめる'; b.res();
 }
 // せってい：おんがく・こうかおんの 大きさ、エフェクト、クレジット。「せ」を 20かい おすと デバッグモード
-function toSetting() { resetArm = false; $('resetSave').textContent = 'しょきか'; $('resetSave').classList.remove('warn'); mode = 'setting'; showScreen('setting'); drawSetting(); anim($('stBack'), 'a-l'); animAll('#stBody .row, #credits', 'a-u', .05, .05); }
+function toSetting() { resetArm = false; $('resetSave').textContent = 'しょきか（デバッグ）'; $('resetSave').classList.remove('warn'); mode = 'setting'; showScreen('setting'); drawSetting(); anim($('stBack'), 'a-l'); animAll('#stBody .row, #credits', 'a-u', .05, .05); }
 function drawSetting() {
   for (const k of ['bgm', 'se']) { $('v_' + k).textContent = vol[k]; $('b_' + k).style.width = vol[k] * 10 + '%'; }
   const dbg = store.get('km_debug', '0') === '1'; sel(); $('dbgMark').style.display = dbg ? '' : 'none'; $('resetSave').style.display = dbg ? '' : 'none';
@@ -1213,7 +1213,7 @@ function setVol(k, d) {
 let resetArm = false;
 $('resetSave').onclick = () => {
   if (!resetArm) { resetArm = true; se('miss'); $('resetSave').textContent = 'もう1かい おすと けす'; $('resetSave').classList.add('warn'); return; }
-  try { Object.keys(localStorage).filter(k => k.startsWith('km_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith('km_') && k !== 'km_debug').forEach(k => localStorage.removeItem(k)); } catch (e) {}   // デバッグモードは のこす
   location.reload();
 };
 // ---------- セーブデータの かきだし・よみこみ（QRの がぞう） ----------

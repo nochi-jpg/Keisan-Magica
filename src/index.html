@@ -394,8 +394,8 @@ button:disabled::before{opacity:.3}
 #stBody .btn.opt{width:200px;height:56px;font-size:22px}
 #stBody .bar{flex:none;width:340px;height:22px}
 #stBody .bar i{background:linear-gradient(#ffe9a0,#e9a52a)}
-#stBody #saveBtn{width:240px}#stBody #resetSave{width:300px}
-#resetSave.warn,#quit.warn{--b1:#a8323c;--b2:#8a2430;--b3:#6e1a24;--b4:#7a1e2a;color:#fff}
+#stBody #saveBtn,#stBody #resetSave{width:250px;height:56px;font-size:21px}
+#resetSave,#resetSave.warn,#quit.warn{--b1:#a8323c;--b2:#8a2430;--b3:#6e1a24;--b4:#7a1e2a;color:#fff}
 #stBody .row b{width:50px;font-size:28px;text-align:right}
 #credits{height:176px;padding:14px 40px}
 #credits h2{font-size:24px;height:40px;color:var(--gold)}
@@ -542,7 +542,7 @@ button:disabled::before{opacity:.3}
       <div class="row frame"><div class="lb">こうかおん</div><button class="btn sq" data-vol="se" data-d="-1">－</button><div class="bar"><i id="b_se"></i></div><button class="btn sq" data-vol="se" data-d="1">＋</button><b id="v_se"></b></div>
       <div class="row frame"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
       <div class="row frame"><div class="lb">とまったとき</div><div class="sub">こたえを</div><button class="btn opt" data-ki="0">けす</button><button class="btn opt" data-ki="1">のこす</button></div>
-      <div class="row frame"><div class="lb">セーブデータ</div><button class="btn opt on" id="saveBtn">かきだす（QR）</button><button class="btn opt" id="resetSave">しょきか</button></div>
+      <div class="row frame"><div class="lb">セーブデータ</div><button class="btn" id="saveBtn">かきだす（QR）</button><button class="btn danger" id="resetSave">しょきか（デバッグ）</button></div>
       <div id="credits" class="frame"><h2>クレジット</h2><p><span>ゲームデザイン</span>K.nom</p><p><span>プログラム・BGM</span>Claude</p><p><span>SE</span>効果音ラボ</p></div>
     </div>
 

@@ -112,7 +112,7 @@ const COSTUMES = [
   { id: 'blue', n: 'うみの ローブ', title: 'combo60', hue: 215, sat: 1.1, light: 1.3 },
   { id: 'green', n: 'もりの ローブ', title: 'fullhp', hue: 140, sat: 1, light: 1.25 },
   { id: 'gold', n: 'おうごんの ローブ', title: 'rankS', hue: 40, sat: 1.1, light: 1.6 },
-  { id: 'white', n: 'ゆきの ローブ', title: 'hard', hue: 0, sat: 0, light: 2.8 },
+  { id: 'white', n: 'ゆきの ローブ', title: 'hard', hue: 196, sat: 1.5, light: 2.6 },
   { id: 'pink', n: 'さくらの ローブ', title: 'zukan', hue: 330, sat: 1.1, light: 1.8 },
   { id: 'black', n: 'やみの ローブ', title: 'bosses', hue: 250, sat: .15, light: .6 },
 ];
