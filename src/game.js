@@ -1473,7 +1473,7 @@ function battleUI(tut) {
   ['hud', 'face', 'lvBadge', 'gauges', 'items'].forEach((id, i) => anim($(id), 'a-u', i * .05));
   animAll('.stat', 'a-u', .05, .1); anim($('pad'), 'a-r', .1);
 }
-function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
+function setKeys() {}   // 小数・分数の キーは なくした（せいすうだけ）
 function startGame() {
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
   waveIntro(S.wave);
@@ -1617,7 +1617,6 @@ addEventListener('keydown', ev => {
   else if (k === 'Backspace' || k === 'Delete') press('back');
   else if (k === 'Enter') press('enter');
   else if (k === ' ') trySpecial();
-  else if (k === '/' || k === '.') press(k);
   else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') { se('ok'); storyEnd(); } else if (mode === 'bstory') bTalkNext(true); else if (mode === 'slist' || mode === 'setting') { se('ok'); toTitle(); } else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
   else return;
   ev.preventDefault();

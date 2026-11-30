@@ -110,7 +110,8 @@ button:disabled::before{opacity:.3}
 #keys{width:296px;height:460px;display:grid;grid-template-columns:repeat(3,92px);grid-template-rows:repeat(5,84px);gap:10px}
 #keys button{font-size:38px}
 #keys .sm{font-size:22px}
-#keys .wide{grid-column:span 2;font-size:26px}
+#keys .zero{grid-column:span 2}
+#keys .full{grid-column:span 3;font-size:28px}
 #sp{width:296px;height:110px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:28px;border-radius:20px}
 #sp img{width:30px;height:48px}
 #sp small{font-size:15px;color:#d9c8f5;display:block}
@@ -459,8 +460,8 @@ button:disabled::before{opacity:.3}
       <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
       <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
       <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
-      <button data-k="0">0</button><button data-k="." id="kDot">.</button><button data-k="/" id="kSlash">/</button>
-      <button data-k="back" class="sm">けす</button><button data-k="enter" class="wide">けってい</button>
+      <button data-k="0" class="zero">0</button><button data-k="back" class="sm">けす</button>
+      <button data-k="enter" class="full">けってい</button>
     </div>
     <button id="sp" disabled><img id="icSP2" alt=""><span>ひっさつ<small>Spaceキー</small></span></button>
   </div>
@@ -15178,7 +15179,7 @@ function battleUI(tut) {
   ['hud', 'face', 'lvBadge', 'gauges', 'items'].forEach((id, i) => anim($(id), 'a-u', i * .05));
   animAll('.stat', 'a-u', .05, .1); anim($('pad'), 'a-r', .1);
 }
-function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
+function setKeys() {}   // 小数・分数の キーは なくした（せいすうだけ）
 function startGame() {
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
   waveIntro(S.wave);
@@ -15322,7 +15323,6 @@ addEventListener('keydown', ev => {
   else if (k === 'Backspace' || k === 'Delete') press('back');
   else if (k === 'Enter') press('enter');
   else if (k === ' ') trySpecial();
-  else if (k === '/' || k === '.') press(k);
   else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') { se('ok'); storyEnd(); } else if (mode === 'bstory') bTalkNext(true); else if (mode === 'slist' || mode === 'setting') { se('ok'); toTitle(); } else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
   else return;
   ev.preventDefault();
