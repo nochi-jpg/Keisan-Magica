@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const S = {
-  easy_op: { name: 'やさしい：はじまり', bg: 'bg_throne', music: 'title', lines: [
+  easy_op: { name: 'やさしい：はじまり', bg: 'bg_throne', music: 'king', lines: [
     ['k', 'cry', 'アーネシどの！ よく きてくれた！'],
     ['a', 'normal', 'ふぁ〜……。あさから なに？\nまだ ねむいんだけど'],
     ['k', 'cry', 'たいへんなのじゃ！ まおうの ぐんたいが、\nこの しろに むかって いるのじゃ！'],
@@ -28,13 +28,13 @@ const S = {
     ['m', 'scared', 'おぼえてろ〜！ また くるからな〜！'],
     ['a', 'happy', 'もう こなくて いいよ〜'],
   ] },
-  easy_clear: { name: 'やさしい：おわり', bg: 'bg_house_evening', music: 'title', lines: [
+  easy_clear: { name: 'やさしい：おわり', bg: 'bg_house_evening', music: 'alone', lines: [
     ['a', 'happy', 'ふぅ〜、おわった おわった'],
     ['a', 'happy', 'おかし 1ねんぶん、いつ とどくのかな〜。\nたのしみだな〜'],
     ['a', 'normal', '……そういえば まおう、おなか ならしてたな'],
     ['a', 'happy', '……ま、いっか。ねよっと'],
   ] },
-  normal_op: { name: 'ふつう：はじまり', bg: 'bg_throne', music: 'title', lines: [
+  normal_op: { name: 'ふつう：はじまり', bg: 'bg_throne', music: 'king', lines: [
     ['k', 'cry', 'アーネシどの〜！\nまた まおうが やってきたのじゃ！！'],
     ['a', 'pout', 'えー、また……？ めんどくさーい'],
     ['a', 'pout', 'っていうか、まだ おかし もらってないんですけど'],
@@ -55,13 +55,13 @@ const S = {
     ['a', 'pout', 'まけてるのに えらそう'],
     ['m', 'sad', '……みんなに なんて いおう……'],
   ] },
-  normal_clear: { name: 'ふつう：おわり', bg: 'bg_road_evening', music: 'title', lines: [
+  normal_clear: { name: 'ふつう：おわり', bg: 'bg_road_evening', music: 'alone', lines: [
     ['a', 'pout', 'あいつら、なんで なんども くるんだよ〜'],
     ['a', 'worry', 'はたけが どうとか……\n「みんなに なんて いおう」とか……'],
     ['a', 'worry', '……なんか、へんなの'],
     ['a', 'happy', 'ま、いっか！ おかし 3ねんぶん、たのしみ〜！'],
   ] },
-  hard_op: { name: 'むずかしい：はじまり', bg: 'bg_throne_evening', music: 'title', lines: [
+  hard_op: { name: 'むずかしい：はじまり', bg: 'bg_throne_evening', music: 'king', lines: [
     ['k', 'cry', 'アーネシどの〜！\nまたまた まおうが やってきたのじゃ！！'],
     ['a', 'pout', 'しつこーい！！ もう 3かいめだよ！？'],
     ['a', 'pout', 'あと、おかし まだ 1こも もらってないんですけど！'],
@@ -96,8 +96,8 @@ const S = {
     ['a', 'happy', 'よかった よかった。めでたし めでたし……'],
     ['a', 'worry', '……ん？ ちょっと まって。\nいま「ぜーんぶ」って いった？'],
     ['a', 'worry', 'わたしの おかし……\n1ねんぶんと 3ねんぶんと 10ねんぶんは……？'],
-    ['k', 'cry', '…………あ'],
-    ['a', '', 'わたしの おかしは どうなるのよーーー！！！', { cg: 'cg_angry' }],
+    ['k', 'cry', '…………あ', { cg: null }],
+    ['a', 'pout', 'わたしの おかしは どうなるのよーーー！！！', { cg: null, shake: true }],
     ['k', 'cry', 'ゆ、ゆるしてくれ〜！\nらいねんの ぶんから あげるから〜！'],
     ['', '', 'おしまい　ちゃんちゃん'],
   ] },

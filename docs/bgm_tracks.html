@@ -171,9 +171,11 @@ function choir(ctx, o, fs, t, dur, vol) { // コーラス：やわらかい 声�
 
 // ---------- 1小節を鳴らす（b.A＝アレンジ） ----------
 // A = { T: 移調, lead: 'flute'|'brass', oct: 1オクターブ下も金管, harm: 3度下ハモリ, bass: 'eighth'|'gallop', ost: 16分のきざみ, pad: 'strings'|'choir'|'both', drums: 'light'|'drive'|'epic' }
+const MAJ_CH = { Am: 'A', F: 'D', G: 'E', Em: 'E', E: 'E', Dm: 'D', C: 'A' };
+const majN = m => [0, 5, 7].includes(((m % 12) + 12) % 12) ? m + 1 : m;   // C F G → C# F# G#
 function bar(ctx, o, b, t, s16, first) {
-  const A = b.A || {}, T = A.T || 0, H = m => hz(m + T);
-  const cn = CHORD[b.ch], chord = cn.map(n => { const m = midi(n + '4'); return m > midi('A4') ? m - 12 : m; });   // 和音（A3〜A4）
+  const A = b.A || {}, T = A.T || 0, H = m => hz(m + T), MJ = A.maj ? majN : (m => m);
+  const cn = CHORD[A.maj ? (MAJ_CH[b.ch] || b.ch) : b.ch], chord = cn.map(n => { const m = midi(n + '4'); return m > midi('A4') ? m - 12 : m; });   // 和音（A3〜A4）
   let R = midi(cn[0] + '2'); if (R < midi('E2')) R += 12;                                                      // ベースの根音（E2〜D#3）
   const ost = b.ost !== undefined ? b.ost : A.ost !== false;
   if (ost) { const os = [chord[0] + 12, chord[2] + 12, chord[1] + 12, chord[2] + 12]; for (let i = 0; i < 16; i++) strings(ctx, o, [H(os[i % 4])], t + i * s16, s16 * .7, i % 4 ? .026 : .04, true); }
@@ -195,7 +197,8 @@ function bar(ctx, o, b, t, s16, first) {
     return;
   }
   // ベース
-  if (A.bass === 'whole') { bass(ctx, o, H(R), t, 8 * s16, .3); bass(ctx, o, H(R + 7), t + 8 * s16, 8 * s16, .24); }
+  if (A.bass === 'bounce') for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 7 : 0)), t + i * 2 * s16, s16 * .9, .34);
+  else if (A.bass === 'whole') { bass(ctx, o, H(R), t, 8 * s16, .3); bass(ctx, o, H(R + 7), t + 8 * s16, 8 * s16, .24); }
   else if (A.bass === 'eighth') for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 12 : 0)), t + i * 2 * s16, s16 * 1.6, .38);
   else for (let q = 0; q < 4; q++) { // 「タッ・タタ」の かけ足
     const tq = t + q * 4 * s16, up = q === 3 ? 7 : 12;
@@ -206,10 +209,12 @@ function bar(ctx, o, b, t, s16, first) {
   let k = 0;
   for (const [n, d] of b.mel) {
     if (n !== 'r') {
-      const m = midi(n), len = Math.max(s16 * .8, d * s16 - s16 * .25);
-      if (A.lead === 'flute') flute(ctx, o, H(m), t + k * s16, len, d <= 1 ? .1 : .13);
+      const m = MJ(midi(n)), len = Math.max(s16 * .8, d * s16 - s16 * .25);
+      if (A.lead === 'pluck') { for (let r = 0; r < Math.max(1, Math.floor(d / 2)); r++) arp(ctx, o, H(m), t + (k + r * 2) * s16, .09); strings(ctx, o, [H(m)], t + k * s16, s16 * .6, .03, true); }
+      else if (A.lead === 'bell') { arp(ctx, o, H(m + 12), t + k * s16, .08); flute(ctx, o, H(m), t + k * s16, len, .06); }
+      else if (A.lead === 'flute') flute(ctx, o, H(m), t + k * s16, len, d <= 1 ? .1 : .13);
       else { brass(ctx, o, H(m), t + k * s16, len, d <= 1 ? .1 : .14); if (A.oct) brass(ctx, o, H(m - 12), t + k * s16, len, .07); }
-      if (A.harm && d >= 2) (A.lead === 'flute' ? flute : brass)(ctx, o, H(third(m)), t + k * s16, len, .065);
+      if (A.harm && d >= 2) (A.lead === 'brass' ? brass : flute)(ctx, o, H(MJ(third(midi(n)))), t + k * s16, len, .065);
     }
     k += d;
   }
@@ -241,6 +246,12 @@ const ARR = {
 };
 // タイトル：ゆったり（92）。笛と ハープ、太鼓なし
 ARR.title = { bpm: 92, T: 0, intro: 'harp', p1: { lead: 'flute', bass: 'whole', ost: false, arp: true, drums: 'none' }, p2: { lead: 'flute', harm: true, bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' } };
+// おうさまとの会話：ゆかいに（長調・120・ピチカートと はねるベース）
+ARR.king = { bpm: 120, T: 0, intro: 'soft', p1: { maj: true, lead: 'pluck', bass: 'bounce', ost: false, drums: 'light' }, p2: { maj: true, lead: 'flute', harm: true, bass: 'bounce', ost: false, drums: 'light' } };
+// アーネシ ひとり：のんびり（長調・80・オルゴールと ハープ）
+ARR.alone = { bpm: 80, T: -2, intro: 'harp', p1: { maj: true, lead: 'bell', bass: 'whole', ost: false, arp: true, drums: 'none' }, p2: { maj: true, lead: 'flute', bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' } };
+// エンディング：あたたかく（長調・96）。笛 → 金管と コーラス
+ARR.ending = { bpm: 96, T: 0, intro: 'harp', p1: { maj: true, lead: 'flute', harm: true, bass: 'whole', ost: false, arp: true, drums: 'none', pad: 'strings' }, p2: { maj: true, lead: 'brass', oct: true, harm: true, bass: 'eighth', ost: false, arp: true, drums: 'light', pad: 'both' } };
 for (const id in ARR) {
   const R0 = ARR[id], P = (o, k) => MAIN.mel.map((m, j) => ({ ch: MAIN.ch[j], mel: m, j, A: { T: R0.T, ...o }, crash: j === 0 && k > 0, fill: j === 7 }));
   const iA = { T: R0.T, ...R0.p1 };
@@ -298,5 +309,5 @@ function render(ctx, dest, name = 'battle', n = 18, t0 = .05) {
 window.KM_BGM = { play, stop, pause, render, SONGS, CANDS, now: () => st && st.name };
 })();
 </script>
-<script>let ac;const N=[["w0", "WAVE1 ふつう（144）"], ["w0b", "WAVE1 ボス（160）"], ["w1", "WAVE2 ふつう（150）"], ["w1b", "WAVE2 ボス（168）"], ["w2", "WAVE3 ふつう（158）"], ["w2b", "WAVE3 まおう（176）"], ["title", "タイトル（92）"], ["win", "クリアの ファンファーレ"], ["lose", "ゲームオーバー"]];const L=document.getElementById('list');N.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();KM_BGM.play(ac,ac.destination,id);document.querySelectorAll('#list button').forEach(x=>x.classList.toggle('on',x===b))};L.appendChild(b)});
+<script>let ac;const N=[["w0", "WAVE1 ふつう（144）"], ["w0b", "WAVE1 ボス（160）"], ["w1", "WAVE2 ふつう（150）"], ["w1b", "WAVE2 ボス（168）"], ["w2", "WAVE3 ふつう（158）"], ["w2b", "WAVE3 まおう（176）"], ["title", "タイトル（92）"], ["win", "クリアの ファンファーレ"], ["lose", "ゲームオーバー"], ["king", "おうさまと はなす（120）"], ["alone", "アーネシ ひとり（80）"], ["ending", "エンディング（96）"]];const L=document.getElementById('list');N.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();KM_BGM.play(ac,ac.destination,id);document.querySelectorAll('#list button').forEach(x=>x.classList.toggle('on',x===b))};L.appendChild(b)});
 document.getElementById('s').onclick=()=>{KM_BGM.stop();document.querySelectorAll('#list button').forEach(x=>x.classList.remove('on'))};</script></body></html>

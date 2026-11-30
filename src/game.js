@@ -13,8 +13,8 @@ const GR = .5;                        // 地面にねかせた円のつぶれ方
 const dsc = y => .7 + .5 * Math.max(0, Math.min(1, (y - BT) / (BB - BT)));   // 奥行きの大きさ：奥0.7倍〜手前1.2倍
 const LANES = (() => { const w = [], n = 8; let s = 0; for (let i = 0; i < n - 1; i++) { const m = .7 + .5 * (i + .5) / (n - 1); w.push(m); s += m; } const out = [BT]; let y = BT; for (const m of w) { y += m / s * (BB - BT); out.push(Math.round(y * 10) / 10); } return out; })();
 const psc = y => .85 + .2 * (dsc(y) - .7) / .5;   // 式プレート・数字：奥0.85倍〜手前1.05倍（読めるように小さくしすぎない）
-const WAVE_END = [60, 150, 300], WAVE_START = [0, 60, 150], GAME_LEN = 300;
-const BOSS_AT = [30, 120, 270];   // 各WAVEの残り30秒でボス
+const WAVE_END = [50, 125, 215], WAVE_START = [0, 50, 125], GAME_LEN = 215;   // WAVE1 50秒・WAVE2 75秒・WAVE3 90秒（11/30 5分→3分35秒）
+const BOSS_AT = WAVE_END.map(t => t - 30);   // 各WAVEの残り30秒でボス
 const CAM0 = { x: W / 2, y: 160, z: 1 }, CY = 160;
 const NAME = 'アーネシ';
 const $ = id => document.getElementById(id);
@@ -26,7 +26,7 @@ const SRC = {
   slime: '../assets/sprites/enemies/slime.png', bird: '../assets/sprites/enemies/bird.png',
   boar: '../assets/sprites/enemies/boar.png', mimic: '../assets/sprites/enemies/mimic.png',
   knight: '../assets/sprites/enemies/knight.png', demon: '../assets/sprites/enemies/demon.png',
-  moon: '../assets/sprites/effects/moon.png', fire: '../assets/sprites/effects/fire.png', sun: '../assets/sprites/effects/sun.png',
+  moon: '../assets/sprites/effects/moon.png', water: '../assets/sprites/effects/water.png', fire: '../assets/sprites/effects/fire.png', sun: '../assets/sprites/effects/sun.png',
   gem: '../assets/sprites/items/gem.png',
   bg_day: '../assets_licensed/backgrounds/bg_day.png', bg_evening: '../assets_licensed/backgrounds/bg_evening.png',
   bg_night: '../assets_licensed/backgrounds/bg_night.png', bg_house: '../assets/sprites/story/bg_house.jpg',
@@ -38,11 +38,11 @@ const SRC = {
   arnesi_pout: '../assets/sprites/story/arnesi_pout.png', arnesi_happy: '../assets/sprites/story/arnesi_happy.png', arnesi_worry: '../assets/sprites/story/arnesi_worry.png',
   demon_smug: '../assets/sprites/story/demon_smug.png', demon_scared: '../assets/sprites/story/demon_scared.png', demon_happy: '../assets/sprites/story/demon_happy.png', demon_sad: '../assets/sprites/story/demon_sad.png',
   bg_throne: '../assets/sprites/story/bg_throne.jpg', bg_throne_evening: '../assets/sprites/story/bg_throne_evening.jpg', bg_road_evening: '../assets/sprites/story/bg_road_evening.jpg', bg_house_evening: '../assets/sprites/story/bg_house_evening.jpg',
-  cg_sweets: '../assets/sprites/story/cg_sweets.jpg', cg_angry: '../assets/sprites/story/cg_angry.jpg',
+  cg_sweets: '../assets/sprites/story/cg_sweets.jpg',
   king_normal: '../assets/sprites/story/king_normal.png', king_cry: '../assets/sprites/story/king_cry.png', king_laugh: '../assets/sprites/story/king_laugh.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
   ui_heart: '../assets_licensed/ui/heart.png', ui_stamina: '../assets_licensed/ui/stamina.png', ui_gem: '../assets_licensed/ui/gem.png',
   ui_shield: '../assets_licensed/ui/shield.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
-  ui_hit: '../assets_licensed/ui/hit.png', ui_warning: '../assets_licensed/ui/warning.png', ring5: '../assets_licensed/ui/magic_5.png', chest: '../assets_licensed/ui/chest.png',
+  ui_hit: '../assets_licensed/ui/hit.png', ui_warning: '../assets_licensed/ui/warning.png', chest: '../assets_licensed/ui/chest.png',
   u_power: '../assets/sprites/icons/u_power.png', u_blast: '../assets/sprites/icons/u_blast.png', u_special: '../assets/sprites/icons/u_special.png',
   b_chain: '../assets/sprites/icons/b_chain.png', b_pierce: '../assets/sprites/icons/b_pierce.png', b_crit: '../assets/sprites/icons/b_crit.png',
   b_gauge: '../assets/sprites/icons/b_gauge.png', b_keep: '../assets/sprites/icons/b_keep.png', b_maxhp: '../assets/sprites/icons/b_maxhp.png',
@@ -103,20 +103,20 @@ const SPK = {
 };
 const SP_DMG = [1, 1.25, 1.5, 1.9];   // 必殺技強化で威力も上がる
 const BEAM_H = [30, 40, 50, 60], METEOR_N = [5, 7, 9, 12], METEOR_R = [40, 48, 56, 66], THUNDER_N = [3, 4, 5, 6];
-const need = lv => Math.round(10 + lv * 9 * (lv <= 3 ? 1 : 1.45));   // はじめは早く、Lv4から ゆっくり（Lv10は 速くて正確な子だけ）   // 3びょうに1回こたえるペースで、WAVE3の中盤にだいたいレベル8
+const need = lv => 12 + lv * 7;   // 3分35秒で：3びょうに1回の子が WAVE3の はじめに Lv6、さいごに Lv8くらい
 const MAX_LV = 10;
 
 // ---------- 時間の流れ ----------
 const PHASES = [
-  { to: 30,  gap: 2.6, size: [2, 3], kinds: { slime: 1 }, d: 0, kindsMax: 3 },
-  { to: 60,  gap: 2.4, size: [3, 4], kinds: { slime: 1 }, d: .15, kindsMax: 3 },
-  { to: 105, gap: 2.45, size: [3, 5], kinds: { slime: 4, bird: 2, boar: 1 }, d: .35, kindsMax: 4 },
-  { to: 150, gap: 2.2, size: [3, 5], kinds: { slime: 3, bird: 2, boar: 2 }, d: .5, kindsMax: 4 },
-  { to: 200, gap: 2.1, size: [3, 6], kinds: { slime: 3, bird: 2, boar: 2, knight: 2 }, d: .65, kindsMax: 5 },
-  { to: 250, gap: 1.9, size: [4, 6], kinds: { slime: 3, bird: 2, boar: 3, knight: 2 }, d: .8, kindsMax: 5 },
-  { to: 300, gap: 1.7, size: [4, 7], kinds: { slime: 3, bird: 3, boar: 3, knight: 3 }, d: .95, kindsMax: 5 },
+  { to: 25,  gap: 2.4, size: [2, 3], kinds: { slime: 1 }, d: 0, kindsMax: 3 },
+  { to: 50,  gap: 2.2, size: [3, 4], kinds: { slime: 1 }, d: .15, kindsMax: 3 },
+  { to: 88,  gap: 2.3, size: [3, 5], kinds: { slime: 4, bird: 2, boar: 1 }, d: .35, kindsMax: 4 },
+  { to: 125, gap: 2.1, size: [3, 5], kinds: { slime: 3, bird: 2, boar: 2 }, d: .5, kindsMax: 4 },
+  { to: 155, gap: 2.0, size: [3, 6], kinds: { slime: 3, bird: 2, boar: 2, knight: 2 }, d: .65, kindsMax: 5 },
+  { to: 185, gap: 1.85, size: [4, 6], kinds: { slime: 3, bird: 2, boar: 3, knight: 2 }, d: .8, kindsMax: 5 },
+  { to: 215, gap: 1.7, size: [4, 7], kinds: { slime: 3, bird: 3, boar: 3, knight: 3 }, d: .95, kindsMax: 5 },
 ];
-const MIMIC_T = [40, 95, 130, 185, 235];   // 宝箱オバケが出る時間（1体ずつ）
+const MIMIC_T = [32, 72, 108, 145, 178];   // 宝箱オバケが出る時間（1体ずつ）
 const phaseAt = t => PHASES.find(p => t < p.to) || PHASES[PHASES.length - 1];
 const wpick = obj => { let s = 0; for (const k in obj) s += obj[k]; let r = Math.random() * s; for (const k in obj) { r -= obj[k]; if (r < 0) return k; } return Object.keys(obj)[0]; };
 const COMBO_STEPS = [[50, 3], [25, 2], [10, 1.5], [0, 1]];
@@ -127,7 +127,7 @@ const waveOf = t => t < WAVE_END[0] ? 0 : t < WAVE_END[1] ? 1 : 2;
 let AC = null, master = null;
 const BUF = {};
 function audio() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; master.connect(AC.destination); for (const k in SND) fetch(SND[k]).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(buf => { BUF[k] = buf; }).catch(() => {}); } catch (e) {} }
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5 * vol.se / 7; master.connect(AC.destination); for (const k in SND) fetch(SND[k]).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(buf => { BUF[k] = buf; }).catch(() => {}); } catch (e) {} }
   if (AC && AC.state === 'suspended') AC.resume();
 }
 function play(k, rate = 1, vol = 1) {
@@ -156,7 +156,7 @@ function music(k) {
   for (const n in bgmEl) bgmEl[n].pause();
   if (window.KM_BGM) KM_BGM.stop();
   bgmNow = k; if (!k) return;
-  if (synth) { if (!AC) return; if (!bgmGain) { bgmGain = AC.createGain(); bgmGain.gain.value = .9; bgmGain.connect(master); } KM_BGM.play(AC, bgmGain, k); return; }
+  if (synth) { if (!AC) return; if (!bgmGain) { bgmGain = AC.createGain(); bgmGain.gain.value = .45 * vol.bgm / 7; bgmGain.connect(AC.destination); } KM_BGM.play(AC, bgmGain, k); return; }
   if (!bgmEl[k]) { bgmEl[k] = new Audio(BGM[k]); bgmEl[k].loop = true; bgmEl[k].volume = k === 'title' ? .28 : .32; }
   bgmEl[k].currentTime = 0; bgmEl[k].play().catch(() => {});
 }
@@ -196,6 +196,7 @@ const animAll = (sel, cls, step = .06, base = 0) => document.querySelectorAll(se
 const cv = $('cv'), g = cv.getContext('2d');
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const params = new URLSearchParams(location.search);
+const vol = { bgm: +store.get('km_vol_bgm', '7'), se: +store.get('km_vol_se', '7') };   // 0〜10
 const opt = { course: store.get('km_course', 'kuku'), low: store.get('km_fx', '0') === '1', startWave: Math.max(0, Math.min(2, (+params.get('wave') || 1) - 1)), speed: Math.max(1, Math.min(8, +params.get('speed') || 1)) };   // ?wave=2・?speed=4 は確認用
 let S = null, mode = 'title', enemyId = 0, pausedFrom = 'play';
 opt.diff = store.get('km_diff', 'normal');
@@ -811,7 +812,7 @@ function drawCircle(now) {
   let s, a; if (e < IN) { s = ease(e / IN); a = e / IN; } else if (e < HOLD) { s = 1; a = 1; } else { const k = (e - HOLD) / .6; s = 1 + .15 * k; a = 1 - k; }
   const R = (S.special ? 62 : 40) * s, im = IMG[S.circleK];
   g.save(); g.translate(WX, WY); g.scale(1, GR); g.imageSmoothingEnabled = true;
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, a) * .55; g.save(); g.rotate(-e * 2.6); g.drawImage(IMG.ring5, -R * 1.45, -R * 1.45, R * 2.9, R * 2.9); g.restore();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, a) * .55; g.save(); g.rotate(-e * 2.6); g.drawImage(IMG[S.circleK === 'moon' ? 'water' : 'moon'], -R * 1.45, -R * 1.45, R * 2.9, R * 2.9); g.restore();   // 外の輪も 自作の 魔法陣
   g.rotate(e * 1.2); g.globalAlpha = Math.max(0, a) * (.5 + .3 * Math.sin(e * 10)); g.drawImage(im, -R * 1.1, -R * 1.1, R * 2.2, R * 2.2);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.max(0, a); g.drawImage(im, -R, -R, R * 2, R * 2);
   g.restore(); g.imageSmoothingEnabled = false;
@@ -1072,7 +1073,7 @@ const ST = window.KM_STORY;
 const seenStory = id => jget('km_seen', []).includes(id);
 function markSeen(id) { const z = jget('km_seen', []); if (!z.includes(id)) { z.push(id); jset('km_seen', z); } }
 let story = null;
-const SCREENS = ['press', 'title', 'course', 'diff', 'records', 'story', 'slist', 'tutAsk', 'pause', 'end', 'pick'];
+const SCREENS = ['press', 'title', 'setting', 'course', 'diff', 'records', 'story', 'slist', 'tutAsk', 'pause', 'end', 'pick'];
 function showScreen(id) { SCREENS.forEach(s => $(s).classList.toggle('show', s === id)); $('tip').classList.remove('show'); if (id) { $('talk').classList.remove('show'); $('bossBanner').classList.remove('show'); } }
 // おはなしの画面（はいけい・2人の たちえ・ことばの まど）
 function showStory(id, after) {
@@ -1085,11 +1086,14 @@ function drawStory() {
   const [w, f, t, ex = {}] = story.def.lines[story.i];
   if (ex.bg) { $('storyBg').src = IMG[ex.bg].src; anim($('storyBg'), 'a-fade'); }
   if (ex.cg) { story.cg = ex.cg; $('storyCg').src = IMG[ex.cg].src; $('storyCg').classList.add('show'); anim($('storyCg'), 'a-fade'); }
+  else if (ex.cg === null && story.cg) { story.cg = null; $('storyCg').classList.remove('show'); }
+  if (ex.shake) { anim($('story'), 'a-shake'); se('boom'); }
   if (w === 'a' && f) story.L = ST.FACE.a[f]; else if (w && f) story.R = ST.FACE[w][f];
   const pl = $('pL'), pr = $('pR'), cg = !!story.cg;
   pl.style.display = story.L && !cg ? '' : 'none'; pr.style.display = story.R && !cg ? '' : 'none';
   if (story.L) pl.src = IMG[story.L].src; if (story.R) pr.src = IMG[story.R].src;
-  pl.classList.toggle('back', w !== 'a'); pr.classList.toggle('back', w === 'a' || !w);
+  pl.classList.toggle('back', w !== 'a' && !!story.R); pr.classList.toggle('back', w === 'a' || !w);
+  pl.classList.toggle('solo', !story.R);   // アーネシ ひとりの ときは まん中
   const who = w === 'a' ? $('pL') : w ? $('pR') : null; if (who) { who.classList.remove('in'); void who.offsetWidth; who.classList.add('in'); }
   $('who').textContent = ST.WHO[w]; $('who').style.display = w ? '' : 'none';
   $('line').innerHTML = t.replace(/\n/g, '<br>');
@@ -1121,6 +1125,24 @@ function bTalkNext(skip) {
   const b = btalk; btalk = null; mode = b.back === 'bstory' ? 'play' : b.back;
   $('tutBox').classList.remove('show', 'talkbox'); $('tutQuit').classList.remove('show'); $('tutQuit').textContent = 'やめる'; b.res();
 }
+// せってい：おんがく・こうかおんの 大きさ、エフェクト、クレジット。「せ」を 20かい おすと デバッグモード
+function toSetting() { mode = 'setting'; showScreen('setting'); drawSetting(); anim($('stBack'), 'a-l'); animAll('#stBody .row, #credits', 'a-u', .05, .05); }
+function drawSetting() {
+  for (const k of ['bgm', 'se']) { $('v_' + k).textContent = vol[k]; $('b_' + k).style.width = vol[k] * 10 + '%'; }
+  sel(); $('dbgMark').style.display = store.get('km_debug', '0') === '1' ? '' : 'none';
+}
+function setVol(k, d) {
+  vol[k] = Math.max(0, Math.min(10, vol[k] + d)); store.set('km_vol_' + k, String(vol[k]));
+  if (master) master.gain.value = .5 * vol.se / 7; if (bgmGain) bgmGain.gain.value = .45 * vol.bgm / 7;
+  se('ok'); drawSetting();
+}
+let seTap = 0;
+function tapSe() {
+  if (++seTap < 20) return;
+  seTap = 0; store.set('km_debug', '1'); jset('km_seen', ST.ORDER.slice()); jset('km_clear_diff', ['easy', 'normal', 'hard']);
+  se('level'); bigToast('デバッグモード：おはなしと なんいどを ぜんぶ あけたよ'); drawSetting();
+}
+function bigToast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 // タイトルの「おはなし」：見た おはなしを えらんで 見なおす
 function toStoryList() {
   mode = 'slist'; showScreen('slist'); music('title');
@@ -1137,7 +1159,7 @@ function playStory(id) { // バトル中の会話も、ふつうの おはなし
 // ---------- 画面の流れ：タイトル →（初回）おはなし →（初回）あそびかた？ → コース選択 → バトル → リザルト ----------
 function toTitle() {
   mode = 'title'; showScreen('title'); music('title'); battleUI(false);
-  anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2); anim($('fxRow'), 'a-u', .4);
+  anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2);
 }
 function titleStart() { audio(); se('ok'); if (!seenStory('easy_op')) showStory('easy_op', afterStory); else afterStory(); }
 function afterStory() { if (store.get('km_tut', '0') !== '1') { mode = 'ask'; showScreen('tutAsk'); anim(document.querySelector('#tutAsk .panel'), 'a-pop'); } else toCourse(); }
@@ -1202,7 +1224,7 @@ function checkTitles(clear, rank) {
   if (clear) st.clears = [...new Set([...(st.clears || []), opt.course])];
   jset('km_stats', st);
   const zk = jget('km_zukan', []), got = jget('km_titles', []), add = [];
-  const cond = { clear1: clear, chain10: S.maxChain >= 10, chain25: S.maxChain >= 25, combo30: S.maxCombo >= 30, combo60: S.maxCombo >= 60, nomiss: S.nomiss,
+  const cond = { clear1: clear, chain10: S.maxChain >= 10, chain25: S.maxChain >= 20, combo30: S.maxCombo >= 30, combo60: S.maxCombo >= 60, nomiss: S.nomiss,
     fullhp: clear && S.hp >= S.hpMax, hard: clear && opt.diff === 'hard', dmg1000: S.maxHit >= 1000, rankS: rank === 'S',
     bosses: Object.keys(D.BOSSES).every(b => st.bosses.includes(b)), zukan: D.ZUKAN.every(z => zk.includes(z.id)), total1m: st.total >= 1000000, allcourse: COURSES.every(c => st.clears.includes(c.id)) };
   for (const t of D.TITLES) if (cond[t.id] && !got.includes(t.id)) { got.push(t.id); add.push(t); }
@@ -1329,7 +1351,7 @@ addEventListener('keydown', ev => {
   else if (k === 'Enter') press('enter');
   else if (k === ' ') trySpecial();
   else if (k === '/' || k === '.') press(k);
-  else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') { se('ok'); storyEnd(); } else if (mode === 'bstory') bTalkNext(true); else if (mode === 'slist') { se('ok'); toTitle(); } else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
+  else if (k === 'Escape') { if (mode === 'play' && S.tut) quitTutorial(); else if (mode === 'play' || mode === 'pick') pause(true); else if (mode === 'pause') pause(false); else if (mode === 'story') { se('ok'); storyEnd(); } else if (mode === 'bstory') bTalkNext(true); else if (mode === 'slist' || mode === 'setting') { se('ok'); toTitle(); } else if (mode === 'diff') { se('ok'); toCourse(); } else if (mode === 'records' || mode === 'course') { se('ok'); toTitle(); } }
   else return;
   ev.preventDefault();
 });
@@ -1343,6 +1365,10 @@ $('tStart').onclick = titleStart;
 $('tHow').onclick = () => { audio(); se('ok'); runTutorial('title'); };
 $('tStory').onclick = () => { audio(); se('ok'); toStoryList(); };
 $('slBack').onclick = () => { se('ok'); toTitle(); };
+$('tSet').onclick = () => { audio(); se('ok'); toSetting(); };
+$('stBack').onclick = () => { se('ok'); toTitle(); };
+$('seBtn').addEventListener('pointerdown', tapSe);
+document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { audio(); setVol(b.dataset.vol, +b.dataset.d); });
 $('courseBack').onclick = () => { se('ok'); toTitle(); };
 $('diffBack').onclick = () => { se('ok'); toCourse(); };
 $('tRec').onclick = () => toRecords('hs');
@@ -1356,7 +1382,7 @@ $('tutNext').onclick = () => btalk ? bTalkNext() : tutNext(); $('tutQuit').oncli
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 function sel() { document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('on', (b.dataset.fx === '1') === opt.low)); }
 sel();
-$('titleBg').src = IMG.bg_house.src; $('slBg').src = IMG.bg_house_evening.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
+$('titleBg').src = IMG.bg_house.src; $('slBg').src = IMG.bg_house_evening.src; $('stBg').src = IMG.bg_house_evening.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
 $('faceImg').src = IMG.face_normal.src;
 $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').src = IMG.ui_gem.src; $('icSP2').src = IMG.ui_stamina.src;
 // はじめの画面：ブラウザは 画面に ふれるまで 音を 出せないので、1回 クリックしてもらう
