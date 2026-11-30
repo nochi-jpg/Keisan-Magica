@@ -25,6 +25,7 @@ const SRC = {
   gem: '../assets/sprites/items/gem.png',
   bg_day: '../assets_licensed/backgrounds/bg_day.png', bg_evening: '../assets_licensed/backgrounds/bg_evening.png',
   bg_night: '../assets_licensed/backgrounds/bg_night.png',
+  fg_day: '../assets_licensed/backgrounds/fg_day.png', fg_evening: '../assets_licensed/backgrounds/fg_evening.png', fg_night: '../assets_licensed/backgrounds/fg_night.png',
   face_normal: '../assets/sprites/faces/face_normal.png', face_damage: '../assets/sprites/faces/face_damage.png',
   face_levelup: '../assets/sprites/faces/face_levelup.png', face_awaken: '../assets/sprites/faces/face_awaken.png',
   face_itemget: '../assets/sprites/faces/face_itemget.png', result_win: '../assets/sprites/faces/result_win.png', result_lose: '../assets/sprites/witch/result_lose.png', cutin_big: '../assets/sprites/faces/cutin_big.png',
@@ -748,6 +749,19 @@ function drawWitch(ms) {
   g.globalAlpha = 1;
 }
 function shadow(x, y, w, k = 1) { const s = SHADOW[WAVES[S.wave].bg]; g.fillStyle = `rgba(${s.c},${s.a * k})`; g.beginPath(); g.ellipse(x + s.dx, y, w / 2 * s.sx * (.6 + .4 * k), w / 7 * (.6 + .4 * k), 0, 0, 6.29); g.fill(); }
+// 手前の木：カメラが引いているときは、画面の下の帯だけを画面の画素で1回描いておいたものを使う（軽い）
+const fgCache = {};
+function fgCanvas(key) {
+  const im = IMG['fg_' + key]; if (!im.complete || !im.naturalWidth) return null;
+  if (fgCache[key]) return fgCache[key];
+  const c = document.createElement('canvas'); c.width = 1046 + 40; c.height = 360; const x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.drawImage(im, (-206) * 2 + 20, (-14) * 2 + 20 - 440, 736 * 2, 414 * 2); return (fgCache[key] = c);
+}
+function drawFg(key, a, home, ox, oy) {
+  const im = IMG['fg_' + key]; if (!im.complete || !im.naturalWidth) return;
+  const fc = home && fgCanvas(key);
+  if (fc) { g.save(); g.setTransform(1, 0, 0, 1, Math.round(ox * 2) - 20, Math.round(oy * 2) + 440 - 20); g.globalAlpha = a; g.drawImage(fc, 0, 0); g.restore(); g.globalAlpha = 1; return; }
+  g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(im, -206, -14, 736, 414); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
 function drawBg(key, a) { g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(IMG['bg_' + key], -206, -14, 736, 414); g.imageSmoothingEnabled = false; g.globalAlpha = 1; }
 // 背景は画面の画素の大きさで1回だけ描いておく（毎フレーム拡大して描くと重い）。カメラが引いているときだけ使う
 const bgCache = {};
@@ -909,6 +923,8 @@ function render() {
     if (e.boss && !S.focus) { g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(e.x, e.y - fy - eh(e) * .45, 0, e.x, e.y - fy - eh(e) * .45, eh(e) * .7); gr.addColorStop(0, 'rgba(255,80,120,.16)'); gr.addColorStop(1, 'rgba(255,80,120,0)'); g.fillStyle = gr; g.fillRect(e.x - eh(e), e.y - fy - eh(e) * 1.2, eh(e) * 2, eh(e) * 1.6); g.globalCompositeOperation = 'source-over'; }
     drawSprite(tinted(e.k, e.f), def, (S.cine || S.special || e.stun > 0) && !def.fly ? 0 : fr, e.x, e.y - fy, true, 1, e.white, e.sc);  // 絵は右向きなので反転（左へ歩く）
   }
+  // 手前の木の先っぽ（敵より手前）
+  if (S.bgK < 1 && S.bgFrom) { drawFg(S.bgFrom, 1 - S.bgK); drawFg(bgKey, S.bgK); } else drawFg(bgKey, 1, home, ox, oy);
   g.globalCompositeOperation = 'lighter';
   for (const f of S.flashes) { const k = f.t / .3, R = (f.big ? 60 : 26) * (.5 + k), gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, R); gr.addColorStop(0, `rgba(255,255,230,${1 - k})`); gr.addColorStop(.4, `rgba(255,170,60,${.7 * (1 - k)})`); gr.addColorStop(1, 'rgba(255,80,160,0)'); g.fillStyle = gr; g.fillRect(f.x - R, f.y - R, R * 2, R * 2); }
   g.globalCompositeOperation = 'source-over';
