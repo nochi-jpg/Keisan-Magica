@@ -1152,7 +1152,7 @@ function showScreen(id) { SCREENS.forEach(s => $(s).classList.toggle('show', s =
 function showStory(id, after) {
   const def = ST.S[id]; audio(); story = { id, def, i: 0, after, L: null, R: null, cg: null };
   mode = 'story'; if (def.music) music(def.music);
-  showScreen('story'); $('storyBg').src = IMG[def.bg].src; $('storyCg').classList.remove('show');
+  showScreen('story'); $('storyBg').src = IMG[def.bg].src; $('storyCg').classList.remove('show'); $('storyBlack').classList.remove('show');
   drawStory(); anim($('msg'), 'a-u'); anim($('skip'), 'a-l');
 }
 function drawStory() {
@@ -1160,6 +1160,7 @@ function drawStory() {
   if (ex.bg) { $('storyBg').src = IMG[ex.bg].src; anim($('storyBg'), 'a-fade'); }
   if (ex.cg) { story.cg = ex.cg; $('storyCg').src = IMG[ex.cg].src; $('storyCg').classList.add('show'); anim($('storyCg'), 'a-fade'); }
   else if (ex.cg === null && story.cg) { story.cg = null; $('storyCg').classList.remove('show'); }
+  if (ex.black === true) $('storyBlack').classList.add('show'); else if (ex.black === false) $('storyBlack').classList.remove('show');   // あんてん（ナレーション）
   if (ex.shake) { anim($('story'), 'a-shake'); se('boom'); }
   if (w === 'a' && f) story.L = ST.FACE.a[f]; else if (w && f) story.R = ST.FACE[w][f];
   const pl = $('pL'), pr = $('pR'), cg = !!story.cg;
@@ -1173,8 +1174,12 @@ function drawStory() {
   $('pageNo').textContent = `${story.i + 1} / ${story.def.lines.length}`;
   $('nextBtn').textContent = story.i === story.def.lines.length - 1 ? 'すすむ（Enter）' : 'つぎへ（Enter）';
 }
-function storyNext() { se('ok'); if (++story.i >= story.def.lines.length) return storyEnd(); drawStory(); }
-function storyEnd() { if (!story) return; const st = story; story = null; markSeen(st.id); $('storyCg').classList.remove('show'); if (st.def.next) showStory(st.def.next, st.after); else st.after(); }
+function storyNext() { if (!story) return; se('ok'); if (++story.i >= story.def.lines.length) return storyEnd(); drawStory(); }
+function storyEnd() {
+  if (!story) return; const st = story; story = null; markSeen(st.id); $('storyCg').classList.remove('show');
+  if (st.def.next) { $('storyBlack').classList.add('show'); setTimeout(() => { showStory(st.def.next, st.after); $('storyBlack').classList.remove('show'); }, 900); }   // つぎの はなしへは あんてんして つなぐ
+  else { $('storyBlack').classList.remove('show'); st.after(); }
+}
 // バトルの とちゅうの 会話（まおう）：時間を止めて 上の まどに
 let btalk = null;
 function battleTalk(id) {

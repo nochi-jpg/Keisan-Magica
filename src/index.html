@@ -368,6 +368,8 @@ button:disabled::before{opacity:.3}
 .por.in{animation:pin .25s ease-out}
 #storyCg{position:absolute;inset:0;width:1366px;height:768px;object-fit:cover;display:none;image-rendering:pixelated}
 #storyCg.show{display:block}
+#storyBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#storyBlack.show{opacity:1}
 .a-fade{animation:aFade .5s backwards}
 @keyframes aFade{from{opacity:0}}
 #tutBox.talkbox{border-color:#ff8a9a}
@@ -503,7 +505,7 @@ button:disabled::before{opacity:.3}
   <div id="story" class="ov screen">
     <img class="bgimg" id="storyBg" alt="">
     <img id="pL" class="por" alt=""><img id="pR" class="por" alt="">
-    <img id="storyCg" alt="">
+    <img id="storyCg" alt=""><div id="storyBlack"></div>
     <button id="skip" class="corner">スキップ</button>
     <div id="msg" class="frame"><div id="who"></div><div id="line"></div><div id="pageNo"></div><button class="btn" id="nextBtn">つぎへ（Enter）</button></div>
   </div>
