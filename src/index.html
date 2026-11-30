@@ -138,19 +138,29 @@ button:disabled::before{opacity:.3}
 #titleShadow{position:absolute;left:613px;top:596px;width:140px;height:22px;border-radius:50%;background:#0008;filter:blur(3px)}
 #titleBtns{position:absolute;left:123px;top:638px;width:1120px;display:flex;justify-content:space-between}
 #titleBtns button{width:208px;height:64px;font-size:22px}
+#ver,#author{position:absolute;bottom:10px;height:22px;line-height:22px;font-size:16px;color:#fff;text-shadow:0 0 3px #1a0b3a,0 1px 0 #1a0b3a,0 0 6px #1a0b3a,0 0 8px #6a3ab0}
+#ver{left:20px}#author{right:20px}
 #fxRow{position:absolute;right:16px;top:10px;height:52px;display:flex;align-items:center;gap:10px}
 #fxRow .lb{width:96px;font-size:17px;color:#fff;text-align:right;text-shadow:0 0 4px #1a0b3a,0 2px 0 #1a0b3a,0 0 8px #1a0b3a}
 #fxRow button{width:130px;height:46px;font-size:17px}
 #credit{position:absolute;right:20px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 0 3px #1a0b3a,0 1px 0 #1a0b3a,0 0 6px #1a0b3a}
 
 /* コース選択 */
-#courseGrid{position:absolute;left:50px;top:110px;width:1266px;height:530px;display:grid;grid-template-columns:repeat(4,300px);grid-template-rows:repeat(2,250px);gap:30px 22px}
-.cc{width:300px;height:250px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
-.cc img{width:96px;height:96px;filter:drop-shadow(0 4px 0 #0008)}
-.cc .n{font-size:26px;height:36px;line-height:36px;margin-top:4px}
-.cc .g{font-size:15px;color:#cdbde8;height:20px}
-.cc .hs{margin-top:10px;width:250px;height:40px;border-radius:12px;background:#0b0716aa;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;color:#cdbde8}
+#courseGrid{position:absolute;left:466px;top:118px;width:850px;height:516px;display:grid;grid-template-columns:repeat(2,410px);grid-template-rows:repeat(3,156px);gap:24px 30px}
+.cc{width:410px;height:156px;border-radius:20px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;padding:0 0 0 22px;gap:18px;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+.cc img{width:96px;height:96px;flex:none;filter:drop-shadow(0 4px 0 #0008)}
+.cc .r{width:252px;height:130px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.cc .n{font-size:25px;height:36px;line-height:36px;white-space:nowrap}
+.cc .g{font-size:15px;color:#cdbde8;height:22px;line-height:22px}
+.cc .hs{margin-top:10px;width:240px;height:40px;border-radius:12px;background:#0b0716aa;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;color:#cdbde8}
 .cc .hs b{font-size:22px;color:var(--gold)}
+.cc.hitc{animation:hitc .38s ease-out}
+@keyframes hitc{0%{filter:brightness(2.6);transform:scale(1.06)}100%{filter:brightness(1);transform:scale(1)}}
+#cWitch{position:absolute;left:80px;top:196px;width:256px;height:393px;background-size:1024px 393px;background-repeat:no-repeat;image-rendering:pixelated;animation:wIdleC .8s steps(4) infinite,float 4s ease-in-out infinite;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b06cff)}
+#cWitch.cast{animation:wIdleC .4s steps(4) infinite}
+@keyframes wIdleC{to{background-position:-1024px 0}}
+#cShadow{position:absolute;left:118px;top:578px;width:180px;height:26px;border-radius:50%;background:#0008}
+#cBolt{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;display:none;pointer-events:none;z-index:5;background:radial-gradient(#fff 0 25%,#ffe9a0 40%,#ffb3ff 60%,#b06cff00 72%);box-shadow:0 0 24px 8px #d9a0ff}
 #courseNote{position:absolute;left:0;top:672px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* おはなし */
@@ -169,7 +179,6 @@ button:disabled::before{opacity:.3}
 .card{width:280px;height:300px;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
 .card.chest{--ed:#e9b44c;--b1:#4a3060;--b2:#3a2450}
 @keyframes cin{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.card .no{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffe9a0,#e9a52a);color:#3a1c00;font-size:24px;line-height:40px;text-align:center;text-shadow:none;border:2px solid #6a3a08}
 .card img{width:88px;height:88px;filter:drop-shadow(0 6px 0 #0008)}
 .card .n{font-size:24px;height:34px;line-height:34px;margin-top:4px}
 .card .d{font-size:16px;line-height:24px;height:72px;overflow:hidden;color:#e6d8ff;text-align:center;width:250px}
@@ -208,7 +217,8 @@ button:disabled::before{opacity:.3}
 
 /* ていし・リザルト */
 #pause{background:#07050df4;z-index:20}
-#pause .panel{width:560px;height:280px;padding:36px 0;justify-content:space-between}
+#pause .panel{width:560px;height:300px;padding:36px 0;justify-content:space-between}
+#pauseMsg{height:30px;line-height:30px;font-size:20px;color:#cdbde8}
 #end .panel{width:1100px;height:620px;position:relative;padding:0}
 #endArt{position:absolute;left:40px;top:150px;width:320px;height:320px;display:flex;align-items:flex-end;justify-content:center}
 #endArt img{max-width:320px;max-height:320px}
@@ -276,8 +286,8 @@ button:disabled::before{opacity:.3}
 #diffNote{position:absolute;left:0;top:640px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* きろく */
-#recTabs{position:absolute;left:283px;top:80px;width:800px;height:52px;display:flex;justify-content:space-between}
-#recTabs button{width:250px;height:52px;font-size:21px}
+#recTabs{position:absolute;left:223px;top:80px;width:920px;height:52px;display:flex;justify-content:space-between}
+#recTabs button{width:215px;height:52px;font-size:21px}
 #recBody{position:absolute;left:50px;top:150px;width:1266px;height:520px}
 .hsT{width:1266px;border-collapse:separate;border-spacing:0 6px}
 .hsT th{height:40px;font-size:18px;color:#cdbde8;font-weight:800}
@@ -288,6 +298,21 @@ button:disabled::before{opacity:.3}
 .hsT .cell{display:flex;align-items:center;justify-content:center;gap:14px}
 .hsT .rk{width:38px;height:38px;font-size:22px;border-width:2px}
 .hsT .sc{width:120px;text-align:right;color:var(--gold)}
+#cosGrid{margin-top:20px;width:1266px;height:452px;display:grid;grid-template-columns:repeat(4,300px);grid-template-rows:repeat(2,218px);gap:16px 22px}
+.cos{width:300px;height:218px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52}
+.cos canvas{width:96px;height:120px;image-rendering:pixelated}
+.cos .n{font-size:21px;height:30px;line-height:30px}
+.cos .t{font-size:14px;line-height:19px;height:40px;color:#cdbde8;text-align:center}
+.cos.on{box-shadow:0 0 0 4px var(--gold),0 0 18px #ffd35a88}
+.cos.on .t{color:var(--gold);font-size:17px;line-height:40px}
+.cos.no{opacity:1;filter:none}
+.cos.no .n{color:#8a7aa8}
+#costGet{z-index:25;background:#07050dcc}
+#costGet .panel{width:620px;height:430px;padding:30px 0;justify-content:space-between}
+#costGet h1{font-size:30px;height:40px;color:var(--gold)}
+#costCv{width:136px;height:170px;image-rendering:pixelated;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px #b06cff)}
+#costName{font-size:28px;height:38px}
+#costHint{font-size:20px;height:28px;color:#cdbde8}
 #zGrid{width:1266px;height:412px;display:grid;grid-template-columns:repeat(5,238px);grid-template-rows:repeat(2,200px);gap:12px 19px}
 .zc{border-radius:16px;background:linear-gradient(#2c1d4af0,#170f2af0);border:2px solid var(--gold2);display:flex;flex-direction:column;align-items:center;padding-top:8px}
 .zc.boss{border-color:#ff8a9a;box-shadow:inset 0 0 0 1px #ff8a9a60}
@@ -309,7 +334,7 @@ button:disabled::before{opacity:.3}
 
 /* おはなし：2人の たちえ（はなしている人が まえ、もう1人は うしろで くらく）・イベントCG */
 #storyBg{filter:brightness(.85)}
-.por{position:absolute;top:150px;height:350px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 0 14px #000a);transition:filter .2s,transform .2s}
+.por{position:absolute;top:176px;height:350px;transform-origin:50% 100%;width:auto;image-rendering:pixelated;filter:drop-shadow(0 0 14px #000a);transition:filter .2s,transform .2s}
 #pL{left:170px}#pR{right:170px}
 #pL.solo{left:0;right:0;margin:0 auto}
 .a-shake{animation:shake .45s}
@@ -321,8 +346,11 @@ button:disabled::before{opacity:.3}
 @keyframes aFade{from{opacity:0}}
 #tutBox.talkbox{border-color:#ff8a9a}
 #tutText .who{font-size:18px;color:var(--gold)}
-#slGrid{position:absolute;left:83px;top:110px;width:1200px;height:520px;display:grid;grid-template-columns:repeat(3,380px);grid-template-rows:repeat(4,110px);gap:26px 30px}
-#slGrid button{width:380px;height:110px;font-size:22px}
+#slGrid{position:absolute;left:73px;top:120px;width:1220px;height:520px;display:flex;flex-direction:column;gap:24px}
+.slRow{display:flex;gap:20px;height:106px;align-items:center}
+.slLab{width:160px;height:106px;line-height:106px;text-align:center;font-size:26px;color:var(--gold);text-shadow:0 2px 0 #0008}
+.slRow.end{justify-content:center}
+#slGrid button{width:245px;height:106px;font-size:22px}
 #press{cursor:pointer}
 #pressBg{filter:brightness(.4) saturate(.9)}
 #pressLogo{position:absolute;left:313px;top:150px;width:740px;height:285px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 22px #b06cffaa);animation:aP .6s cubic-bezier(.2,.9,.3,1.4) backwards}
@@ -331,23 +359,32 @@ button:disabled::before{opacity:.3}
 
 #setting #seBtn{cursor:default;-webkit-tap-highlight-color:transparent}
 #dbgMark{font-size:18px;color:#ff8a9a;margin-left:8px}
-#stBody{position:absolute;left:283px;top:100px;width:800px;display:flex;flex-direction:column;gap:18px}
-#stBody .row{height:84px;display:flex;align-items:center;gap:18px;padding:0 24px}
+#stBody{position:absolute;left:283px;top:92px;width:800px;display:flex;flex-direction:column;gap:14px}
+#stBody .row{height:72px;display:flex;align-items:center;gap:18px;padding:0 24px}
 #stBody .lb{width:150px;font-size:24px;color:#e6d8ff}
+#stBody .sub{width:140px;font-size:19px;color:#cdbde8}
+#msg,#tutBox{cursor:pointer}
 #stBody .btn.sq{width:64px;height:56px;font-size:30px}
 #stBody .btn.opt{width:200px;height:56px;font-size:22px}
 #stBody .bar{flex:none;width:340px;height:22px}
 #stBody .bar i{background:linear-gradient(#ffe9a0,#e9a52a)}
+#resetSave{position:absolute;left:503px;top:690px;width:360px;height:56px;font-size:21px}
+#resetSave.warn,#quit.warn{--b1:#a8323c;--b2:#8a2430;--b3:#6e1a24;--b4:#7a1e2a;color:#fff}
 #stBody .row b{width:50px;font-size:28px;text-align:right}
 #credits{height:220px;padding:18px 40px}
 #credits h2{font-size:24px;height:40px;color:var(--gold)}
 #credits p{font-size:22px;height:44px;display:flex;align-items:center}
 #credits p span{width:260px;color:#cdbde8;font-size:20px}
-#toast{position:absolute;left:283px;top:680px;width:800px;height:56px;border-radius:16px;background:#0b0716e8;border:2px solid var(--gold);display:none;align-items:center;justify-content:center;font-size:20px;z-index:30;pointer-events:none}
+#toast{position:absolute;left:1006px;top:10px;width:340px;height:52px;border-radius:16px;background:#0b0716e8;border:2px solid var(--gold);display:none;align-items:center;justify-content:center;font-size:20px;z-index:30;pointer-events:none}
 #toast.show{display:flex;animation:talkIn 2.6s forwards}
+#rotateMsg{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#07050d;color:#fff;font-size:26px;text-align:center}
+#rotateMsg i{display:block;width:70px;height:110px;border:5px solid #ffd35a;border-radius:14px;animation:rotP 2s ease-in-out infinite}
+@keyframes rotP{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotateMsg{display:flex}}
 </style>
 </head>
 <body>
+<div id="rotateMsg"><i></i><div>よこがめんに してね</div></div>
 <div id="app">
   <div id="toast"></div>
   <canvas id="cv" width="1046" height="768"></canvas>
@@ -398,6 +435,7 @@ button:disabled::before{opacity:.3}
   <!-- ていし -->
   <div id="pause" class="ov dim"><div class="panel frame">
     <h1>ていし中</h1>
+    <div id="pauseMsg">ゲームを とめているよ</div>
     <div style="display:flex;gap:16px"><button class="btn" id="resume">つづける</button><button class="btn" id="quit">コースをえらぶ</button></div>
   </div></div>
 
@@ -412,6 +450,14 @@ button:disabled::before{opacity:.3}
     <div class="stats" id="stats"></div>
     <div id="newTitles"></div>
     <div id="endBtns"><button id="again">もういちど</button><button id="toCourse">コースをえらぶ</button></div>
+  </div></div>
+
+  <div id="costGet" class="ov dim"><div class="panel frame">
+    <h1>あたらしい いしょうを てにいれた！</h1>
+    <canvas id="costCv" width="136" height="170"></canvas>
+    <div id="costName"></div>
+    <div id="costHint">「きろく」で きがえられるよ！</div>
+    <button class="btn" id="costOk">OK</button>
   </div></div>
 
   <!-- おはなし -->
@@ -444,7 +490,7 @@ button:disabled::before{opacity:.3}
     <img class="bgimg" id="recBg" alt="">
     <button id="recBack" class="corner">もどる</button>
     <div class="heading">きろく</div>
-    <div id="recTabs"><button class="btn opt" data-tab="hs">ハイスコア</button><button class="btn opt" data-tab="zukan">まものずかん</button><button class="btn opt" data-tab="titles">しょうごう</button></div>
+    <div id="recTabs"><button class="btn opt" data-tab="hs">ハイスコア</button><button class="btn opt" data-tab="zukan">まものずかん</button><button class="btn opt" data-tab="titles">しょうごう</button><button class="btn opt" data-tab="cos">いしょう</button></div>
     <div id="recBody"></div>
   </div>
 
@@ -456,8 +502,10 @@ button:disabled::before{opacity:.3}
       <div class="row frame"><div class="lb">おんがく</div><button class="btn sq" data-vol="bgm" data-d="-1">－</button><div class="bar"><i id="b_bgm"></i></div><button class="btn sq" data-vol="bgm" data-d="1">＋</button><b id="v_bgm"></b></div>
       <div class="row frame"><div class="lb">こうかおん</div><button class="btn sq" data-vol="se" data-d="-1">－</button><div class="bar"><i id="b_se"></i></div><button class="btn sq" data-vol="se" data-d="1">＋</button><b id="v_se"></b></div>
       <div class="row frame"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
+      <div class="row frame"><div class="lb">とまったとき</div><div class="sub">こたえを</div><button class="btn opt" data-ki="0">けす</button><button class="btn opt" data-ki="1">のこす</button></div>
       <div id="credits" class="frame"><h2>クレジット</h2><p><span>ゲームデザイン</span>K.nom</p><p><span>プログラム・BGM</span>Claude</p><p><span>SE</span>効果音ラボ</p></div>
     </div>
+    <button class="btn" id="resetSave">セーブデータを しょきか</button>
   </div>
 
   <div id="slist" class="ov screen">
@@ -471,8 +519,8 @@ button:disabled::before{opacity:.3}
     <img class="bgimg" id="courseBg" alt="">
     <button id="courseBack" class="corner">もどる</button>
     <div class="heading">コースをえらぶ</div>
-    <div id="courseGrid"></div>
-    <div id="courseNote">クリックか、1〜8のキーでえらべるよ</div>
+    <div id="cShadow"></div><div id="cWitch"></div><div id="courseGrid"></div><div id="cBolt"></div>
+    <div id="courseNote">クリックか、1〜6の キーで えらべるよ</div>
   </div>
 
   <!-- タイトル -->
@@ -486,6 +534,7 @@ button:disabled::before{opacity:.3}
     <img class="bgimg" id="titleBg" alt="">
     <div id="logo"><img id="logoImg" alt="けいさんマギカ 魔女アーネシVS魔物軍団"></div>
     <div id="titleShadow"></div><div id="titleArt"></div>
+    <div id="ver">ver 0.8</div><div id="author">さくしゃ：K.nom</div>
     <div id="titleBtns"><button class="gold" id="tStart">はじめる</button><button id="tHow">あそびかた</button><button id="tRec">きろく</button><button id="tStory">おはなし</button><button id="tSet">せってい</button></div>
   </div>
 </div>

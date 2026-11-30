@@ -78,11 +78,11 @@ const TITLES = [
   { id: 'bosses', n: 'ボスハンター', t: 'ボスを 10しゅるい ぜんぶ たおす' },
   { id: 'zukan', n: 'まもの はかせ', t: 'まものずかんを コンプリート' },
   { id: 'total1m', n: 'ひゃくまん ダメージ', t: 'ぜんぶの そうダメージ 100まん' },
-  { id: 'allcourse', n: 'けいさんマギカ', t: '8コース ぜんぶ クリア' },
+  { id: 'allcourse', n: 'けいさんマギカ', t: '6コース ぜんぶ クリア' },
 ];
 // アーネシのひとこと（めんどくさがり）
 const LINES = {
-  start: ['さっさと おわらせよ', 'はぁ……やるか', '5ふんだけ だからね', 'おかしの ためだし……'],
+  start: ['さっさと おわらせよ', 'はぁ……やるか', 'おかしの ためだし……'],
   wave: ['つぎ いこ', 'まだ あるの？', 'ちょっと やすみたい', 'ふぅ、ひとやすみ'],
   wave2: ['ゆうがたか……まだ くるの？', 'ここからが ほんばん かな', 'てきが かたく なってきた'],
   wave3: ['よるに なっちゃった', 'さいごの ひとふんばり', 'これで おわりに してよね'],
@@ -103,5 +103,16 @@ const LINES = {
   big: ['ドゥン！', 'きもちいい～', 'いい ダメージ！'],
   clear: ['ふぅ、おわった。おかし ちょうだい', 'らくしょう～', 'つかれた……ねる'],
 };
-window.KM_D = { F, VARIANTS, VAR_RATE, BOSSES, BOSS_POOL, BOSS_COLORS, ZUKAN, DIFFS, RANKS, TITLES, LINES };
+// いしょう（称号の ごほうび）。バトルの ドット絵の いしょうの 色だけ かえる
+const COSTUMES = [
+  { id: 'none', n: 'いつもの ローブ', title: null },
+  { id: 'red', n: 'ほのおの ローブ', title: 'chain25', hue: 0, sat: 1.1, light: 1.25 },
+  { id: 'blue', n: 'うみの ローブ', title: 'combo60', hue: 215, sat: 1.1, light: 1.3 },
+  { id: 'green', n: 'もりの ローブ', title: 'fullhp', hue: 140, sat: 1, light: 1.25 },
+  { id: 'gold', n: 'おうごんの ローブ', title: 'rankS', hue: 40, sat: 1.1, light: 1.6 },
+  { id: 'white', n: 'ゆきの ローブ', title: 'hard', hue: 0, sat: 0, light: 2.8 },
+  { id: 'pink', n: 'さくらの ローブ', title: 'zukan', hue: 330, sat: 1.1, light: 1.8 },
+  { id: 'black', n: 'やみの ローブ', title: 'bosses', hue: 250, sat: .15, light: .6 },
+];
+window.KM_D = { COSTUMES, F, VARIANTS, VAR_RATE, BOSSES, BOSS_POOL, BOSS_COLORS, ZUKAN, DIFFS, RANKS, TITLES, LINES };
 })();

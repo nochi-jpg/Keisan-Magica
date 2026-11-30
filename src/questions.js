@@ -1,5 +1,5 @@
 // けいさんマギカ：問題（答えを先に決めて、その答えになる式を作る）
-// 答え（e.a）は文字列。分数は約分した "p/q"、整数は "n"、小数は "1.2" の形で持つ。
+// 答え（e.a）は文字列（整数）。11/30 に 小数・分数の コースは けした
 (() => {
 'use strict';
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -19,57 +19,52 @@ const tryAnswer = (rand, exprs, need = 2) => {
 function table(fill) { const m = {}; fill((k, ex) => { (m[k] = m[k] || []).push(ex); }); for (const k in m) if (m[k].length < 2) delete m[k]; return m; }
 const fromTable = t => { const k = pick(Object.keys(t)); return { a: k, ex: shuffle(t[k].slice()).slice(0, 8) }; };
 
-// 小数
-const fd = x => dkey(x);
-const DEC_A = table(add => { for (let k = 2; k <= 9; k++) for (const m of [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 18]) add(dkey(m * k / 10), `${fd(m / 10)}×${k}`); });
-const DEC_B = table(add => { for (const a of [2, 3, 4, 5, 6, 7, 8, 9, 12, 15]) for (let b = 2; b <= 9; b++) add(dkey(a * b / 100), `${fd(a / 10)}×${fd(b / 10)}`); });
-// 分数（分母2〜9）
-const den = k => { const i = k.indexOf('/'); return i < 0 ? 1 : +k.slice(i + 1); };
-const ok = (a, b) => gcd(a, b) === 1;   // 式の分数は約分ずみの形だけ（教科書と同じ）
-const FR_I = table(add => { for (let b = 2; b <= 9; b++) for (let a = 1; a < b; a++) for (let k = 2; k <= 9; k++) if (ok(a, b)) add(fkey(a * k, b), `${a}/${b}×${k}`); });
-const FR_M = table(add => { for (let b = 2; b <= 9; b++) for (let a = 1; a < b; a++) for (let d = 2; d <= 9; d++) for (let c = 1; c < d; c++) { const k = fkey(a * c, b * d); if (ok(a, b) && ok(c, d) && den(k) <= 12) add(k, `${a}/${b}×${c}/${d}`); } });
-const FR_D = table(add => { for (let b = 2; b <= 9; b++) for (let a = 1; a < b; a++) for (let d = 2; d <= 9; d++) for (let c = 1; c < d; c++) { const p = a * d, q = b * c, k = fkey(p, q); if (ok(a, b) && ok(c, d) && p / q <= 4 && den(k) <= 12) add(k, `${a}/${b}÷${c}/${d}`); } });
-const fracGen = d => fromTable(d < .35 ? FR_I : d < .7 ? (Math.random() < .5 ? FR_I : FR_M) : (Math.random() < .55 ? FR_D : FR_M));
-
 // 入力 → 答えの形。合わない入力は null
 const intKey = s => /^\d+$/.test(s) ? String(parseInt(s, 10)) : null;
-const decKey = s => /^\d*\.?\d+$|^\d+\.$/.test(s) && s !== '.' ? dkey(parseFloat(s)) : null;
-function fracAny(s) { // 約分なし：等しい分数ならどれでも正解
-  if (/^\d+$/.test(s)) return String(parseInt(s, 10));
-  const m = /^(\d+)\/(\d+)$/.exec(s); if (!m) return null; const p = +m[1], q = +m[2]; if (!q) return null; return fkey(p, q);
-}
-function fracReduced(s) { // 約分あり：いちばんかんたんな形だけ正解
-  if (/^\d+$/.test(s)) return String(parseInt(s, 10));
-  const m = /^(\d+)\/(\d+)$/.exec(s); if (!m) return null; const p = +m[1], q = +m[2];
-  if (q < 2 || gcd(p, q) !== 1) return '__ng__'; return `${p}/${q}`;
-}
 
+// d は むずかしさ（WAVE1 0〜.15、WAVE2 .35〜.5、WAVE3 .65〜.95）
+const W3 = d => d >= .6, W2 = d => d >= .3;
+const swap = (x, y) => Math.random() < .5 ? `${x}＋${y}` : `${y}＋${x}`;
+function divSmall(d, p) { // わりざん：1けた÷1けた。WAVE2から ときどき 九九の ぎゃく
+  if (Math.random() < p) return tryAnswer(() => ri(2, 9), q => { const r = []; for (let b = 2; b <= 9; b++) if (b * q >= 10) r.push(`${b * q}÷${b}`); return r; });
+  return tryAnswer(() => ri(1, 4), q => { const r = []; for (let b = 2; b <= 9; b++) if (b * q <= 9) r.push(`${b * q}÷${b}`); if (q === 1) r.push('1÷1'); return r; });
+}
+// ミックス：こたえを さきに きめて、ひとけたの たしざん・かけざん・わりざんを まぜる（れんさ しやすい）
+function mixGen(d) {
+  for (let i = 0; i < 40; i++) {
+    const s = ri(d < .3 ? 2 : 4, d < .3 ? 12 : 18);
+    const add = [], mul = [], div = [];
+    for (let a = 1; a <= 9; a++) { const b = s - a; if (b >= 1 && b <= 9 && a <= b) add.push(swap(a, b)); }
+    for (let a = 2; a <= 9; a++) if (s % a === 0 && s / a >= 2 && s / a <= 9) mul.push(`${a}×${s / a}`);
+    for (let b = 2; b <= 9; b++) if (b * s <= 9) div.push(`${b * s}÷${b}`);
+    const groups = [shuffle(add), shuffle(mul), shuffle(div)].filter(g => g.length), ex = [];
+    for (let k = 0; ex.length < 8 && groups.some(g => g.length); k++) { const g = groups[k % groups.length]; if (g.length) ex.push(g.pop()); }
+    if (ex.length >= 2 && (groups.length >= 2 || i > 30)) return { a: String(s), ex };
+  }
+  return { a: '6', ex: ['2＋4', '2×3', '1＋5'] };
+}
 const COURSES = [
-  { id: 'add1', name: 'たし算1', grade: '1年', key: intKey, gen(d) {
+  { id: 'add1', name: 'ひとけたの たしざん', grade: '1ねん', key: intKey, gen(d) {
       const lo = d < .35 ? 2 : d < .7 ? 6 : 11, hi = d < .35 ? 10 : d < .7 ? 14 : 18;
       return tryAnswer(() => ri(lo, hi), s => { const r = []; for (let a = 1; a <= 9; a++) { const b = s - a; if (b >= 1 && b <= 9) r.push(`${a}＋${b}`); } return r; });
   } },
-  { id: 'add2', name: 'たし算2', grade: '2年', key: intKey, pace: 1.1, gen(d) {
-      if (d < .7) return tryAnswer(() => ri(d < .35 ? 15 : 20, 99), s => {
-        const r = []; for (let b = 1; b <= 9; b++) { const a = s - b; if (a < 10 || a > 99) continue; if (d < .35 && a % 10 + b >= 10) continue; r.push(`${a}＋${b}`); } return r; }, 3);
-      return tryAnswer(() => ri(30, 99), s => { const r = []; for (let a = 10; a <= 89; a++) { const b = s - a; if (b >= 10 && b <= 89 && a >= b) r.push(`${a}＋${b}`); } return shuffle(r).slice(0, 8); }, 3);
+  { id: 'add2', name: 'ふたけたの たしざん', grade: '1〜2ねん', key: intKey, pace: 1.1, gen(d) {
+      if (W3(d) && Math.random() < .2) // まれに 2けた＋2けた（こたえは 99まで・くりあがりは 1かいまで）
+        return tryAnswer(() => ri(30, 99), s => { const r = []; for (let a = 10; a <= 89; a++) { const b = s - a; if (b >= 10 && b <= 89 && a >= b) r.push(swap(a, b)); } return shuffle(r).slice(0, 8); }, 3);
+      return tryAnswer(() => ri(W2(d) ? 15 : 12, 99), s => {
+        const r = []; for (let b = 1; b <= 9; b++) { const a = s - b; if (a < 10 || a > 99) continue; if (!W2(d) && a % 10 + b >= 10) continue; r.push(swap(a, b)); } return r; }, 3);
   } },
-  { id: 'kuku', name: '九九', grade: '2年', key: intKey, gen(d) {
+  { id: 'kuku', name: 'ひとけたの かけざん', grade: '2ねん', key: intKey, gen(d) {
       const dans = d < .3 ? [2, 5] : d < .6 ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 7, 8, 9];
-      return tryAnswer(() => pick(dans) * ri(1, 9), s => { const r = []; for (const x of dans) if (s % x === 0 && s / x <= 9) r.push(`${x}×${s / x}`); return r; });
+      return tryAnswer(() => pick(dans) * ri(1, 9), s => { const r = new Set(); for (const x of dans) if (s % x === 0 && s / x <= 9) { r.add(`${x}×${s / x}`); r.add(`${s / x}×${x}`); } return [...r]; });   // 2のだん・5のだんでも 3×2 のように ぎゃくも 出す
   } },
-  { id: 'mul21', name: '2けた×1けた', grade: '3年', key: intKey, pace: 1.15, gen(d) {
+  { id: 'mul21', name: 'ふたけたの かけざん', grade: '3ねん', key: intKey, pace: 1.3, gen(d) {
       const ok = (m, k) => d >= .5 || (Math.floor(m / 10) * k < 10 && (m % 10) * k < 10);
       return tryAnswer(() => { const k = ri(2, 9); let m = ri(10, 49); if (d < .5) m = ri(1, Math.floor(9 / k)) * 10 + ri(0, Math.floor(9 / k)); return m * k; },
-        s => { const r = []; for (let k = 2; k <= 9; k++) { if (s % k) continue; const m = s / k; if (m >= 10 && m <= 99 && ok(m, k)) r.push(`${m}×${k}`); } return r; });
+        s => { const r = []; for (let k = 2; k <= 9; k++) { if (s % k) continue; const m = s / k; if (m >= 10 && m <= 99 && ok(m, k)) r.push(Math.random() < .5 ? `${m}×${k}` : `${k}×${m}`); } return r; });
   } },
-  { id: 'div', name: 'わり算', grade: '3〜4年', key: intKey, gen(d) {
-      if (d < .5) return tryAnswer(() => ri(1, 9), q => { const r = []; for (let b = 2; b <= 9; b++) r.push(`${b * q}÷${b}`); return r; });
-      return tryAnswer(() => ri(3, 30), q => { const r = []; for (let b = 2; b <= 9; b++) { const n = b * q; if (n >= 10 && n <= 99) r.push(`${n}÷${b}`); } return r; });
-  } },
-  { id: 'dec', name: '小数のかけ算', grade: '5年', key: decKey, dot: true, pace: 1.2, gen(d) { return fromTable(d < .5 ? DEC_A : (Math.random() < .3 ? DEC_A : DEC_B)); } },
-  { id: 'frac1', name: '分数（約分なし）', grade: '6年', key: fracAny, slash: true, frac: true, pace: 1.35, gen: fracGen },
-  { id: 'frac2', name: '分数（約分あり）', grade: '6年', key: fracReduced, slash: true, frac: true, pace: 1.35, gen: fracGen },
+  { id: 'div', name: 'わりざん', grade: '3ねん', key: intKey, gen(d) { return divSmall(d, W3(d) ? .2 : W2(d) ? .1 : 0); } },
+  { id: 'mix', name: 'ミックス', grade: '1〜3ねん', key: intKey, pace: 1.05, gen: mixGen },
 ];
 window.KM_Q = { COURSES, shuffle, pick, ri, rnd };
 })();

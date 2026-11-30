@@ -13,7 +13,7 @@ const S = {
     ['a', 'pout', 'それで わたし？ えー……めんどくさい'],
     ['a', 'normal', 'けいさんまほうって、つかれるんだよね……'],
     ['k', 'laugh', 'まもって くれたら、おかし 1ねんぶん あげるぞ！\nぜんぶ おわったら わたすのじゃ！'],
-    ['a', 'happy', '1ねんぶん！？\n……しかたないなあ。5ふんだけね！'],
+    ['a', 'happy', '1ねんぶん！？\n……しかたないなあ！'],
   ] },
   easy_boss: { name: 'やさしい：まおう あらわる', battle: true, lines: [
     ['m', 'smug', 'ふはははは！ わがはいこそ まおうである！'],
@@ -84,10 +84,12 @@ const S = {
     ['a', 'worry', '……そうだったんだ'],
     ['a', 'normal', 'ちょっと ここで まってて！'],
   ] },
-  hard_clear: { name: 'エンディング', bg: 'bg_road_evening', music: 'ending', lines: [
+  hard_clear: { name: 'むずかしい：おわり', bg: 'bg_road_evening', music: 'ending', next: 'ending', lines: [
     ['a', 'normal', 'おうさま。まおうの くにはね、\nはたけが かれて、たべものが ないんだって'],
     ['a', 'normal', 'だから しかたなく、とりに きてたの'],
     ['k', 'normal', 'なんと……そうであったか。\nそれは さぞ つらかったじゃろう'],
+  ] },
+  ending: { name: 'エンディング', bg: 'bg_road_evening', music: 'ending', lines: [
     ['k', 'laugh', 'よし、きめたぞ！ しろの おかしを、\nぜーんぶ まおうの くにに あげよう！', { bg: 'bg_throne_evening' }],
     ['m', 'happy', 'ほ、ほんとうか！？ ありがとう、おうさま！'],
     ['m', 'happy', 'もう にどと せめて こない！ やくそくする！'],
@@ -102,7 +104,7 @@ const S = {
     ['', '', 'おしまい　ちゃんちゃん'],
   ] },
 };
-const ORDER = ['easy_op', 'easy_boss', 'easy_down', 'easy_clear', 'normal_op', 'normal_boss', 'normal_down', 'normal_clear', 'hard_op', 'hard_boss', 'hard_down', 'hard_clear'];
+const ORDER = ['easy_op', 'easy_boss', 'easy_down', 'easy_clear', 'normal_op', 'normal_boss', 'normal_down', 'normal_clear', 'hard_op', 'hard_boss', 'hard_down', 'hard_clear', 'ending'];
 const WHO = { a: 'アーネシ', k: 'おうさま', m: 'まおう', '': '' };
 const FACE = {
   a: { normal: 'witch_normal', pout: 'arnesi_pout', happy: 'arnesi_happy', worry: 'arnesi_worry' },
