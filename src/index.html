@@ -125,22 +125,23 @@ button:disabled::before{opacity:.3}
 .panel h1{font-size:34px;height:48px;line-height:48px;color:#fff;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
 .screen{background:#0d0818}
 .screen .bgimg{position:absolute;inset:0;width:1366px;height:768px;filter:brightness(.5) saturate(.9)}
+#titleBg{filter:brightness(.82) saturate(1)}
 .heading{position:absolute;left:383px;top:10px;width:600px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
 
 /* タイトル */
 /* タイトル：まん中にロゴ、その下にアーネシ、下にボタンを横にならべる */
 #logo{position:absolute;left:313px;top:28px;width:740px;height:285px;display:flex;justify-content:center}
 #logo img{width:740px;height:285px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 22px #b06cffaa)}
-#titleArt{position:absolute;left:587px;top:318px;width:192px;height:294px;background-size:768px 294px;background-repeat:no-repeat;image-rendering:pixelated;animation:wIdle .8s steps(4) infinite,float 4s ease-in-out infinite;filter:drop-shadow(0 0 16px #b06cff88)}
+#titleArt{position:absolute;left:587px;top:318px;width:192px;height:294px;background-size:768px 294px;background-repeat:no-repeat;image-rendering:pixelated;animation:wIdle .8s steps(4) infinite,float 4s ease-in-out infinite;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #b06cff)}
 @keyframes wIdle{to{background-position:-768px 0}}
 @keyframes float{50%{transform:translateY(-8px)}}
 #titleShadow{position:absolute;left:613px;top:596px;width:140px;height:22px;border-radius:50%;background:#0008;filter:blur(3px)}
 #titleBtns{position:absolute;left:123px;top:638px;width:1120px;display:flex;justify-content:space-between}
 #titleBtns button{width:260px;height:64px;font-size:24px}
 #fxRow{position:absolute;right:16px;top:10px;height:52px;display:flex;align-items:center;gap:10px}
-#fxRow .lb{width:96px;font-size:17px;color:#d9c8f5;text-align:right}
+#fxRow .lb{width:96px;font-size:17px;color:#fff;text-align:right;text-shadow:0 0 4px #1a0b3a,0 2px 0 #1a0b3a,0 0 8px #1a0b3a}
 #fxRow button{width:130px;height:46px;font-size:17px}
-#credit{position:absolute;right:20px;bottom:6px;font-size:13px;color:#9d8fbd}
+#credit{position:absolute;right:20px;bottom:6px;font-size:13px;color:#fff;text-shadow:0 0 3px #1a0b3a,0 1px 0 #1a0b3a,0 0 6px #1a0b3a}
 
 /* コース選択 */
 #courseGrid{position:absolute;left:50px;top:110px;width:1266px;height:530px;display:grid;grid-template-columns:repeat(4,300px);grid-template-rows:repeat(2,250px);gap:30px 22px}

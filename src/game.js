@@ -29,7 +29,7 @@ const SRC = {
   moon: '../assets/sprites/effects/moon.png', fire: '../assets/sprites/effects/fire.png', sun: '../assets/sprites/effects/sun.png',
   gem: '../assets/sprites/items/gem.png',
   bg_day: '../assets_licensed/backgrounds/bg_day.png', bg_evening: '../assets_licensed/backgrounds/bg_evening.png',
-  bg_night: '../assets_licensed/backgrounds/bg_night.png',
+  bg_night: '../assets_licensed/backgrounds/bg_night.png', bg_house: '../assets/sprites/story/bg_house.jpg',
   fg_day: '../assets_licensed/backgrounds/fg_day.png', fg_evening: '../assets_licensed/backgrounds/fg_evening.png', fg_night: '../assets_licensed/backgrounds/fg_night.png',
   face_normal: '../assets/sprites/faces/face_normal.png', face_damage: '../assets/sprites/faces/face_damage.png',
   face_levelup: '../assets/sprites/faces/face_levelup.png', face_awaken: '../assets/sprites/faces/face_awaken.png',
@@ -1298,7 +1298,7 @@ $('tutNext').onclick = tutNext; $('tutQuit').onclick = quitTutorial;
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 function sel() { document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('on', (b.dataset.fx === '1') === opt.low)); }
 sel();
-$('titleBg').src = IMG.bg_night.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
+$('titleBg').src = IMG.bg_house.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
 $('faceImg').src = IMG.face_normal.src;
 $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').src = IMG.ui_gem.src; $('icSP2').src = IMG.ui_stamina.src;
 document.addEventListener('pointerdown', () => { audio(); if (mode === 'title' && !bgmNow) music('title'); }, { once: true });
