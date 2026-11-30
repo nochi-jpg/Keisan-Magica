@@ -34,6 +34,7 @@ const SRC = {
   face_normal: '../assets/sprites/faces/face_normal.png', face_damage: '../assets/sprites/faces/face_damage.png',
   face_levelup: '../assets/sprites/faces/face_levelup.png', face_awaken: '../assets/sprites/faces/face_awaken.png',
   face_itemget: '../assets/sprites/faces/face_itemget.png', result_win: '../assets/sprites/faces/result_win.png', result_lose: '../assets/sprites/witch/result_lose.png', cutin_big: '../assets/sprites/faces/cutin_big.png',
+  logo: '../assets/sprites/story/logo.png',
   king_sad: '../assets/sprites/story/king_sad.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
   ui_heart: '../assets_licensed/ui/heart.png', ui_stamina: '../assets_licensed/ui/stamina.png', ui_gem: '../assets_licensed/ui/gem.png',
   ui_shield: '../assets_licensed/ui/shield.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
@@ -54,7 +55,7 @@ const SND = {
   ok: '../assets_licensed/se/ok.mp3', start: '../assets_licensed/se/start.mp3', wave: '../assets_licensed/se/money.mp3',
   chest: '../assets_licensed/se/chest.mp3', heal: '../assets_licensed/se/heart.mp3',
 };
-const BGM = { title: '../assets_licensed/bgm/title.mp3', battle: '../assets_licensed/bgm/battle.mp3' };
+const BGM = { title: '../assets_licensed/bgm/title.mp3' };   // たたかいの曲は 内蔵音源
 const IMG = {};
 for (const k in SRC) { IMG[k] = new Image(); IMG[k].src = SRC[k]; }
 
@@ -143,14 +144,19 @@ function noise(dur, vol = .5, lp = 1800, delay = 0) {
   s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .02);
 }
 const bgmEl = {}; let bgmNow = null;
+// たたかいの曲は 内蔵音源（src/bgm.js）。k が w0・w0b・w1… のとき。タイトルの曲は mp3
+let bgmGain = null;
 function music(k) {
-  if (bgmNow === k) { if (k && bgmEl[k].paused) bgmEl[k].play().catch(() => {}); return; }
+  const synth = k && /^w\d/.test(k);
+  if (bgmNow === k) { if (k && !synth && bgmEl[k].paused) bgmEl[k].play().catch(() => {}); return; }
   for (const n in bgmEl) bgmEl[n].pause();
+  if (window.KM_BGM) KM_BGM.stop();
   bgmNow = k; if (!k) return;
+  if (synth) { if (!AC) return; if (!bgmGain) { bgmGain = AC.createGain(); bgmGain.gain.value = .9; bgmGain.connect(master); } KM_BGM.play(AC, bgmGain, k); return; }
   if (!bgmEl[k]) { bgmEl[k] = new Audio(BGM[k]); bgmEl[k].loop = true; bgmEl[k].volume = k === 'title' ? .28 : .32; }
   bgmEl[k].currentTime = 0; bgmEl[k].play().catch(() => {});
 }
-function musicPause(on) { if (bgmNow && bgmEl[bgmNow]) { if (on) bgmEl[bgmNow].pause(); else bgmEl[bgmNow].play().catch(() => {}); } }
+function musicPause(on) { if (bgmNow && /^w\d/.test(bgmNow)) { KM_BGM.pause(on); return; } if (bgmNow && bgmEl[bgmNow]) { if (on) bgmEl[bgmNow].pause(); else bgmEl[bgmNow].play().catch(() => {}); } }
 const seLast = {};
 const SE = {
   key: () => play('key', 1.15, .5) || tone('square', 900, 900, .03, .12),
@@ -524,6 +530,7 @@ function renderItems(fresh) {
 
 // ---------- WAVEの始まりと終わり（カメラが動く） ----------
 async function waveIntro(w) {
+  music(`w${w}`);
   const sid = S; S.cine = true; S.input = '';
   const first = spawnGroup(['slime', pick(['bird', 'boar']), 'knight'][w])[0];   // 前のWAVEの最初の敵とは かならず ちがう種類
   if (first) first.x = W - 150;
@@ -541,6 +548,7 @@ async function waveIntro(w) {
 }
 // ボス登場：一瞬時間を止め、ほかの敵と式をかくして、ボスにカメラが寄る（短く）
 async function bossIntro(w) {
+  music(`w${w}b`);
   const sid = S, e = spawnBoss(w); S.cine = true; S.focus = e; S.input = '';
   camTo(e.x - 30, e.y - eh(e) * .5 - 10, 2, .4); se('whoosh');
   const bn = $('bossBanner'); $('bossName').textContent = D.BOSSES[e.boss].n; bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
@@ -1079,7 +1087,7 @@ function storyEnd() { store.set('km_story', '1'); if (storyAfter === 'first') af
 // ---------- 画面の流れ：タイトル →（初回）おはなし →（初回）あそびかた？ → コース選択 → バトル → リザルト ----------
 function toTitle() {
   mode = 'title'; showScreen('title'); music('title'); battleUI(false);
-  anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('fxRow'), 'a-u', .4);
+  anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2); anim($('fxRow'), 'a-u', .4);
 }
 function titleStart() { audio(); se('ok'); if (store.get('km_story', '0') !== '1') showStory('first'); else afterStory(); }
 function afterStory() { if (store.get('km_tut', '0') !== '1') { mode = 'ask'; showScreen('tutAsk'); anim(document.querySelector('#tutAsk .panel'), 'a-pop'); } else toCourse(); }
@@ -1160,7 +1168,7 @@ function battleUI(tut) {
 function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
 function startGame() {
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
-  music('battle'); waveIntro(S.wave);
+  waveIntro(S.wave);
 }
 function endGame(clear) {
   if (mode === 'end') return;
@@ -1211,7 +1219,7 @@ async function arrive() { for (let i = 0; i < 60 && S.enemies.some(e => !e.dead 
 function tutEnemy(k, a, q, x, y, stopX) { const e = mkEnemy(k, a, q); e.x = x; e.y = y; e.stopX = stopX; S.enemies.push(e); return e; }
 async function runTutorial(after) {
   tutAbort = false; const saveCourse = opt.course; opt.course = 'add1';   // チュートリアルは たし算
-  audio(); newGame(true); uiCache = {}; mode = 'play'; showScreen(null); battleUI(true); setKeys(); music('battle');
+  audio(); newGame(true); uiCache = {}; mode = 'play'; showScreen(null); battleUI(true); setKeys(); music('w0');
   $('tutFace').src = IMG.face_normal.src; $('tutBox').classList.add('show'); anim($('tutBox'), 'a-d');
   try {
     await say(`あたしは ${NAME}。あそびかたを おしえるね。<br>まずは したの ゲージから。`, []);
@@ -1290,7 +1298,7 @@ $('tutNext').onclick = tutNext; $('tutQuit').onclick = quitTutorial;
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 function sel() { document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('on', (b.dataset.fx === '1') === opt.low)); }
 sel();
-$('titleBg').src = IMG.bg_night.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('titleArt').src = IMG.cutin_big.src;
+$('titleBg').src = IMG.bg_night.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('logoImg').src = IMG.logo.src; $('titleArt').style.backgroundImage = `url(${IMG.witch_idle.src})`;
 $('faceImg').src = IMG.face_normal.src;
 $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').src = IMG.ui_gem.src; $('icSP2').src = IMG.ui_stamina.src;
 document.addEventListener('pointerdown', () => { audio(); if (mode === 'title' && !bgmNow) music('title'); }, { once: true });

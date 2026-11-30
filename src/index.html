@@ -128,18 +128,19 @@ button:disabled::before{opacity:.3}
 .heading{position:absolute;left:383px;top:10px;width:600px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;text-shadow:0 0 12px #b06cff,0 2px 0 #3a1470}
 
 /* タイトル */
-#logo{position:absolute;left:80px;top:96px;width:740px;text-align:left}
-#logo .t{font-size:96px;line-height:120px;letter-spacing:4px;background:linear-gradient(#ffffff 10%,#ffe9a0 45%,#f39ad8 80%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:3px #3a1470;filter:drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 18px #b06cffaa)}
-#logo .s{font-size:24px;color:#e6d8ff;margin-top:8px;text-shadow:0 2px 0 #000}
-#titleArt{position:absolute;left:860px;top:150px;width:440px;height:440px;border-radius:24px;border:4px solid var(--gold);box-shadow:0 0 0 4px #0b0716,0 0 40px #b06cff88;animation:float 4s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-#titleBtns{position:absolute;left:100px;top:290px;width:400px;display:flex;flex-direction:column;gap:18px}
-#titleBtns button{width:400px;height:64px;font-size:26px}
-#fxRow{position:absolute;left:100px;top:650px;height:52px;display:flex;align-items:center;gap:12px}
-#fxRow .lb{width:120px;font-size:19px;color:#d9c8f5}
-#fxRow button{width:170px;height:48px;font-size:19px}
-#credit{position:absolute;right:20px;bottom:12px;font-size:14px;color:#9d8fbd}
+/* タイトル：まん中にロゴ、その下にアーネシ、下にボタンを横にならべる */
+#logo{position:absolute;left:313px;top:28px;width:740px;height:285px;display:flex;justify-content:center}
+#logo img{width:740px;height:285px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 0 #1a0b3a) drop-shadow(0 0 22px #b06cffaa)}
+#titleArt{position:absolute;left:587px;top:318px;width:192px;height:294px;background-size:768px 294px;background-repeat:no-repeat;image-rendering:pixelated;animation:wIdle .8s steps(4) infinite,float 4s ease-in-out infinite;filter:drop-shadow(0 0 16px #b06cff88)}
+@keyframes wIdle{to{background-position:-768px 0}}
+@keyframes float{50%{transform:translateY(-8px)}}
+#titleShadow{position:absolute;left:613px;top:596px;width:140px;height:22px;border-radius:50%;background:#0008;filter:blur(3px)}
+#titleBtns{position:absolute;left:123px;top:638px;width:1120px;display:flex;justify-content:space-between}
+#titleBtns button{width:260px;height:64px;font-size:24px}
+#fxRow{position:absolute;right:16px;top:10px;height:52px;display:flex;align-items:center;gap:10px}
+#fxRow .lb{width:96px;font-size:17px;color:#d9c8f5;text-align:right}
+#fxRow button{width:130px;height:46px;font-size:17px}
+#credit{position:absolute;right:20px;bottom:6px;font-size:13px;color:#9d8fbd}
 
 /* コース選択 */
 #courseGrid{position:absolute;left:50px;top:110px;width:1266px;height:530px;display:grid;grid-template-columns:repeat(4,300px);grid-template-rows:repeat(2,250px);gap:30px 22px}
@@ -418,8 +419,8 @@ button:disabled::before{opacity:.3}
   <!-- タイトル -->
   <div id="title" class="ov screen show">
     <img class="bgimg" id="titleBg" alt="">
-    <div id="logo"><div class="t">けいさんマギカ</div><div class="s">けいさんで まものを ふきとばせ！</div></div>
-    <img id="titleArt" alt="">
+    <div id="logo"><img id="logoImg" alt="けいさんマギカ 魔女アーネシVS魔物軍団"></div>
+    <div id="titleShadow"></div><div id="titleArt"></div>
     <div id="titleBtns"><button class="gold" id="tStart">はじめる（Enter）</button><button id="tHow">あそびかた</button><button id="tRec">きろく</button><button id="tStory">おはなし</button></div>
     <div id="fxRow"><div class="lb">エフェクト</div><button class="btn opt" data-fx="0">ふつう</button><button class="btn opt" data-fx="1">ひかえめ</button></div>
     <div id="credit">BGM：MusMus　効果音：効果音ラボ　魔法陣の一部：いらすとや　絵：K.nom</div>
@@ -427,6 +428,7 @@ button:disabled::before{opacity:.3}
 </div>
 <script src="questions.js"></script>
 <script src="data.js"></script>
+<script src="bgm.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

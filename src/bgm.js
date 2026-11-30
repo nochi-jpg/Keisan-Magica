@@ -93,8 +93,9 @@ function chain(ctx, dest) { // こもった音＋エコー（スーファミの�
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
   const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(), dlp = ctx.createBiquadFilter();
   dl.delayTime.value = .21; fb.gain.value = .34; wet.gain.value = .24; dlp.type = 'lowpass'; dlp.frequency.value = 2600;
-  mix.connect(lp); lp.connect(dest); lp.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(dest);
-  return { mix, nodes: [mix, lp, dl, fb, wet, dlp] };
+  const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; cp.attack.value = .005; cp.release.value = .15;   // 音が重なっても われないように
+  mix.connect(lp); lp.connect(cp); lp.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(cp); cp.connect(dest);
+  return { mix, nodes: [mix, lp, dl, fb, wet, dlp, cp] };
 }
 function env(g, t, a, peak, d, sus, end, r) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a);
@@ -148,58 +149,120 @@ const snare = (ctx, o, t, v = .32) => { noise(ctx, o, t, .14, v, 'bandpass', 190
 const hat = (ctx, o, t, v = .09) => noise(ctx, o, t, .035, v, 'highpass', 7500);
 const crash = (ctx, o, t) => noise(ctx, o, t, 1.2, .16, 'highpass', 5000);
 
-// ---------- 1小節を鳴らす ----------
+function flute(ctx, o, f, t, dur, vol) { // 笛：三角波＋うすい矩形波、やわらかく ビブラート
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .007, t + Math.min(dur, .35)); lfo.connect(lg);
+  const a = ctx.createOscillator(), b2 = ctx.createOscillator(), gb = ctx.createGain(); a.type = 'triangle'; b2.type = 'square'; gb.gain.value = .18;
+  a.frequency.value = f; b2.frequency.value = f; lg.connect(a.frequency); lg.connect(b2.frequency); a.connect(lp); b2.connect(gb); gb.connect(lp);
+  [a, b2, lfo].forEach(x => { x.start(t); x.stop(t + dur + .3); });
+  env(g, t, .04, vol, .15, .8, t + dur * .9, .07); lp.connect(g); g.connect(o);
+}
+function choir(ctx, o, fs, t, dur, vol) { // コーラス：やわらかい 声のような和音（ゆっくり ふくらむ）
+  const g = ctx.createGain(), bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 1300;
+  for (const f of fs) for (const dt of [-9, 0, 9]) { const s = ctx.createOscillator(); s.type = dt ? 'triangle' : 'sawtooth'; s.frequency.value = f; s.detune.value = dt; s.connect(bp); s.start(t); s.stop(t + dur + .8); }
+  env(g, t, .35, vol, .5, .9, t + dur, .3); bp.connect(g); g.connect(o);
+}
+
+// ---------- 1小節を鳴らす（b.A＝アレンジ） ----------
+// A = { T: 移調, lead: 'flute'|'brass', oct: 1オクターブ下も金管, harm: 3度下ハモリ, bass: 'eighth'|'gallop', ost: 16分のきざみ, pad: 'strings'|'choir'|'both', drums: 'light'|'drive'|'epic' }
 function bar(ctx, o, b, t, s16, first) {
+  const A = b.A || {}, T = A.T || 0, H = m => hz(m + T);
   const cn = CHORD[b.ch], chord = cn.map(n => { const m = midi(n + '4'); return m > midi('A4') ? m - 12 : m; });   // 和音（A3〜A4）
   let R = midi(cn[0] + '2'); if (R < midi('E2')) R += 12;                                                      // ベースの根音（E2〜D#3）
-  // 弦の16分きざみ（オスティナート）：根音と5度を こうごに、1拍目に アクセント
-  if (b.ost !== false) { const os = [chord[0] + 12, chord[2] + 12, chord[1] + 12, chord[2] + 12]; for (let i = 0; i < 16; i++) strings(ctx, o, [hz(os[i % 4])], t + i * s16, s16 * .7, i % 4 ? .026 : .04, true); }
-  if (b.roll) { // イントロ1：ティンパニが だんだん
-    for (let i = 0; i < 16; i += 1) timp(ctx, o, hz(R - 12), t + i * s16, .08 + i * .02);
+  const ost = b.ost !== undefined ? b.ost : A.ost !== false;
+  if (ost) { const os = [chord[0] + 12, chord[2] + 12, chord[1] + 12, chord[2] + 12]; for (let i = 0; i < 16; i++) strings(ctx, o, [H(os[i % 4])], t + i * s16, s16 * .7, i % 4 ? .026 : .04, true); }
+  if (b.roll) { // イントロ：ティンパニが だんだん
+    for (let i = 0; i < 16; i++) timp(ctx, o, H(R - 12), t + i * s16, .08 + i * .02);
     for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, .05);
+    if (A.pad === 'choir' || A.pad === 'both') choir(ctx, o, chord.map(H), t, 16 * s16, .05);
     return;
   }
-  if (b.hits) { // イントロ2：3＋3＋2 の ジャン・ジャン・ジャン → かけ上がり
-    for (const k of b.hits) { strings(ctx, o, chord.map(m => hz(m + 12)), t + k * s16, s16 * 2, .07, true); brass(ctx, o, hz(midi('E5')), t + k * s16, s16 * 2, .12); brass(ctx, o, hz(midi('B4')), t + k * s16, s16 * 2, .08); bass(ctx, o, hz(R), t + k * s16, s16 * 2, .45); kick(ctx, o, t + k * s16); }
-    b.run.forEach((n, i) => { bass(ctx, o, hz(midi(n)), t + (8 + i) * s16, s16 * .9, .4); snare(ctx, o, t + (8 + i) * s16, .08 + i * .03); });
+  if (b.soft) { // しずかな イントロ：ベースと ハイハットだけ
+    for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 12 : 0)), t + i * 2 * s16, s16 * 1.6, .34);
+    for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, .05);
+    strings(ctx, o, chord.map(H), t, 16 * s16, .03, false);
     return;
   }
-  // ベース：「タッ・タタ」（8分＋16分2つ）の かけ足。4拍目は 次の和音へ つなぐ
-  for (let q = 0; q < 4; q++) {
+  if (b.hits) { // 3＋3＋2 の ジャン・ジャン・ジャン → かけ上がり
+    for (const k of b.hits) { strings(ctx, o, chord.map(m => H(m + 12)), t + k * s16, s16 * 2, .07, true); brass(ctx, o, H(midi('E5')), t + k * s16, s16 * 2, .12); brass(ctx, o, H(midi('B4')), t + k * s16, s16 * 2, .08); bass(ctx, o, H(R), t + k * s16, s16 * 2, .45); kick(ctx, o, t + k * s16); }
+    b.run.forEach((n, i) => { bass(ctx, o, H(midi(n)), t + (8 + i) * s16, s16 * .9, .4); snare(ctx, o, t + (8 + i) * s16, .08 + i * .03); });
+    return;
+  }
+  // ベース
+  if (A.bass === 'eighth') for (let i = 0; i < 8; i++) bass(ctx, o, H(R + (i % 2 ? 12 : 0)), t + i * 2 * s16, s16 * 1.6, .38);
+  else for (let q = 0; q < 4; q++) { // 「タッ・タタ」の かけ足
     const tq = t + q * 4 * s16, up = q === 3 ? 7 : 12;
-    bass(ctx, o, hz(R), tq, s16 * 1.7, .42); bass(ctx, o, hz(R), tq + 2 * s16, s16 * .8, .32); bass(ctx, o, hz(R + up), tq + 3 * s16, s16 * .8, .34);
+    bass(ctx, o, H(R), tq, s16 * 1.7, .42); bass(ctx, o, H(R), tq + 2 * s16, s16 * .8, .32); bass(ctx, o, H(R + up), tq + 3 * s16, s16 * .8, .34);
   }
-  strings(ctx, o, chord.map(hz), t, 16 * s16, .03, false);   // うしろで のばす和音
+  if (A.pad !== 'choir') strings(ctx, o, chord.map(H), t, 16 * s16, .03, false);
+  if (A.pad === 'choir' || A.pad === 'both') choir(ctx, o, chord.map(m => H(m + 12)), t, 16 * s16, .045);
   let k = 0;
   for (const [n, d] of b.mel) {
-    if (n !== 'r') { const m = midi(n); brass(ctx, o, hz(m), t + k * s16, Math.max(s16 * .8, d * s16 - s16 * .25), d <= 1 ? .1 : .14); if (b.harm && d >= 2) brass(ctx, o, hz(third(m)), t + k * s16, d * s16 - s16 * .25, .07); }
+    if (n !== 'r') {
+      const m = midi(n), len = Math.max(s16 * .8, d * s16 - s16 * .25);
+      if (A.lead === 'flute') flute(ctx, o, H(m), t + k * s16, len, d <= 1 ? .1 : .13);
+      else { brass(ctx, o, H(m), t + k * s16, len, d <= 1 ? .1 : .14); if (A.oct) brass(ctx, o, H(m - 12), t + k * s16, len, .07); }
+      if (A.harm && d >= 2) (A.lead === 'flute' ? flute : brass)(ctx, o, H(third(m)), t + k * s16, len, .065);
+    }
     k += d;
   }
-  // たいこ：キックは 3＋3＋2、スネアは 2・4拍、ハイハットは16分
-  for (const i of [0, 6, 8, 14]) kick(ctx, o, t + i * s16);
-  for (const i of [4, 12]) snare(ctx, o, t + i * s16, .3);
-  for (let i = 0; i < 16; i++) hat(ctx, o, t + i * s16, i % 2 ? .035 : .075);
-  if (b.fill) for (const i of [12, 13, 14, 15]) { snare(ctx, o, t + i * s16, .14 + (i - 12) * .05); timp(ctx, o, hz(R - 12 + (i - 12) * 2), t + i * s16, .25); }
-  if (b.crash || first) crash(ctx, o, t);
+  // たいこ
+  const dr = A.drums || 'drive';
+  if (dr === 'light') { for (const i of [0, 8]) kick(ctx, o, t + i * s16); for (const i of [4, 12]) snare(ctx, o, t + i * s16, .22); for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, .06); }
+  else {
+    for (const i of [0, 6, 8, 14]) kick(ctx, o, t + i * s16);
+    for (const i of [4, 12]) snare(ctx, o, t + i * s16, .3);
+    for (let i = 0; i < 16; i++) hat(ctx, o, t + i * s16, i % 2 ? .035 : .075);
+    if (dr === 'epic') for (const i of [0, 8]) timp(ctx, o, H(R - 12), t + i * s16, .4);
+  }
+  if (b.fill) for (const i of [12, 13, 14, 15]) { snare(ctx, o, t + i * s16, .14 + (i - 12) * .05); timp(ctx, o, H(R - 12 + (i - 12) * 2), t + i * s16, .25); }
+  if (b.crash || first || (dr === 'epic' && b.j % 2 === 0)) crash(ctx, o, t);
+}
+
+// ---------- けいさんマギカの曲：サビ候補6「半音のきんちょう」を アレンジ（WAVEが進むほど 壮大に・速く） ----------
+// w0/w1/w2 ＝ WAVE1〜3 の ふつう、w0b/w1b/w2b ＝ その WAVEの ボス（w2b は まおう）
+const MAIN = CANDS[5];
+const ARR = {
+  w0:  { bpm: 144, T: 0, intro: 'soft', p1: { lead: 'flute', bass: 'eighth', ost: false, drums: 'light' }, p2: { lead: 'flute', harm: true, bass: 'eighth', ost: true, drums: 'light' } },
+  w0b: { bpm: 160, T: 0, intro: 'hits', p1: { lead: 'brass', bass: 'gallop', ost: true, drums: 'drive' }, p2: { lead: 'brass', harm: true, bass: 'gallop', ost: true, drums: 'drive' } },
+  w1:  { bpm: 150, T: 2, intro: 'soft', p1: { lead: 'brass', bass: 'eighth', ost: true, drums: 'light' }, p2: { lead: 'brass', harm: true, bass: 'gallop', ost: true, drums: 'drive' } },
+  w1b: { bpm: 168, T: 2, intro: 'hits', p1: { lead: 'brass', harm: true, bass: 'gallop', ost: true, drums: 'drive' }, p2: { lead: 'brass', harm: true, oct: true, bass: 'gallop', ost: true, drums: 'epic' } },
+  w2:  { bpm: 158, T: 3, intro: 'roll', p1: { lead: 'brass', bass: 'gallop', ost: true, pad: 'both', drums: 'drive' }, p2: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'drive' } },
+  w2b: { bpm: 176, T: 5, intro: 'hits', p1: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'epic' }, p2: { lead: 'brass', oct: true, harm: true, bass: 'gallop', ost: true, pad: 'both', drums: 'epic' } },
+};
+for (const id in ARR) {
+  const R0 = ARR[id], P = (o, k) => MAIN.mel.map((m, j) => ({ ch: MAIN.ch[j], mel: m, j, A: { T: R0.T, ...o }, crash: j === 0 && k > 0, fill: j === 7 }));
+  const iA = { T: R0.T, ...R0.p1 };
+  const intro = R0.intro === 'soft' ? [{ ch: 'Am', soft: true, A: iA }, { ch: 'E', soft: true, A: iA }]
+    : R0.intro === 'roll' ? [{ ch: 'Am', roll: true, A: iA }, { ch: 'E', roll: true, A: iA }]
+    : [{ ch: 'Am', roll: true, A: iA }, { ch: 'E', hits: [0, 3, 6], run: ['E2', 'F2', 'G2', 'G#2', 'A2', 'B2', 'C3', 'D3'], A: iA }];
+  SONGS[id] = { bpm: R0.bpm, intro, loop: [...P(R0.p1, 0), ...P(R0.p2, 1)] };
 }
 
 function play(ctx, dest, name = 'battle') {
   stop(); AC = ctx; const song = SONGS[name], s16 = 60 / song.bpm / 4, barLen = s16 * 16;
   const c = chain(ctx, dest); out = c;
   const seq = [...song.intro.map(b => ({ b, intro: true })), ...song.loop.map((b, i) => ({ b, first: i === 0 }))];
-  st = { i: 0, t: ctx.currentTime + .08, seq, loopAt: song.intro.length };
+  st = { i: 0, t: ctx.currentTime + .08, seq, loopAt: song.intro.length, name };
   const tick = () => {
     while (st.t < ctx.currentTime + .5) {
       const it = st.seq[st.i]; bar(ctx, c.mix, it.b, st.t, s16, it.first);
       st.t += barLen; st.i++; if (st.i >= st.seq.length) st.i = st.loopAt;
     }
   };
-  tick(); timer = setInterval(tick, 100);
+  st.tick = tick; tick(); timer = setInterval(tick, 100);
+}
+let pausedAt = null;
+function pause(on) { // 一時停止：きざむのを止めて 音を下げる。もどすと つづきから
+  if (!AC || !out || !st) return;
+  const g = out.mix.gain;
+  if (on && timer) { clearInterval(timer); timer = null; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(0, AC.currentTime, .03); pausedAt = st.i; }
+  else if (!on && !timer && pausedAt != null) { g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(.55, AC.currentTime + .05, .05); st.t = AC.currentTime + .1; pausedAt = null; timer = setInterval(st.tick, 100); }
 }
 function stop() {
   if (timer) clearInterval(timer); timer = null;
   if (out && AC) { const g = out.mix.gain; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(0, AC.currentTime, .05); const o = out; setTimeout(() => o.nodes.forEach(n => { try { n.disconnect(); } catch (e) {} }), 400); }
-  out = null;
+  out = null; st = null; pausedAt = null;
 }
 // 書き出し用：OfflineAudioContext に n小節ぶんを まとめて並べる
 function render(ctx, dest, name = 'battle', n = 18, t0 = .05) {
@@ -208,5 +271,5 @@ function render(ctx, dest, name = 'battle', n = 18, t0 = .05) {
   let t = t0, i = 0; for (let k = 0; k < n; k++) { bar(ctx, c.mix, seq[i].b, t, s16, seq[i].first); t += s16 * 16; i++; if (i >= seq.length) i = song.intro.length; }
   return t;
 }
-window.KM_BGM = { play, stop, render, SONGS, CANDS };
+window.KM_BGM = { play, stop, pause, render, SONGS, CANDS, now: () => st && st.name };
 })();
