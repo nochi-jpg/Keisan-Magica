@@ -308,7 +308,7 @@ function submit() {
   S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.comboT = S.box.keep ? 16 : 10;
   if (S.combo === 10 || S.combo === 25 || S.combo === 50) {
     se('combo'); talk('combo', true); S.edge = 1; S.edgeC = S.combo >= 50 ? '#ff5ad2' : S.combo >= 25 ? '#ff9a3c' : '#ffd35a';
-    bigText(`${S.combo} COMBO`, W / 2 + 40, 110, S.edgeC, 34, 1.4); setFace('face_levelup', 1.6);
+    stampText(`${S.combo} COMBO`, W / 2, 110, S.edgeC, 34, 1.4); setFace('face_levelup', 1.6);
   }
   const cast = { id: ++S.cast, kills: 0 };
   S.castT = S.t; S.circleT = performance.now() / 1000; S.circleK = 'moon'; se('shot');
@@ -372,12 +372,12 @@ function kill(e, cast, depth, quiet) {
   for (let i = 0; i < e.gems; i++) S.gems.push({ x: e.x + rnd(-8, 8), y: e.y - 4, y0: e.y - 4 + rnd(-4, 4), t: -i * .04, vx: rnd(-40, 40), vy: rnd(-90, -50) });
   if (cast.kills >= 2) {
     S.shake = Math.min(6, S.shake + .6 + cast.kills * .15); se('chain', cast.kills);
-    const old = S.texts.find(t => t.cast === cast);
-    if (old) { old.text = `CHAIN ×${cast.kills}`; old.t = 0; old.c = chainColor(cast.kills); old.size = Math.min(40, 22 + cast.kills); }
-    else { const t = bigText(`CHAIN ×${cast.kills}`, Math.max(150, Math.min(W - 110, e.x)), Math.max(80, e.y - 100), chainColor(cast.kills), 24, 1.2); t.cast = cast; }
+    const old = S.texts.find(t => t.chain), txt = `CHAIN ×${cast.kills}`, sz = Math.min(32, 20 + cast.kills);   // タイマーの下に1つだけ（ダメージの数字をかくさない）
+    if (old) { old.text = txt; old.t = 0; old.c = chainColor(cast.kills); old.size = sz; }
+    else { const t = bigText(txt, W / 2, 52, chainColor(cast.kills), sz, 1.2); t.chain = true; }
     if (cast.kills === 5) setFace('face_levelup', 1);
   } else S.shake = Math.min(6, S.shake + .8);
-  if (e.boss) { S.shake = 8; S.white = .6; S.hitstop = .2; bigText(`${D.BOSSES[e.boss].n}を たおした！`, W / 2 + 30, 140, '#ffd35a', 28, 2); talk('big', true); }
+  if (e.boss) { S.shake = 8; S.white = .6; S.hitstop = .2; stampText(`${D.BOSSES[e.boss].n}を たおした！`, W / 2, 140, '#ffd35a', 28, 2.2); talk('big', true); }
   if (S.special) return;
   // 爆風：まわりの敵を巻きこむ（少しおくれて連鎖）。威力は1
   const R = blastR(), sid = S;
@@ -512,13 +512,13 @@ function renderItems(fresh) {
 // ---------- WAVEの始まりと終わり（カメラが動く） ----------
 async function waveIntro(w) {
   const sid = S; S.cine = true; S.input = '';
-  const first = spawnGroup(w === 0 ? 'slime' : null)[0];
+  const first = spawnGroup(['slime', pick(['bird', 'boar']), 'knight'][w])[0];   // 前のWAVEの最初の敵とは かならず ちがう種類
   if (first) first.x = W - 150;
   camSet(WX + 34, WY - 49, 2); setFace('face_normal');
   await wait(.8); if (S !== sid) return;
   if (first) { S.hand = 1; camTo(first.x - 60, first.y - 40, 2, .9); se('whoosh'); await wait(1.3); if (S !== sid) return; }
   camHome(.6); S.hand = 0; await wait(.45); if (S !== sid) return;
-  bigText(`WAVE ${w + 1}`, W / 2 + 30, 130, '#e0b3ff', 44, 1.4); se('start'); if (w === 0) talk('start', true);
+  stampText(`WAVE ${w + 1}`, W / 2, 130, '#e0b3ff', 44, 1.5); se('start'); if (w === 0) talk('start', true);
   await wait(.3); if (S !== sid) return;
   S.cine = false; S.spawnT = 1.6;
 }
@@ -538,7 +538,7 @@ async function waveOutro(w) {
   const bonus = 300 * (w + 1); S.score += bonus;
   camTo(WX + 34, WY - 49, 2, .6); setFace('face_levelup', 3); se('wave'); talk(w >= 2 ? 'clear' : 'wave', true);
   if (!S.missW) S.nomiss = true; S.missW = 0;
-  bigText('WAVE CLEAR', W / 2 + 30, 120, '#ffe27a', 36, 1.8); addText(`ボーナス ＋${bonus}`, W / 2 + 30, 152, '#ffffff', 16, 1.8, 0);
+  stampText('WAVE CLEAR', W / 2, 120, '#ffe27a', 36, 1.8); const bt = addText(`ボーナス ＋${bonus}`, W / 2, 158, '#ffd23f', 18, 1.8, -30); bt.big = true;
   S.enemies.forEach((e, i) => setTimeout(() => { if (S === sid && !e.dead) kill(e, null, 0, true); }, 400 + i * 40));
   await wait(1.8); if (S !== sid) return;
   S.enemies = S.enemies.filter(e => !e.dead); S.gems.forEach(gm => { gm.t = Math.max(gm.t, .45); });
@@ -556,6 +556,7 @@ function burst(x, y, n, cols) { for (let i = 0; i < n && S.parts.length < PMAX()
 function shards(x, y, n) { for (let i = 0; i < n && S.parts.length < PMAX(); i++) { const a = rnd(-3, -.1), v = rnd(80, 200); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(.5, 1), m: 1, c: '#5a4a3a', s: 2, g: 420 }); } }
 function addText(text, x, y, c, size, life, vy = -20, world = false) { const t = { text, x, y, c, size, life, t: 0, vy, world }; S.texts.push(t); return t; }
 function bigText(text, x, y, c, size, life) { const t = addText(text, x, y, c, size, life, 0); t.big = true; return t; }
+function stampText(text, x, y, c, size, life) { const t = bigText(text, x, y, c, size, life); t.stamp = true; return t; }
 function setFace(k, dur = 0) { if (S) S.faceT = dur; const img = $('faceImg'); if (img.dataset.k !== k) { img.src = IMG[k].src; img.dataset.k = k; } }
 // アーネシのひとこと（顔グラのとなりのふきだし）
 function talk(kind, force) {
@@ -570,8 +571,10 @@ const jset = (k, v) => store.set(k, JSON.stringify(v));
 function seeZukan(id) { if (S.tut) return; const z = jget('km_zukan', []); if (!z.includes(id)) { z.push(id); jset('km_zukan', z); } }
 // ダメージの数字（ドゥン！）。式プレートより下に描く
 function dmgNum(e, v, crit) {
-  const big = v >= 1000, mid = v >= 300;
-  S.dmgs.push({ x: e.x + rnd(-6, 6), y: e.y - efly(e) - eh(e) * .55, v, t: 0, crit, size: big ? 24 : crit ? 20 : mid ? 16 : 13 });
+  const big = v >= 1000, mid = v >= 300, x = e.x + rnd(-8, 8), y = e.y - efly(e) - eh(e) * .55;
+  S.dmgs.push({ x, y, v, t: 0, vy: -130, crit, size: Math.round(13 + Math.min(16, Math.log2(v / 100) * 5) + (crit ? 3 : 0)),
+    c: crit ? '#ffd23f' : mid ? '#ff9a3c' : pick(['#ffffff', '#ffe98a', '#8fd3ff', '#ffb3d6']) });
+  if (mid || crit) burst(x, y, big ? 14 : 6, ['#ffffff', '#ffe98a', '#ffd23f', '#ff9ccc']);
   if (big) { S.shake = Math.min(8, S.shake + 3); S.hitstop = Math.min(.09, S.hitstop + .05); if (!S.special) talk('big'); }
   else if (mid || crit) S.shake = Math.min(6, S.shake + 1.2);
 }
@@ -709,8 +712,12 @@ function updateFx(dt) {
   for (const r of S.rings) r.t += dt; S.rings = S.rings.filter(r => r.t < .45);
   for (const f of S.flashes) f.t += dt; S.flashes = S.flashes.filter(f => f.t < .3);
   for (const b of S.bolts) b.t += dt; S.bolts = S.bolts.filter(b => b.t < .16);
-  for (const d of S.dmgs) d.t += dt; S.dmgs = S.dmgs.filter(d => d.t < .65);
-  for (const t of S.texts) { t.t += dt; t.y += t.vy * dt; } S.texts = S.texts.filter(t => t.t < t.life);
+  for (const d of S.dmgs) { d.t += dt; d.y += d.vy * dt; d.vy *= Math.exp(-3 * dt); } S.dmgs = S.dmgs.filter(d => d.t < .9);
+  for (const t of S.texts) {
+    t.t += dt; t.y += t.vy * dt; t.vy *= Math.exp(-1.2 * dt);
+    if (t.stamp && !t.landed && t.t > .3) { t.landed = true; S.shake = Math.min(8, S.shake + 2.5); if (S.parts.length < PMAX()) burst(t.x, t.y, opt.low ? 8 : 26, ['#ffd23f', '#ffffff', '#ff9ccc', '#8fd3ff', '#3fdcb0']); }
+  }
+  S.texts = S.texts.filter(t => t.t < t.life);
   S.shake = Math.max(0, S.shake - dt * 14); S.flash = Math.max(0, S.flash - dt * 1.6);
   S.white = Math.max(0, S.white - dt * 1.4); S.edge = Math.max(0, S.edge - dt * .8);
   S.bub = Math.max(0, S.bub - dt); S.bubNg = Math.max(0, S.bubNg - dt);
@@ -794,7 +801,7 @@ function plates(list) {
   const placed = [];
   for (const p of ps) {
     for (let n = 0, moved = true; moved && n < 24; n++) { moved = false; for (const q of placed) if (p.x < q.x + q.w + 2 && p.x + p.w + 2 > q.x && p.y < q.y + q.h + 2 && p.y + p.h + 2 > q.y) { p.y = q.y - p.h - 2; moved = true; } }
-    p.y = Math.max(bossAlive() ? 60 : 34, p.y); placed.push(p);
+    p.y = Math.max(62, p.y); placed.push(p);
   }
   for (const p of placed) p.x = Math.max(2, Math.min(W - p.w - 2, p.x)); // 画面から切れないように
   for (const p of placed) {
@@ -810,24 +817,30 @@ function plates(list) {
   }
 }
 const bossAlive = () => S.enemies.find(e => e.boss && !e.dead);
-function drawDmgs() { // ドゥン！ ポンと大きくなって、上にうかんで消える
+// ドパドリル風の文字：ポンと出て（0.6→1.1→1倍）、太いふちどり、すっと上へ、最後の4分の1で消える
+const popK = k => k < .12 ? .6 + k / .12 * .5 : k < .2 ? 1.1 - (k - .12) / .08 * .1 : 1;
+const fadeK = k => k > .75 ? Math.max(0, 1 - (k - .75) / .25) : 1;
+// はんこ：2.6倍・ななめから ドン と着地（WAVE・ボス撃破など）
+const backOut = e => 1 + 2.7 * Math.pow(e - 1, 3) + 1.7 * Math.pow(e - 1, 2);
+function drawDmgs() { // ドゥン！
   for (const d of S.dmgs) {
-    const k = d.t, pop = k < .08 ? .6 + k / .08 * .7 : k < .16 ? 1.3 - (k - .08) / .08 * .3 : 1, a = k > .45 ? 1 - (k - .45) / .2 : 1;
-    const y = d.y - 8 - Math.min(1, k / .3) * 12, size = Math.round(d.size * pop), sx = d.v >= 300 && k < .2 ? rnd(-1.5, 1.5) : 0;
-    const c = d.v >= 1000 ? `hsl(${(performance.now() / 3 + d.x * 4) % 360},100%,66%)` : d.crit ? '#ffd35a' : d.v >= 300 ? '#ff9a3c' : '#ffffff';
-    text(String(d.v), d.x + sx, y, size, c, Math.max(0, a), d.v >= 300 || d.crit);
-    if (d.crit) text('CRITICAL!', d.x, y - size * .8, 9, '#ffe27a', Math.max(0, a));
+    const k = d.t / .9, sc = popK(k) * (d.v >= 1000 && k < .2 ? 1.15 : 1), sx = d.v >= 300 && k < .2 ? rnd(-1.5, 1.5) : 0;
+    const c = d.v >= 1000 ? `hsl(${(performance.now() / 3 + d.x * 4) % 360},100%,66%)` : d.c;
+    text(String(d.v), d.x + sx, d.y, d.size, c, fadeK(k), false, sc);
+    if (d.crit) text('CRITICAL!', d.x, d.y - d.size * .85, 9, '#ffe27a', fadeK(k), false, sc);
   }
 }
-function text(t, x, y, size, c, a = 1, fancy = false) {
-  g.globalAlpha = a; g.font = `800 ${size}px MPR, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+function text(t, x, y, size, c, a = 1, fancy = false, sc = 1, rot = 0) {
+  if (a <= 0) return;
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (sc !== 1) g.scale(sc, sc);
+  g.globalAlpha = Math.min(1, a); g.font = `800 ${size}px MPR, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(2.5, size * .3); g.strokeStyle = '#1b1030'; g.strokeText(t, 0, 0);   // 太いふちどり
   if (fancy) {
-    g.lineWidth = size / 3.2; g.strokeStyle = '#2a0f4a'; g.strokeText(t, x, y);
-    g.lineWidth = size / 8; g.strokeStyle = '#ffffff'; g.strokeText(t, x, y);
-    const gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, c); gr.addColorStop(1, '#b03a8a');
-    g.fillStyle = gr; g.fillText(t, x, y);
-  } else { g.lineWidth = Math.max(2, size / 6); g.strokeStyle = '#1b1030'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
-  g.globalAlpha = 1;
+    g.lineWidth = Math.max(1, size / 10); g.strokeStyle = '#ffffff'; g.strokeText(t, 0, 0);
+    const gr = g.createLinearGradient(0, -size / 2, 0, size / 2); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, c); gr.addColorStop(1, '#b03a8a');
+    g.fillStyle = gr;
+  } else g.fillStyle = c;
+  g.fillText(t, 0, 0); g.restore(); g.globalAlpha = 1;
 }
 function rrect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function bubble() { // アーネシの頭上：答えを打っているあいだだけ
@@ -920,11 +933,15 @@ function render() {
   const showPlates = mode === 'play' && S.dying < 0 && !S.cine && !S.special;
   drawDmgs();
   if (showPlates) plates(S.enemies);
-  for (const t of S.texts) if (t.world) text(t.text, t.x, t.y, t.size, t.c, t.t > t.life - .3 ? (t.life - t.t) / .3 : 1);
+  for (const t of S.texts) if (t.world) { const k = t.t / t.life; text(t.text, t.x, t.y, t.size, t.c, fadeK(k), false, popK(k)); }
   if (showPlates) bubble();
   // ここから画面に固定（カメラに関係なく）
   g.setTransform(2, 0, 0, 2, 0, 0);
-  for (const t of S.texts) { if (t.world) continue; const a = t.t > t.life - .3 ? (t.life - t.t) / .3 : 1, pop = t.big ? 1 + Math.max(0, .35 - t.t) * 1.2 : 1; text(t.text, t.x, t.y, Math.round(t.size * pop), t.c, a, t.big); }
+  for (const t of S.texts) {
+    if (t.world) continue; const k = t.t / t.life;
+    if (t.stamp) { const e = Math.min(1, t.t / .3), b = backOut(e); text(t.text, t.x, t.y, t.size, t.c, Math.min(1, t.t / .1) * fadeK(k), true, 2.6 - 1.6 * b, -.44 * (1 - b)); }
+    else text(t.text, t.x, t.y, t.size, t.c, fadeK(k), t.big, t.big ? popK(Math.min(k, t.t / .9)) : 1);
+  }
   if (S.edge > 0) {
     g.globalAlpha = S.edge; g.globalCompositeOperation = 'lighter';
     for (const [x, y, w, h, x0, y0, x1, y1] of [[0, 0, W, 40, 0, 0, 0, 40], [0, 271, W, 40, 0, 311, 0, 271], [0, 0, 40, 311, 0, 0, 40, 0], [W - 40, 0, 40, 311, W, 0, W - 40, 0]]) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, S.edgeC); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); }
@@ -935,7 +952,7 @@ function render() {
   }
   const bo = bossAlive();
   if (bo && !S.focus && mode === 'play' && S.dying < 0) { // ボスのHPバー（上）
-    const x = 110, y = 39, w = W - 220, k = Math.max(0, bo.hp / bo.hpMax);
+    const x = 110, y = 282, w = W - 220, k = Math.max(0, bo.hp / bo.hpMax);
     g.fillStyle = 'rgba(20,10,34,.85)'; rrect(x - 4, y - 3, w + 8, 18, 5); g.fill(); g.strokeStyle = '#ffd35a'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#3a2f55'; g.fillRect(x, y + 9, w, 4); const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff4a7a'); gr.addColorStop(1, '#ffb04a'); g.fillStyle = gr; g.fillRect(x, y + 9, w * k, 4);
     g.font = '800 8px MPR, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffe9a0'; g.fillText(D.BOSSES[bo.boss].n, x + 2, y + 3);
