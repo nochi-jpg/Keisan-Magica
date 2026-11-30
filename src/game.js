@@ -1319,6 +1319,7 @@ $('loadOk').onclick = () => {
   try { Object.keys(localStorage).filter(k => k.startsWith('km_') && k !== 'km_debug').forEach(k => localStorage.removeItem(k)); for (const k in loadData) localStorage.setItem('km_' + k, String(loadData[k])); } catch (e) {}
   location.reload();
 };
+$('dbgMark').onclick = () => { if (store.get('km_debug', '0') !== '1') return; store.set('km_debug', '0'); se('ok'); bigToast('デバッグモード オフ'); drawSetting(); };
 let seTap = 0;
 function tapSe() {
   if (++seTap < 20) return;
@@ -1352,8 +1353,9 @@ function toTitle() {
   mode = 'title'; showScreen('title'); music('title'); battleUI(false);
   anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2);
 }
-function titleStart() { audio(); se('ok'); if (!seenStory('easy_op')) showStory('easy_op', afterStory); else afterStory(); }
-function afterStory() { if (store.get('km_tut', '0') !== '1') { mode = 'ask'; showScreen('tutAsk'); anim(document.querySelector('#tutAsk .panel'), 'a-pop'); } else toCourse(); }
+// はじめて ひらいた とき：プレススタート →「はじまり」→ あそびかたを 見るか きく → タイトル。そのあとの「はじめる」は すぐ コースへ
+function titleStart() { audio(); se('ok'); toCourse(); }
+function afterStory() { if (store.get('km_tut', '0') !== '1') { mode = 'ask'; showScreen('tutAsk'); anim(document.querySelector('#tutAsk .panel'), 'a-pop'); } else toTitle(); }
 function toCourse() {
   mode = 'course'; showScreen('course'); music('title'); battleUI(false);
   $('courseGrid').innerHTML = COURSES.map((c, i) => {
@@ -1649,8 +1651,8 @@ document.querySelectorAll('#recTabs button').forEach(b => b.onclick = () => { se
 // 会話は ウインドウの どこを おしても つぎへ
 $('msg').onclick = () => { if (mode === 'story') storyNext(); };
 $('skip').onclick = () => { se('ok'); storyEnd(); };
-$('askYes').onclick = () => { se('ok'); runTutorial('course'); };
-$('askNo').onclick = () => { se('ok'); store.set('km_tut', '1'); toCourse(); };
+$('askYes').onclick = () => { se('ok'); runTutorial('title'); };
+$('askNo').onclick = () => { se('ok'); store.set('km_tut', '1'); toTitle(); };
 $('tutBox').onclick = () => { if (btalk) bTalkNext(); else if (tutRes) tutNext(); }; $('tutQuit').onclick = () => btalk ? bTalkNext(true) : quitTutorial();
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 document.querySelectorAll('[data-ki]').forEach(b => b.onclick = () => { se('ok'); opt.keepIn = b.dataset.ki === '1'; store.set('km_keepin', opt.keepIn ? '1' : '0'); sel(); });
@@ -1666,7 +1668,7 @@ function androidFull() {
   const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) return;
   try { const p = rq.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
 }
-function pressStart() { if (mode !== 'press') return; audio(); se('ok'); toTitle(); }
+function pressStart() { if (mode !== 'press') return; audio(); se('ok'); if (!seenStory('easy_op')) showStory('easy_op', afterStory); else toTitle(); }
 $('press').addEventListener('pointerdown', pressStart);
 
 // ---------- ループ ----------

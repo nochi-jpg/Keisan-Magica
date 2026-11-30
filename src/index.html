@@ -404,7 +404,7 @@ button:disabled::before{opacity:.3}
 @keyframes blink{50%{opacity:.25}}
 
 #setting #seBtn{cursor:default;-webkit-tap-highlight-color:transparent}
-#dbgMark{font-size:18px;color:#ff8a9a;margin-left:8px}
+#dbgMark{position:absolute;left:390px;top:6px;width:180px;height:40px;font-size:17px;--b1:#a8323c;--b2:#8a2430;--b3:#6e1a24;--b4:#7a1e2a;color:#fff}
 #stBody{position:absolute;left:283px;top:92px;width:800px;display:flex;flex-direction:column;gap:14px}
 #stBody .row{height:72px;display:flex;align-items:center;gap:18px;padding:0 24px}
 #stBody .lb{width:150px;font-size:24px;color:#e6d8ff}
@@ -556,7 +556,7 @@ button:disabled::before{opacity:.3}
   <div id="setting" class="ov screen">
     <img class="bgimg" id="stBg" alt="">
     <button id="stBack" class="corner">もどる</button>
-    <div class="heading"><span id="seBtn">せ</span>ってい<span id="dbgMark">（デバッグ）</span></div>
+    <div class="heading"><span id="seBtn">せ</span>ってい<button id="dbgMark" class="btn">デバッグを おわる</button></div>
     <div id="stBody">
       <div class="row frame"><div class="lb">おんがく</div><button class="btn sq" data-vol="bgm" data-d="-1">－</button><div class="bar"><i id="b_bgm"></i></div><button class="btn sq" data-vol="bgm" data-d="1">＋</button><b id="v_bgm"></b></div>
       <div class="row frame"><div class="lb">こうかおん</div><button class="btn sq" data-vol="se" data-d="-1">－</button><div class="bar"><i id="b_se"></i></div><button class="btn sq" data-vol="se" data-d="1">＋</button><b id="v_se"></b></div>
