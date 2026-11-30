@@ -6,8 +6,13 @@
 const { COURSES, shuffle, pick, ri, rnd } = window.KM_Q;
 const D = window.KM_D;
 const W = 523, H = 384;
-const WX = 62, WY = 232;              // アーネシの足元
-const BT = 186, BB = 252, BY = 219;   // 奥行きの帯（足元のyの範囲）と真ん中
+const WX = 62, WY = 244;              // アーネシの足元（手前寄り）
+// 疑似3D（11/30）：見えないレーン8本。奥（上）のレーンほど小さく、レーンの間もせまい
+const BT = 176, BB = 286, BY = 231;   // いちばん奥・いちばん手前・まん中のレーン（足元のy）
+const GR = .5;                        // 地面にねかせた円のつぶれ方（魔法陣・爆風・宝箱の光）。ぜんぶこれでそろえる
+const dsc = y => .7 + .5 * Math.max(0, Math.min(1, (y - BT) / (BB - BT)));   // 奥行きの大きさ：奥0.7倍〜手前1.2倍
+const LANES = (() => { const w = [], n = 8; let s = 0; for (let i = 0; i < n - 1; i++) { const m = .7 + .5 * (i + .5) / (n - 1); w.push(m); s += m; } const out = [BT]; let y = BT; for (const m of w) { y += m / s * (BB - BT); out.push(Math.round(y * 10) / 10); } return out; })();
+const psc = y => .85 + .2 * (dsc(y) - .7) / .5;   // 式プレート・数字：奥0.85倍〜手前1.05倍（読めるように小さくしすぎない）
 const WAVE_END = [60, 150, 300], WAVE_START = [0, 60, 150], GAME_LEN = 300;
 const BOSS_AT = [40, 130, 280];   // 各WAVEの残り20秒でボス
 const CAM0 = { x: W / 2, y: 160, z: 1 }, CY = 160;
@@ -31,7 +36,7 @@ const SRC = {
   face_itemget: '../assets/sprites/faces/face_itemget.png', result_win: '../assets/sprites/faces/result_win.png', result_lose: '../assets/sprites/witch/result_lose.png', cutin_big: '../assets/sprites/faces/cutin_big.png',
   king_sad: '../assets/sprites/story/king_sad.png', witch_normal: '../assets/sprites/story/witch_normal.png', witch_levelup: '../assets/sprites/story/witch_levelup.png',
   ui_heart: '../assets_licensed/ui/heart.png', ui_stamina: '../assets_licensed/ui/stamina.png', ui_gem: '../assets_licensed/ui/gem.png',
-  ui_emblem: '../assets_licensed/ui/emblem.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
+  ui_shield: '../assets_licensed/ui/shield.png', ui_trophy: '../assets_licensed/ui/trophy.png', ui_book: '../assets_licensed/ui/book.png', ui_new: '../assets_licensed/ui/new.png',
   ui_hit: '../assets_licensed/ui/hit.png', ui_warning: '../assets_licensed/ui/warning.png', ring5: '../assets_licensed/ui/magic_5.png', chest: '../assets_licensed/ui/chest.png',
   u_power: '../assets/sprites/icons/u_power.png', u_blast: '../assets/sprites/icons/u_blast.png', u_special: '../assets/sprites/icons/u_special.png',
   b_chain: '../assets/sprites/icons/b_chain.png', b_pierce: '../assets/sprites/icons/b_pierce.png', b_crit: '../assets/sprites/icons/b_crit.png',
@@ -68,7 +73,7 @@ const SHADOW = { day: { c: '20,50,12', a: .40, sx: 1, dx: 0 }, evening: { c: '70
 const WAVES = [{ bg: 'day' }, { bg: 'evening' }, { bg: 'night' }];
 
 // ---------- 強化（レベルアップ3種×3段階・宝箱9種は各1回） ----------
-const ATK = [100, 150, 200, 300], BLAST = [16, 24, 32, 40], SPMUL = [1, 2.4, 4, 6];
+const ATK = [100, 150, 200, 300], BLAST = [28, 36, 46, 58], SPMUL = [1, 2.4, 4, 6];   // 爆風は奥行きの大きさをかけた円（たて GR）
 const UPS = [
   { id: 'power', name: '威力アップ', icon: 'u_power', desc: l => `光弾の ダメージが ${ATK[l]} → ${ATK[Math.min(3, l + 1)]}` },
   { id: 'blast', name: '爆風範囲拡大', icon: 'u_blast', desc: () => 'たおした てきの 爆風が 広がる。まわりを まきこもう' },
@@ -92,7 +97,7 @@ const SPK = {
   thunder: { name: 'サンダーレイン', circle: 'sun', col: '#ffd84a' },
 };
 const SP_DMG = [1, 1.25, 1.5, 1.9];   // 必殺技強化で威力も上がる
-const BEAM_H = [20, 26, 33, 40], METEOR_N = [5, 7, 9, 12], METEOR_R = [30, 36, 42, 50], THUNDER_N = [3, 4, 5, 6];
+const BEAM_H = [30, 40, 50, 60], METEOR_N = [5, 7, 9, 12], METEOR_R = [40, 48, 56, 66], THUNDER_N = [3, 4, 5, 6];
 const need = lv => 10 + lv * 9;   // 3びょうに1回こたえるペースで、WAVE3の中盤にだいたいレベル8
 const MAX_LV = 10;
 
@@ -247,17 +252,19 @@ function mkEnemy(k, a, q, o = {}) {
     dash: !!(V && V.dash), zig: !!(B && B.zig), dive: B && B.dive ? { st: 'in', t: 0 } : null, split: o.split != null ? o.split : (B && B.split) || 0,
     air: 0, stun: 0, t: 0, y0: 0, small: !!o.small };
 }
-const eh = e => EN[e.k].h * e.sc, ew = e => EN[e.k].w * e.sc, efly = e => (EN[e.k].fly || 0) * e.sc + (e.air || 0);
+const esc = e => e.sc * dsc(e.y), eh = e => EN[e.k].h * esc(e), ew = e => EN[e.k].w * esc(e), efly = e => (EN[e.k].fly || 0) * esc(e) + (e.air || 0);
+// 地面の円の中？（cx,cy をまん中に、横の半径 R・たて R×GR）
+const inGround = (o, cx, cy, R) => { const dx = (o.x - cx) / R, dy = (o.y - cy) / (R * GR); return dx * dx + dy * dy < 1; };
 function pickVar() { const r = D.VAR_RATE[S.wave], n = Math.random() * 100; return n < r[0] ? 0 : n < r[0] + r[1] ? 1 : 2; }
 function spawnGroup(kind, n0) {
   const ph = phaseAt(S.t), d = ph.d, k = kind || wpick(ph.kinds);
   const n = n0 || Math.min(ri(ph.size[0], ph.size[1]), k === 'knight' ? 3 : 9);
   if (S.enemies.length + n > 34) return [];   // 敵の数の上限
   const q = chooseAnswer(ph, d); if (!q) return [];
-  const ex = shuffle(q.ex.slice()), out = [];
+  const ex = shuffle(q.ex.slice()), out = [], span = Math.min(8, Math.max(2, Math.ceil(n * .6))), lane0 = ri(0, 8 - span);
   for (let i = 0; i < n; i++) {
     const e = mkEnemy(k, q.a, ex[i % ex.length], { v: S.tut ? 0 : pickVar() });
-    e.x = W + 24 + i * (36 + rnd(0, 22)); e.y = BT + (BB - BT) * ((i + rnd(.15, .85)) / n);   // 右の端から、帯いっぱいにばらす
+    e.x = W + 24 + i * (36 + rnd(0, 22)); e.y = LANES[lane0 + Math.floor(i * span / n)] + rnd(-1.5, 1.5);   // 右の端から、となりあうレーンに
     S.enemies.push(e); out.push(e);
   }
   return out;
@@ -268,7 +275,7 @@ function spawnBoss(w) {
   e.x = W - 110; e.y = BY; e.y0 = BY; S.enemies.push(e);
   if (B.leader) for (let i = 0; i < 5; i++) { // こイノシシを つれてくる
     const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('boar', r.a, pick(r.ex), { sc: .5, hp: 100 });
-    c.x = e.x + 30 + i * 22; c.y = BT + (BB - BT) * (i + .5) / 5; S.enemies.push(c);
+    c.x = e.x + 30 + i * 22; c.y = LANES[1 + i + (i > 2 ? 1 : 0)]; S.enemies.push(c);
   }
   return e;
 }
@@ -362,14 +369,14 @@ function kill(e, cast, depth, quiet) {
   if (!e.boss && !e.small && e.split === 0 && D.VARIANTS[e.k]) seeZukan(`${e.k}${e.v}`);
   if (e.boss) { seeZukan(e.boss); if (!S.bossKills.includes(e.boss)) S.bossKills.push(e.boss); }
   if (e.split > 0) { // ぶんれつ：中スライム→小スライム
-    for (let i = 0; i < 2; i++) { const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('slime', r.a, pick(r.ex), { sc: e.split === 2 ? 1 : .5, hp: e.split === 2 ? 300 : 100, split: e.split - 1 }); c.x = e.x + (i ? 16 : -6); c.y = Math.max(BT, Math.min(BB, e.y + (i ? 14 : -14))); c.kb = 40; S.enemies.push(c); }
+    for (let i = 0; i < 2; i++) { const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('slime', r.a, pick(r.ex), { sc: e.split === 2 ? 1 : .5, hp: e.split === 2 ? 300 : 100, split: e.split - 1 }); c.x = e.x + (i ? 16 : -6); c.y = Math.max(BT, Math.min(BB, e.y + (i ? 16 : -16))); c.kb = 40; S.enemies.push(c); }
   }
   cast.kills++; S.maxChain = Math.max(S.maxChain, cast.kills);
   const m = mult(S.combo);
   S.score += Math.round((e.boss ? (e.k === 'demon' ? 3000 : 1000) : Math.max(10, e.hpMax / 10)) * m) + (cast.kills >= 5 ? 20 * cast.kills : 0);
   gainSp(cast);
   S.hitstop = Math.min(.07, S.hitstop + .035);
-  S.rings.push({ x: e.x, y: e.y, t: 0, r: blastR(), c: chainColor(cast.kills) });
+  S.rings.push({ x: e.x, y: e.y, t: 0, r: blastR() * dsc(e.y), c: chainColor(cast.kills) });
   for (let i = 0; i < e.gems; i++) S.gems.push({ x: e.x + rnd(-8, 8), y: e.y - 4, y0: e.y - 4 + rnd(-4, 4), t: -i * .04, vx: rnd(-40, 40), vy: rnd(-90, -50) });
   if (cast.kills >= 2) {
     S.shake = Math.min(6, S.shake + .6 + cast.kills * .15); se('chain', cast.kills);
@@ -381,12 +388,12 @@ function kill(e, cast, depth, quiet) {
   if (e.boss) { S.shake = 8; S.white = .6; S.hitstop = .2; stampText(`${D.BOSSES[e.boss].n}を たおした！`, W / 2, 140, '#ffd35a', 28, 2.2); talk('big', true); }
   if (S.special) return;
   // 爆風：まわりの敵を巻きこむ（少しおくれて連鎖）。威力は1
-  const R = blastR(), sid = S;
+  const R = blastR() * dsc(e.y), sid = S;
   setTimeout(() => {
     if (S !== sid || mode !== 'play') return;
-    for (const o of S.enemies) { if (o.dead || o === e) continue; const dx = o.x - e.x, dy = (o.y - e.y) * 1.6; if (dx * dx + dy * dy < R * R) hit(o, 100, cast, depth + 1, true, true); }
+    for (const o of S.enemies) { if (o.dead || o === e) continue; if (inGround(o, e.x, e.y, R)) hit(o, 100, cast, depth + 1, true, true); }
     if (S.box.chain) { // チェーンレイ：近くの2体へ電撃
-      const near = S.enemies.filter(o => !o.dead && o !== e && Math.hypot(o.x - e.x, (o.y - e.y) * 1.4) < 80 && o.x < W + 5).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, 2);
+      const near = S.enemies.filter(o => !o.dead && o !== e && Math.hypot(o.x - e.x, (o.y - e.y) / GR) < 80 && o.x < W + 5).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, 2);
       near.forEach(o => { S.bolts.push({ x1: e.x, y1: cy, x2: o.x, y2: o.y - eh(o) / 2, t: 0, c: '#8ae8ff' }); hit(o, 100, cast, depth + 1, true, true); });
       if (near.length) se('zap');
     }
@@ -435,7 +442,7 @@ function updateMeteors(dt) {
       m.hit = true; S.shake = Math.min(8, S.shake + 3); se('boom');
       S.flashes.push({ x: m.x, y: m.y - 10, t: 0, big: true }); S.rings.push({ x: m.x, y: m.y, t: 0, r: m.R, c: '#ff6a3a' });
       burst(m.x, m.y - 10, opt.low ? 8 : 24, ['#ffd35a', '#ff6a3a', '#ffffff']);
-      for (const o of S.enemies) { if (o.dead) continue; const dx = o.x - m.x, dy = (o.y - m.y) * 1.6; if (dx * dx + dy * dy < m.R * m.R) hit(o, m.dmg, m.cast, 0, true); }
+      for (const o of S.enemies) { if (o.dead) continue; if (inGround(o, m.x, m.y, m.R * dsc(m.y))) hit(o, m.dmg, m.cast, 0, true); }
     }
   }
   S.meteors = S.meteors.filter(m => m.t < .7);
@@ -573,7 +580,7 @@ function seeZukan(id) { if (S.tut) return; const z = jget('km_zukan', []); if (!
 // ダメージの数字（ドゥン！）。式プレートより下に描く
 function dmgNum(e, v, crit) {
   const big = v >= 1000, mid = v >= 300, x = e.x + rnd(-8, 8), y = e.y - efly(e) - eh(e) * .55;
-  S.dmgs.push({ x, y, v, t: 0, vy: -130, crit, size: Math.round(13 + Math.min(16, Math.log2(v / 100) * 5) + (crit ? 3 : 0)),
+  S.dmgs.push({ x, y, v, t: 0, vy: -130 * dsc(e.y), crit, size: Math.round((13 + Math.min(16, Math.log2(v / 100) * 5) + (crit ? 3 : 0)) * (.8 + .35 * (dsc(e.y) - .7) / .5)),
     c: crit ? '#ffd23f' : mid ? '#ff9a3c' : pick(['#ffffff', '#ffe98a', '#8fd3ff', '#ffb3d6']) });
   if (mid || crit) burst(x, y, big ? 14 : 6, ['#ffffff', '#ffe98a', '#ffd23f', '#ff9ccc']);
   if (big) { S.shake = Math.min(8, S.shake + 3); S.hitstop = Math.min(.09, S.hitstop + .05); if (!S.special) talk('big'); }
@@ -632,7 +639,7 @@ function updateEnemies(dt, frozen) {
     e.t += dt;
     let sp = EN[e.k].sp * e.spd;
     if (e.dash && e.t % 3 > 2.3) sp *= 2.6;                              // しろイノシシ：ときどき とっしん
-    if (e.zig) { e.y = BY + Math.sin(e.t * 2.4) * 30; }                  // ジグザグボア
+    if (e.zig) { e.y = BY + Math.sin(e.t * 2.4) * 48; }                  // ジグザグボア
     if (e.dive) { if (moveDive(e, dt)) continue; }                       // ダイブどり
     e.x -= sp * dt;
   }
@@ -640,8 +647,8 @@ function updateEnemies(dt, frozen) {
     const a = es[i]; if (a.dead) continue;
     for (let j = i + 1; j < es.length; j++) {
       const b = es[j]; if (b.dead) continue;
-      const ddx = b.x - a.x, ddy = (b.y - a.y) * 1.8, d2 = ddx * ddx + ddy * ddy, min = S.tut ? 18 : 26;
-      if (d2 < min * min && d2 > .01) { const d = Math.sqrt(d2), p = (min - d) / d * .5 * Math.min(1, dt * 8); a.x -= ddx * p; b.x += ddx * p; a.y -= ddy * p * .3; b.y += ddy * p * .3; }
+      const ddx = b.x - a.x, ddy = (b.y - a.y) / GR, d2 = ddx * ddx + ddy * ddy, min = (S.tut ? 18 : 26) * dsc((a.y + b.y) / 2);
+      if (d2 < min * min && d2 > .01) { const d = Math.sqrt(d2), p = (min - d) / d * .5 * Math.min(1, dt * 8); a.x -= ddx * p; b.x += ddx * p; }   // たては動かさない（レーンのまま）
     }
   }
   for (const e of es) if (!e.dead) e.y = Math.max(BT, Math.min(BB, e.y));
@@ -776,13 +783,13 @@ function drawCircle(now) {
   const ease = x => 1 - Math.pow(1 - x, 3);
   let s, a; if (e < IN) { s = ease(e / IN); a = e / IN; } else if (e < HOLD) { s = 1; a = 1; } else { const k = (e - HOLD) / .6; s = 1 + .15 * k; a = 1 - k; }
   const R = (S.special ? 62 : 40) * s, im = IMG[S.circleK];
-  g.save(); g.translate(WX, WY); g.scale(1, .38); g.imageSmoothingEnabled = true;
+  g.save(); g.translate(WX, WY); g.scale(1, GR); g.imageSmoothingEnabled = true;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, a) * .55; g.save(); g.rotate(-e * 2.6); g.drawImage(IMG.ring5, -R * 1.45, -R * 1.45, R * 2.9, R * 2.9); g.restore();
   g.rotate(e * 1.2); g.globalAlpha = Math.max(0, a) * (.5 + .3 * Math.sin(e * 10)); g.drawImage(im, -R * 1.1, -R * 1.1, R * 2.2, R * 2.2);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.max(0, a); g.drawImage(im, -R, -R, R * 2, R * 2);
   g.restore(); g.imageSmoothingEnabled = false;
   const col = S.circleK === 'fire' ? '#ff8a5a' : S.circleK === 'sun' ? '#ffe27a' : '#c77dff';
-  if (e < HOLD && S.parts.length < PMAX() && Math.random() < (opt.low ? .2 : .6)) { const an = rnd(0, 6.28), r = rnd(0, R); S.parts.push({ x: WX + Math.cos(an) * r, y: WY + Math.sin(an) * r * .38, vx: 0, vy: rnd(-90, -50), l: .9, m: .9, c: col, s: 2, g: 0 }); }
+  if (e < HOLD && S.parts.length < PMAX() && Math.random() < (opt.low ? .2 : .6)) { const an = rnd(0, 6.28), r = rnd(0, R); S.parts.push({ x: WX + Math.cos(an) * r, y: WY + Math.sin(an) * r * GR, vx: 0, vy: rnd(-90, -50), l: .9, m: .9, c: col, s: 2, g: 0 }); }
 }
 // 式：分数は分子と分母を上下に（縦の分数）
 const isFrac = () => !!course().frac;
@@ -803,12 +810,13 @@ function drawExpr(str, cx, cy, size, color) {
   }
 }
 function plates(list) {
-  const fr = isFrac(), size = fr ? 11 : 12;
+  const fr = isFrac();
   const ps = [];
   for (const e of list) {
     if (e.x > W + 10 || (e.air || 0) > 30) continue;
-    const tw = Math.max(Math.ceil(exprW(e.q, size)) + 10, e.hpMax > 100 ? 30 : 0), h = (fr ? 28 : 16) + (e.hpMax > 100 ? 5 : 0);
-    ps.push({ e, x: Math.round(e.x - tw / 2), y: Math.round(e.y - efly(e) - eh(e) - h - 2), w: tw, h, boss: !!e.boss });
+    const k = psc(e.y), size = Math.round((fr ? 11 : 12) * k * 2) / 2, hb = e.hpMax > 100 ? Math.round(5 * k) : 0;
+    const tw = Math.max(Math.ceil(exprW(e.q, size)) + Math.round(10 * k), hb ? Math.round(30 * k) : 0), h = Math.round((fr ? 28 : 16) * k) + hb;
+    ps.push({ e, x: Math.round(e.x - tw / 2), y: Math.round(e.y - efly(e) - eh(e) - h - 2), w: tw, h, hb, size, boss: !!e.boss });
   }
   // 重なったときにずらす順番は、出てきた順（古い敵が先）で固定する（足元のyの順だと、式がちらつく）
   ps.sort((a, b) => a.e.id - b.e.id);
@@ -821,12 +829,12 @@ function plates(list) {
   for (const p of placed) {
     g.fillStyle = p.e.lock ? 'rgba(255,211,90,.92)' : 'rgba(20,14,32,.9)'; g.fillRect(p.x, p.y, p.w, p.h);
     g.strokeStyle = p.boss || p.e.lock ? '#ffd35a' : '#e0b3ff'; g.lineWidth = 1; g.strokeRect(p.x + .5, p.y + .5, p.w - 1, p.h - 1);
-    const hasBar = p.e.hpMax > 100, ty = p.y + (p.h - (hasBar ? 5 : 0)) / 2 + .5;
-    g.font = `800 ${size}px MPR, sans-serif`; drawExpr(p.e.q, p.x + p.w / 2, ty, size, p.e.lock ? '#2a1a00' : '#ffffff');
-    if (hasBar) { // のこりHPのバー（プレートの下）
-      const bw = p.w - 6, k = Math.max(0, p.e.hp / p.e.hpMax);
-      g.fillStyle = '#3a2f55'; g.fillRect(p.x + 3, p.y + p.h - 5, bw, 3);
-      g.fillStyle = k > .5 ? '#7dff9a' : k > .25 ? '#ffd35a' : '#ff6f7d'; g.fillRect(p.x + 3, p.y + p.h - 5, Math.max(1, bw * k), 3);
+    const ty = p.y + (p.h - p.hb) / 2 + .5;
+    g.font = `800 ${p.size}px MPR, sans-serif`; drawExpr(p.e.q, p.x + p.w / 2, ty, p.size, p.e.lock ? '#2a1a00' : '#ffffff');
+    if (p.hb) { // のこりHPのバー（プレートの下）
+      const bw = p.w - 6, k = Math.max(0, p.e.hp / p.e.hpMax), bh = Math.max(2, p.hb - 2);
+      g.fillStyle = '#3a2f55'; g.fillRect(p.x + 3, p.y + p.h - p.hb, bw, bh);
+      g.fillStyle = k > .5 ? '#7dff9a' : k > .25 ? '#ffd35a' : '#ff6f7d'; g.fillRect(p.x + 3, p.y + p.h - p.hb, Math.max(1, bw * k), bh);
     }
   }
 }
@@ -896,18 +904,18 @@ function render() {
     if (!vis(e)) continue; const def = EN[e.k], fr = Math.floor((ms + e.ofs) / def.ms) % def.n, j = def.jump ? def.jump[fr] : 0;
     if (e.dive && e.dive.st !== 'in' && e.dive.st !== 'walk') { // まいおりる場所の影（点めつ）
       const k = e.dive.st === 'up' ? 0 : e.dive.st === 'hide' ? Math.min(1, e.dive.t / .6) : 1; if (k <= 0) continue;
-      shadow(e.x, e.y, def.shw * e.sc * (.6 + .4 * k), .4 + .5 * k * (.5 + .5 * Math.sin(now * 14)));
-      g.globalAlpha = .7 * k * (.5 + .5 * Math.sin(now * 14)); g.strokeStyle = '#ff5a6a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y, 18 * e.sc, 7 * e.sc, 0, 0, 6.29); g.stroke(); g.globalAlpha = 1;
+      shadow(e.x, e.y, def.shw * esc(e) * (.6 + .4 * k), .4 + .5 * k * (.5 + .5 * Math.sin(now * 14)));
+      g.globalAlpha = .7 * k * (.5 + .5 * Math.sin(now * 14)); g.strokeStyle = '#ff5a6a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y, 18 * esc(e), 18 * esc(e) * GR, 0, 0, 6.29); g.stroke(); g.globalAlpha = 1;
       continue;
     }
-    shadow(e.x, e.y, def.shw * e.sc * (def.fly ? .8 : 1), def.fly ? .55 : Math.max(.35, 1 - j / 26));
+    shadow(e.x, e.y, def.shw * esc(e) * (def.fly ? .8 : 1), def.fly ? .55 : Math.max(.35, 1 - j / 26));
   }
   g.setLineDash([4, 3]); g.lineDashOffset = -ms / 40;   // ねらった敵の足元に、爆風の範囲の輪
-  for (const e of S.enemies) { if (!e.lock) continue; const R = blastR(); g.globalAlpha = .9; g.strokeStyle = '#ffd35a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y, R, R / 1.6, 0, 0, 6.29); g.stroke(); g.globalAlpha = .16; g.fillStyle = '#ffd35a'; g.fill(); }
+  for (const e of S.enemies) { if (!e.lock) continue; const R = blastR() * dsc(e.y); g.globalAlpha = .9; g.strokeStyle = '#ffd35a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y, R, R * GR, 0, 0, 6.29); g.stroke(); g.globalAlpha = .16; g.fillStyle = '#ffd35a'; g.fill(); }
   g.setLineDash([]); g.globalAlpha = 1;
   for (const r of S.rings) {
     const k = Math.min(1, r.t / .08), a = 1 - Math.max(0, (r.t - .08) / .37), R = r.r * (.4 + .6 * k);
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28 * a; g.fillStyle = r.c; g.beginPath(); g.ellipse(r.x, r.y, R, R / 1.6, 0, 0, 6.29); g.fill();
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28 * a; g.fillStyle = r.c; g.beginPath(); g.ellipse(r.x, r.y, R, R * GR, 0, 0, 6.29); g.fill();
     g.globalAlpha = a; g.strokeStyle = r.c; g.lineWidth = 2.5; g.stroke(); g.globalCompositeOperation = 'source-over';
   }
   g.globalAlpha = 1;
@@ -919,9 +927,9 @@ function render() {
   const objs = S.enemies.filter(vis).map(e => ({ y: e.y, e })); objs.push({ y: WY + .1, witch: true }); objs.sort((a, b) => a.y - b.y);
   for (const o of objs) {
     if (o.witch) { drawWitch(ms); continue; }
-    const e = o.e, def = EN[e.k], fr = Math.floor((ms + e.ofs) / def.ms) % def.n, fy = (def.fly ? def.fly * e.sc + Math.sin(now * 4 + e.wob) * 3 : 0) + (e.air || 0);
+    const e = o.e, def = EN[e.k], fr = Math.floor((ms + e.ofs) / def.ms) % def.n, fy = (def.fly ? def.fly * esc(e) + Math.sin(now * 4 + e.wob) * 3 : 0) + (e.air || 0);
     if (e.boss && !S.focus) { g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(e.x, e.y - fy - eh(e) * .45, 0, e.x, e.y - fy - eh(e) * .45, eh(e) * .7); gr.addColorStop(0, 'rgba(255,80,120,.16)'); gr.addColorStop(1, 'rgba(255,80,120,0)'); g.fillStyle = gr; g.fillRect(e.x - eh(e), e.y - fy - eh(e) * 1.2, eh(e) * 2, eh(e) * 1.6); g.globalCompositeOperation = 'source-over'; }
-    drawSprite(tinted(e.k, e.f), def, (S.cine || S.special || e.stun > 0) && !def.fly ? 0 : fr, e.x, e.y - fy, true, 1, e.white, e.sc);  // 絵は右向きなので反転（左へ歩く）
+    drawSprite(tinted(e.k, e.f), def, (S.cine || S.special || e.stun > 0) && !def.fly ? 0 : fr, e.x, e.y - fy, true, 1, e.white, esc(e));  // 絵は右向きなので反転（左へ歩く）
   }
   // 手前の木の先っぽ（敵より手前）
   if (S.bgK < 1 && S.bgFrom) { drawFg(S.bgFrom, 1 - S.bgK); drawFg(bgKey, S.bgK); } else drawFg(bgKey, 1, home, ox, oy);
@@ -968,7 +976,7 @@ function render() {
   }
   const bo = bossAlive();
   if (bo && !S.focus && mode === 'play' && S.dying < 0) { // ボスのHPバー（上）
-    const x = 110, y = 282, w = W - 220, k = Math.max(0, bo.hp / bo.hpMax);
+    const x = 336, y = 9, w = W - 346, k = Math.max(0, bo.hp / bo.hpMax);
     g.fillStyle = 'rgba(20,10,34,.85)'; rrect(x - 4, y - 3, w + 8, 18, 5); g.fill(); g.strokeStyle = '#ffd35a'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#3a2f55'; g.fillRect(x, y + 9, w, 4); const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff4a7a'); gr.addColorStop(1, '#ffb04a'); g.fillStyle = gr; g.fillRect(x, y + 9, w * k, 4);
     g.font = '800 8px MPR, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffe9a0'; g.fillText(D.BOSSES[bo.boss].n, x + 2, y + 3);
@@ -1018,7 +1026,7 @@ function ui() {
   setUI('gSP', `${S.sp}%`, 'width'); setUI('tSP', S.sp >= 100 ? 'MAX' : `${Math.floor(S.sp)}%`);
   const n = need(S.lv); setUI('gEX', S.lv >= MAX_LV ? '100%' : `${S.exp / n * 100}%`, 'width'); setUI('tEX', S.lv >= MAX_LV ? 'MAX' : `${S.exp}/${n}`);
   $('bSP').classList.toggle('full', S.sp >= 100);
-  setUI('barCd', `${S.barT / 20 * 100}%`, 'height'); $('barIc').classList.toggle('ready', S.barT <= 0);
+  setUI('barCd', `${S.barT / 20 * 100}%`, 'height'); setUI('barTip', S.barT <= 0 ? '' : `${Math.ceil(S.barT)}`); $('barIc').classList.toggle('ready', S.barT <= 0);
   const ready = S.sp >= 100 && !busy() && mode === 'play' && !S.tut; $('sp').disabled = !ready; $('sp').classList.toggle('ready', ready);
   const t = S.input, i = t.indexOf('/');
   setUI('ansV', i < 0 ? t : `<span class="fr"><b>${t.slice(0, i)}</b><i>${t.slice(i + 1) || '&nbsp;'}</i></span>`, 'html');
@@ -1126,7 +1134,7 @@ function battleUI(tut) {
   $('tutQuit').classList.toggle('show', !!tut);
   if (mode !== 'play') return;
   anim($('timeBox'), 'a-d'); anim(tut ? $('tutQuit') : $('pauseBtn'), 'a-d');
-  ['hud', 'face', 'lvBadge', 'barIc', 'gauges', 'items'].forEach((id, i) => anim($(id), 'a-u', i * .05));
+  ['hud', 'face', 'lvBadge', 'gauges', 'items'].forEach((id, i) => anim($(id), 'a-u', i * .05));
   animAll('.stat', 'a-u', .05, .1); anim($('pad'), 'a-r', .1);
 }
 function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
@@ -1197,7 +1205,7 @@ async function runTutorial(after) {
     await say('2×4 の こたえ「8」を いれると……となりの てきも まきこむよ。', ['pad'], false); await autoType('8'); await tw(1.8);
     await say('爆風で まとめて たおせた！ はんいは レベルアップで 広げられるよ。', []);
     S.up.blast = 0;
-    [['12', '3×4'], ['14', '2×7'], ['15', '3×5'], ['16', '2×8'], ['18', '3×6']].forEach(([a, q], i) => tutEnemy('slime', a, q, W + 30 + i * 30, 207 + i * 6, 300 + i * 34));
+    [['12', '3×4'], ['14', '2×7'], ['15', '3×5'], ['16', '2×8'], ['18', '3×6']].forEach(([a, q], i) => tutEnemy('slime', a, q, W + 30 + i * 30, 222 + i * 4, 300 + i * 20));
     await arrive(); await tw(.6); S.tutSp = true; S.sp = 100; pulse('rowSP');
     await say('ひっさつゲージが いっぱいに なったら、<b>Spaceキー</b>か この ボタンで<br><b>ひっさつわざ</b>！ やってみるね。', ['sp', 'rowSP']);
     hl([]); $('tutBox').classList.remove('show'); fireSpecial(); await tw(3.4); $('tutBox').classList.add('show');
@@ -1250,7 +1258,7 @@ $('tutNext').onclick = tutNext; $('tutQuit').onclick = quitTutorial;
 document.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { audio(); se('ok'); opt.low = b.dataset.fx === '1'; store.set('km_fx', opt.low ? '1' : '0'); sel(); });
 function sel() { document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('on', (b.dataset.fx === '1') === opt.low)); }
 sel();
-$('titleBg').src = IMG.bg_night.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_emblem.src; $('titleArt').src = IMG.cutin_big.src;
+$('titleBg').src = IMG.bg_night.src; $('courseBg').src = IMG.bg_evening.src; $('diffBg').src = IMG.bg_evening.src; $('recBg').src = IMG.bg_night.src; $('barImg').src = IMG.ui_shield.src; $('titleArt').src = IMG.cutin_big.src;
 $('faceImg').src = IMG.face_normal.src;
 $('icHP').src = IMG.ui_heart.src; $('icSP').src = IMG.ui_stamina.src; $('icEX').src = IMG.ui_gem.src; $('icSP2').src = IMG.ui_stamina.src;
 document.addEventListener('pointerdown', () => { audio(); if (mode === 'title' && !bgmNow) music('title'); }, { once: true });

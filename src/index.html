@@ -70,7 +70,7 @@ button:disabled::before{opacity:.3}
 .bar{position:relative;flex:1;height:18px;border-radius:9px;background:#0b0716;border:2px solid var(--gold2);box-shadow:inset 0 2px 3px #000c;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;transition:width .15s}
 .bar i::after{content:'';position:absolute;left:5px;right:5px;top:2px;height:4px;border-radius:2px;background:#ffffff70}
-.gauge em{width:50px;font-style:normal;font-size:15px;text-align:right;color:#f1e6ff;text-shadow:0 2px 0 #000}
+.gauge em{width:46px;font-style:normal;font-size:15px;text-align:right;color:#f1e6ff;text-shadow:0 2px 0 #000}
 .gauge.pulse .bar{animation:gp .45s}
 @keyframes gp{0%{box-shadow:0 0 0 #fff}30%{box-shadow:0 0 14px #fff,0 0 4px #fff;filter:brightness(1.6)}100%{box-shadow:inset 0 2px 3px #000c}}
 #gHP{background:linear-gradient(#ff9fb5,#e8406a 60%,#b0204a)}
@@ -231,13 +231,16 @@ button:disabled::before{opacity:.3}
 #endBtns button{width:260px;height:60px;font-size:24px}
 
 /* まもりの結界（顔の左上）・ひとこと・ボス登場 */
-#barIc{position:absolute;left:4px;top:560px;z-index:2;width:46px;height:46px;border-radius:12px;overflow:hidden;background:linear-gradient(#bff4ff,#38b8f0);border:3px solid #0b3a5a;box-shadow:0 3px 0 #0b3a5a}
-#barIc img{position:absolute;left:4px;top:4px;width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 0 #0006)}
-#barIc i{position:absolute;left:0;right:0;bottom:0;height:0;background:#0b0716b8}
-#barIc:not(.ready){background:linear-gradient(#5a5470,#3a3550);border-color:#1b1030;box-shadow:0 3px 0 #1b1030}
-#barIc:not(.ready) img{filter:grayscale(1) brightness(.8)}
+/* まもりの結界：たいりょくの行の右はし。使えるときは光る、使ったあとは暗くなって下からたまる */
+.gauge .side{width:30px;height:30px;flex-shrink:0;position:relative}
+#barIc{border-radius:8px;overflow:hidden;background:radial-gradient(#bff4ff,#2f8ed0);border:2px solid #8ae8ff}
+#barIc img{position:absolute;left:3px;top:3px;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 0 #0008)}
+#barIc i{position:absolute;left:0;right:0;top:0;height:0;background:#0b0716c0}
+#barIc b{position:absolute;right:0;bottom:-1px;font-size:10px;line-height:12px;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000}
+#barIc:not(.ready){background:#3a3550;border-color:#4a3f66}
+#barIc:not(.ready) img{filter:grayscale(1) brightness(.85)}
 #barIc.ready{animation:barRdy 1.6s infinite}
-@keyframes barRdy{50%{box-shadow:0 3px 0 #0b3a5a,0 0 12px #8ae8ff}}
+@keyframes barRdy{50%{box-shadow:0 0 10px #8ae8ff}}
 #talk{position:absolute;left:14px;top:506px;z-index:3;max-width:520px;height:46px;padding:0 18px;border-radius:14px;display:none;align-items:center;font-size:19px;white-space:nowrap;color:var(--ink);
   background:linear-gradient(#ffffff,#efe4ff);border:3px solid #3a1470;box-shadow:0 4px 0 #3a1470;pointer-events:none}
 #talk::after{content:'';position:absolute;left:96px;bottom:-12px;border:9px solid transparent;border-top:9px solid #3a1470;border-bottom:0}
@@ -313,14 +316,13 @@ button:disabled::before{opacity:.3}
   <div id="timeBox" class="frame"><div id="vWave">WAVE 1</div><b id="vTime">1:00</b></div>
   <div id="hud"></div>
   <div id="face"><img id="faceImg" alt=""></div>
-  <div id="barIc" class="ready"><img id="barImg" alt=""><i id="barCd"></i></div>
   <div id="talk"><span id="talkText"></span></div>
   <div id="bossBanner"><small>WAVE BOSS</small><div id="bossName"></div></div>
   <div id="lvBadge"><small>Lv.</small><b id="vLvB">1</b></div>
   <div id="gauges">
-    <div class="gauge" id="rowHP"><img id="icHP" alt=""><span>たいりょく</span><div class="bar"><i id="gHP"></i></div><em id="tHP"></em></div>
-    <div class="gauge" id="rowSP"><img id="icSP" alt=""><span>ひっさつ</span><div class="bar" id="bSP"><i id="gSP"></i></div><em id="tSP"></em></div>
-    <div class="gauge" id="rowEX"><img id="icEX" alt=""><span>けいけんち</span><div class="bar"><i id="gEX"></i></div><em id="tEX"></em></div>
+    <div class="gauge" id="rowHP"><img id="icHP" alt=""><span>たいりょく</span><div class="bar"><i id="gHP"></i></div><em id="tHP"></em><div class="side" id="barIc" title="まもりの結界"><img id="barImg" alt=""><i id="barCd"></i><b id="barTip"></b></div></div>
+    <div class="gauge" id="rowSP"><img id="icSP" alt=""><span>ひっさつ</span><div class="bar" id="bSP"><i id="gSP"></i></div><em id="tSP"></em><div class="side"></div></div>
+    <div class="gauge" id="rowEX"><img id="icEX" alt=""><span>けいけんち</span><div class="bar"><i id="gEX"></i></div><em id="tEX"></em><div class="side"></div></div>
   </div>
   <div class="stat frame" style="left:576px"><span>スコア</span><b id="vScore">0</b><small></small></div>
   <div class="stat frame" style="left:810px"><span>コンボ</span><b id="vCombo">0</b><small id="vMult"></small></div>
