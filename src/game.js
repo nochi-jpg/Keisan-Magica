@@ -197,6 +197,7 @@ const cv = $('cv'), g = cv.getContext('2d');
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const params = new URLSearchParams(location.search);
 const vol = { bgm: +store.get('km_vol_bgm', '7'), se: +store.get('km_vol_se', '7') };   // 0〜10
+if (store.get('km_costume', '') === 'white') store.set('km_costume', 'sun');   // まえの セーブ（ゆきの ローブ）
 const opt = { keepIn: store.get('km_keepin', '0') === '1', costume: store.get('km_costume', 'none'), course: store.get('km_course', 'kuku'), low: store.get('km_fx', '0') === '1', startWave: Math.max(0, Math.min(2, (+params.get('wave') || 1) - 1)), speed: Math.max(1, Math.min(8, +params.get('speed') || 1)) };   // ?wave=2・?speed=4 は確認用
 let S = null, mode = 'title', enemyId = 0, pausedFrom = 'play';
 opt.diff = store.get('km_diff', 'normal');
