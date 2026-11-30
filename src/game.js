@@ -243,15 +243,17 @@ const camHome = dur => camTo(CAM0.x, CAM0.y, CAM0.z, dur);
 
 // ---------- 敵を出す ----------
 function activeAnswers() { const m = {}; for (const e of S.enemies) if (!e.dead) m[e.a] = (m[e.a] || 0) + 1; return m; }
-function newAnswer(d, avoid) { for (let i = 0; i < 20; i++) { const r = course().gen(d); if (r && !avoid[r.a]) return r; } return course().gen(d); }
+// 問題の レベル：いまの WAVE と なんいど（チュートリアルは やさしいの WAVE1）
+const qL = () => ({ w: !S || S.tut ? 0 : waveOf(S.t), diff: !S || S.tut ? 'easy' : opt.diff });
+function newAnswer(d, avoid) { for (let i = 0; i < 20; i++) { const r = course().gen(qL()); if (r && !avoid[r.a]) return r; } return course().gen(qL()); }
 function chooseAnswer(ph, d) {
   const act = activeAnswers(), keys = Object.keys(act);
   if (keys.length < 3 || (keys.length < ph.kindsMax && Math.random() < .45)) return newAnswer(d, act);
   const a = pick(keys);
-  for (let i = 0; i < 250; i++) { const c = course().gen(d); if (c && c.a === a) return c; }
-  return course().gen(d);
+  for (let i = 0; i < 250; i++) { const c = course().gen(qL()); if (c && c.a === a) return c; }
+  return course().gen(qL());
 }
-function exprFor(a, d) { for (let i = 0; i < 250; i++) { const c = course().gen(d); if (c && c.a === a) return pick(c.ex); } return null; }
+function exprFor(a, d) { for (let i = 0; i < 250; i++) { const c = course().gen(qL()); if (c && c.a === a) return pick(c.ex); } return null; }
 // 敵をつくる。o.v＝色（0〜2）、o.boss＝ボスのid、o.sc＝大きさ、o.hp＝体力を直接きめる（ぶんれつ・こイノシシ）
 function mkEnemy(k, a, q, o = {}) {
   const def = EN[k], B = o.boss ? D.BOSSES[o.boss] : null, v = o.v || 0, V = !B && D.VARIANTS[k] ? D.VARIANTS[k][v] : null;
@@ -273,7 +275,7 @@ function spawnGroup(kind, n0) {
   if (S.enemies.length + n > 34) return [];   // 敵の数の上限
   let q = chooseAnswer(ph, d), weak = null;
   if (!S.tut && (k === 'boar' || k === 'knight') && Math.random() < .35) {   // にがての しきは かたい 敵に（なにも 出さずに こっそり）
-    const L = jget(missKey(), []); if (L.length) { weak = pick(L); const c = (() => { for (let i = 0; i < 250; i++) { const c = course().gen(d); if (c && c.a === weak.a) return c; } return null; })(); q = { a: weak.a, ex: c ? c.ex : [weak.q] }; }
+    const L = jget(missKey(), []); if (L.length) { weak = pick(L); const c = (() => { for (let i = 0; i < 250; i++) { const c = course().gen(qL()); if (c && c.a === weak.a) return c; } return null; })(); q = { a: weak.a, ex: c ? c.ex : [weak.q] }; }
   }
   if (!q) return [];
   const ex = shuffle(q.ex.filter(x => !weak || x !== weak.q)); if (weak) ex.unshift(weak.q);
@@ -304,7 +306,7 @@ function press(k, auto) {
   if (mode === 'title') { if (k === 'enter') titleStart(); return; }
   if (mode === 'end' && $('costGet').classList.contains('show')) { if (k === 'enter') { se('ok'); costNext(); } return; }
   if (mode === 'course') { const n = +k; if (n >= 1 && n <= COURSES.length) chooseCourse(COURSES[n - 1].id); return; }
-  if (mode === 'diff') { const n = +k; if (n >= 1 && n <= 3) chooseDiff(D.DIFFS[n - 1].id); return; }
+  if (mode === 'diff') { const n = +k; const ds = D.DIFFS.filter(d => d.id !== 'extreme' || diffOpen('extreme')); if (n >= 1 && n <= ds.length) chooseDiff(ds[n - 1].id); return; }
   if (mode === 'pick') return;   // けいさん中の うちまちがいで えらばれないように、カードは クリックだけ
   if (mode !== 'play') return;
   if (S.tut && !auto) { if (k === 'enter') tutNext(); return; }
@@ -413,7 +415,7 @@ function kill(e, cast, depth, quiet) {
   if (quiet) return;  // WAVEの切りかえで片づけるとき
   if (e.k === 'mimic') S.chests.push({ x: e.x, y: e.y, t: 0 });
   if (!e.boss && !e.small && e.split === 0 && D.VARIANTS[e.k]) seeZukan(`${e.k}${e.v}`);
-  if (e.boss === 'demon' && !S.tut && !seenStory(`${opt.diff}_down`)) { S.cine = true; const sid = S; setTimeout(async () => { if (S !== sid) return; await battleTalk(`${opt.diff}_down`); if (S === sid) S.cine = false; }, 1100); }
+  if (e.boss === 'demon' && !S.tut && ST.S[`${opt.diff}_down`] && !seenStory(`${opt.diff}_down`)) { S.cine = true; const sid = S; setTimeout(async () => { if (S !== sid) return; await battleTalk(`${opt.diff}_down`); if (S === sid) S.cine = false; }, 1100); }
   if (e.boss) { seeZukan(e.boss); if (!S.bossKills.includes(e.boss)) S.bossKills.push(e.boss); }
   if (e.split > 0) { // ぶんれつ：中スライム→小スライム
     for (let i = 0; i < 2; i++) { const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('slime', r.a, pick(r.ex), { sc: e.split === 2 ? 1 : .5, hp: e.split === 2 ? 300 : 100, split: e.split - 1 }); c.x = e.x + (i ? 16 : -6); c.y = Math.max(BT, Math.min(BB, e.y + (i ? 16 : -16))); c.kb = 40; S.enemies.push(c); }
@@ -658,6 +660,7 @@ function update(dt) {
   if (S.hitstop > 0) { S.hitstop -= dt; updateFx(dt); return; }
   if (S.bgK < 1) S.bgK = Math.min(1, S.bgK + dt / 1.2);
   if (S.special) { updateSpecial(dt); updateMeteors(dt); updateFx(dt); updateBullets(dt); updateEnemies(dt, true); return; }
+  if (S.meteors.length) updateMeteors(dt);   // ひっさつわざが おわった あとに おちる メテオも うごかす（のこらないように）
   if (S.cine) { updateFx(dt); updateEnemies(dt, true); updateGems(dt); return; }
   if (S.tut) { updateEnemies(dt, false); updateGems(dt); updateBullets(dt); updateFx(dt); return; }
   const before = S.t; S.t += dt;
@@ -1175,7 +1178,7 @@ function storyEnd() { if (!story) return; const st = story; story = null; markSe
 // バトルの とちゅうの 会話（まおう）：時間を止めて 上の まどに
 let btalk = null;
 function battleTalk(id) {
-  if (S.tut || seenStory(id)) return Promise.resolve();
+  if (S.tut || !ST.S[id] || seenStory(id)) return Promise.resolve();
   const def = ST.S[id]; markSeen(id); stopInput();
   return new Promise(res => {
     btalk = { def, i: 0, res, back: mode }; mode = 'bstory';
@@ -1302,7 +1305,7 @@ function toStoryList() {
   mode = 'slist'; showScreen('slist'); music('title');
   const seen = jget('km_seen', []);
   const btn = id => `<button data-s="${id}" ${seen.includes(id) ? '' : 'disabled'}>${seen.includes(id) ? ST.S[id].name.replace(/^.*：/, '') : '？？？'}</button>`;
-  $('slGrid').innerHTML = D.DIFFS.map(d => `<div class="slRow"><div class="slLab">${d.n}</div>${ST.ORDER.filter(id => id.startsWith(d.id + '_')).map(btn).join('')}</div>`).join('') + `<div class="slRow end">${btn('ending')}</div>`;
+  $('slGrid').innerHTML = D.DIFFS.filter(d => d.id !== 'extreme').map(d => `<div class="slRow"><div class="slLab">${d.n}</div>${ST.ORDER.filter(id => id.startsWith(d.id + '_')).map(btn).join('')}</div>`).join('') + `<div class="slRow end">${btn('ending')}</div>`;
   $('slGrid').querySelectorAll('button').forEach(b => b.onclick = () => { se('ok'); playStory(b.dataset.s); });
   anim($('slBack'), 'a-l'); animAll('#slGrid button', 'a-pop', .03, .04);
 }
@@ -1348,16 +1351,28 @@ function chooseCourse(id) {
 function hsGet(c, d) { const v = jget(`km_hs_${c}_${d}`, null); if (v) return v; if (d === 'normal') { const o = +store.get('km_hs_' + c, '0'); if (o) return { s: o, r: '' }; } return { s: 0, r: '' }; }
 const rankOf = (score, clear) => { const r = (D.RANKS.find(x => score >= x[1] * DIFF().rank) || ['C'])[0]; return clear ? r : (r === 'S' || r === 'A' ? 'B' : r); };
 const rkHtml = r => `<div class="rk ${r || 'none'}">${r || 'ー'}</div>`;
+// なんいど画面：カードは 300×450 で そろえる。エクストリームは「むずかしい」クリアまで かくす。
+// はじめて あらわれる ときは 3まいの ならびから 4まいの ならびへ うごく
+const diffLeft = (n, i) => { const g = n === 4 ? 22 : 56, tot = n * 300 + (n - 1) * g; return (1366 - tot) / 2 + i * (300 + g); };
 function toDiff() {
   mode = 'diff'; showScreen('diff'); battleUI(false);
   $('diffSub').textContent = `${course().name}コース（${course().grade}）`;
-  $('diffCards').innerHTML = D.DIFFS.map((d, i) => { const h = hsGet(opt.course, d.id), op = diffOpen(d.id), pv = D.DIFFS.find(x => x.id === PREV_DIFF[d.id]);
-    return `<button class="dc ${d.id}${op ? '' : ' lock'}" data-d="${d.id}" ${op ? '' : 'disabled'}><div class="n">${d.n}</div><div class="k">${op ? `${i + 1}キー` : 'まだ えらべないよ'}</div><ul>${op ? d.t.map(x => `<li>${x}</li>`).join('') : `<li class="lk">「${pv.n}」を<br>どれかの コースで<br>クリアすると あくよ</li>`}</ul>
+  const ext = diffOpen('extreme'), reveal = ext && !jget('km_ext_seen', 0), DS = D.DIFFS.filter(d => d.id !== 'extreme' || ext), n0 = reveal ? 3 : DS.length;
+  $('diffCards').innerHTML = DS.map((d, i) => { const h = hsGet(opt.course, d.id), op = diffOpen(d.id), pv = D.DIFFS.find(x => x.id === PREV_DIFF[d.id]), ds = course().DESC[d.id];
+    return `<button class="dc ${d.id}${op ? '' : ' lock'}${reveal && d.id === 'extreme' ? ' hid' : ''}" data-d="${d.id}" ${op ? '' : 'disabled'} style="left:${diffLeft(reveal && d.id === 'extreme' ? 4 : n0, i)}px"><div class="n">${d.n}</div><div class="k">${op ? `${i + 1}キー` : 'まだ えらべないよ'}</div>
+      <div class="s">${op ? d.s : ''}</div><div class="q">${op ? 'でる もんだい' : ''}</div>
+      <ul>${op ? ds.map((x, w) => `<li><i>${w + 1}</i><span>${x}</span></li>`).join('') : `<li class="lk">「${pv.n}」を<br>どれかの コースで<br>クリアすると あくよ</li>`}</ul>
       <div class="best"><div><span>ハイスコア</span><b>${h.s || 'ー'}</b></div>${rkHtml(h.r)}</div></button>`; }).join('');
   $('diffCards').querySelectorAll('.dc').forEach(b => b.onclick = () => chooseDiff(b.dataset.d));
-  anim($('diffBack'), 'a-l'); animAll('#diffCards .dc', 'a-pop', .06, .05);
+  $('diffNote').textContent = `クリックか、1〜${n0}の キーで えらべるよ`;
+  anim($('diffBack'), 'a-l'); animAll('#diffCards .dc:not(.hid)', 'a-pop', .06, .05);
+  if (reveal) setTimeout(() => {
+    if (mode !== 'diff') return; jset('km_ext_seen', 1);
+    $('diffCards').querySelectorAll('.dc').forEach((b, i) => { b.style.left = diffLeft(4, i) + 'px'; });
+    setTimeout(() => { const x = document.querySelector('#diffCards .dc.extreme'); if (!x) return; x.classList.remove('hid'); anim(x, 'a-pop'); se('level'); $('diffNote').textContent = 'あたらしい なんいど「エクストリーム」が あらわれた！'; anim($('diffNote'), 'a-pop'); }, 650);
+  }, 900);
 }
-function chooseDiff(id) { if (!diffOpen(id)) return; se('ok'); opt.diff = id; store.set('km_diff', id); if (!seenStory(id + '_op')) showStory(id + '_op', startGame); else startGame(); }
+function chooseDiff(id) { if (!diffOpen(id)) return; se('ok'); opt.diff = id; store.set('km_diff', id); if (ST.S[id + '_op'] && !seenStory(id + '_op')) showStory(id + '_op', startGame); else startGame(); }
 let recTab = 'hs', zPage = 0;
 function toRecords(tab) {
   audio(); se('ok'); mode = 'records'; showScreen('records'); recTab = tab || recTab; zPage = 0; renderRec();
@@ -1382,7 +1397,8 @@ function renderRec() {
   document.querySelectorAll('#recTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === recTab));
   const body = $('recBody');
   if (recTab === 'hs') {
-    body.innerHTML = `<table class="hsT"><tr><th></th>${D.DIFFS.map(d => `<th>${d.n}</th>`).join('')}</tr>${COURSES.map(c => `<tr><td><img src="${IMG['k_' + c.id].src}" alt="">${c.name}</td>${D.DIFFS.map(d => { const h = hsGet(c.id, d.id); return `<td><div class="cell"><span class="sc">${h.s || 'ー'}</span>${rkHtml(h.r)}</div></td>`; }).join('')}</tr>`).join('')}</table>`;
+    const DS = D.DIFFS.filter(d => d.id !== 'extreme' || diffOpen('extreme'));
+    body.innerHTML = `<table class="hsT${DS.length > 3 ? ' four' : ''}"><tr><th></th>${DS.map(d => `<th>${d.n}</th>`).join('')}</tr>${COURSES.map(c => `<tr><td><img src="${IMG['k_' + c.id].src}" alt="">${c.name}</td>${DS.map(d => { const h = hsGet(c.id, d.id); return `<td><div class="cell"><span class="sc">${h.s || 'ー'}</span>${rkHtml(h.r)}</div></td>`; }).join('')}</tr>`).join('')}</table>`;
   } else if (recTab === 'zukan') {
     const seen = jget('km_zukan', []), per = 10, pages = Math.ceil(D.ZUKAN.length / per); zPage = Math.min(zPage, pages - 1);
     const list = D.ZUKAN.slice(zPage * per, zPage * per + per);
@@ -1412,7 +1428,7 @@ function checkTitles(clear, rank) {
   jset('km_stats', st);
   const zk = jget('km_zukan', []), got = jget('km_titles', []), add = [];
   const cond = { clear1: clear, chain10: S.maxChain >= 10, chain25: S.maxChain >= 20, combo30: S.maxCombo >= 30, combo60: S.maxCombo >= 60, nomiss: S.nomiss,
-    fullhp: clear && S.hp >= S.hpMax, hard: clear && opt.diff === 'hard', dmg1000: S.maxHit >= 1000, rankS: rank === 'S',
+    fullhp: clear && S.hp >= S.hpMax, hard: clear && opt.diff === 'hard', dmg1000: S.maxHit >= 1000, extreme: clear && opt.diff === 'extreme', rankS: rank === 'S',
     bosses: Object.keys(D.BOSSES).every(b => st.bosses.includes(b)), zukan: D.ZUKAN.every(z => zk.includes(z.id)), total1m: st.total >= 1000000, allcourse: COURSES.every(c => st.clears.includes(c.id)) };
   for (const t of D.TITLES) if (cond[t.id] && !got.includes(t.id)) { got.push(t.id); add.push(t); }
   jset('km_titles', got); return add;
@@ -1426,12 +1442,11 @@ function battleUI(tut) {
 }
 function setKeys() { const c = course(); $('kSlash').disabled = !c.slash; $('kDot').disabled = !c.dot; }
 function startGame() {
-  $('missOv').classList.remove('show');
   audio(); newGame(false); uiCache = {}; mode = 'play'; showScreen(null); battleUI(false); setKeys();
   waveIntro(S.wave);
 }
 // なんいどの かいほう：やさしいを クリア → ふつう、ふつうを クリア → むずかしい（おはなしの じゅんばん）
-const PREV_DIFF = { normal: 'easy', hard: 'normal' };
+const PREV_DIFF = { normal: 'easy', hard: 'normal', extreme: 'hard' };
 const diffOpen = id => !PREV_DIFF[id] || jget('km_clear_diff', []).includes(PREV_DIFF[id]);
 if (jget('km_clear_diff', []).length || jget('km_seen', []).some(x => x.endsWith('_clear'))) jset('km_clear_once', 1);
 { const cd = jget('km_clear_diff', []), sn = jget('km_seen', []); for (const d of ['easy', 'normal', 'hard']) if (sn.includes(d + '_clear') && !cd.includes(d)) cd.push(d); jset('km_clear_diff', cd); }   // まえの セーブ
@@ -1439,7 +1454,7 @@ function endGame(clear) {
   if (mode === 'end' || mode === 'story') return;
   if (clear && !S.tut) { const cd = jget('km_clear_diff', []); if (!cd.includes(opt.diff)) { cd.push(opt.diff); jset('km_clear_diff', cd); } }
   const sid = `${opt.diff}_clear`;
-  if (clear && !S.tut && !seenStory(sid)) { music(null); $('cutin').classList.remove('show'); showStory(sid, () => showResult(true)); return; }   // はじめて クリア：おはなし → リザルト
+  if (clear && !S.tut && ST.S[sid] && !seenStory(sid)) { music(null); $('cutin').classList.remove('show'); showStory(sid, () => showResult(true)); return; }   // はじめて クリア：おはなし → リザルト
   showResult(clear);
 }
 let costQ = [];
@@ -1462,10 +1477,9 @@ function showResult(clear) {
   // アーネシの ふきだし
   const RL = D.RESULT_LINES, firstClear = clear && !jget('km_clear_once', 0);
   if (clear) jset('km_clear_once', 1);
-  const kind = !clear ? 'lose' : firstClear ? 'first' : rec && S.score > 0 ? 'record' : opt.diff === 'hard' && Math.random() < .5 ? 'hard' : S.tries > 20 && S.tries === S.correct ? 'nomiss' : S.hp === 1 ? 'close' : rank;
+  const kind = !clear ? 'lose' : firstClear ? 'first' : rec && S.score > 0 ? 'record' : (opt.diff === 'hard' || opt.diff === 'extreme') && Math.random() < .5 ? 'hard' : S.tries > 20 && S.tries === S.correct ? 'nomiss' : S.hp === 1 ? 'close' : rank;
   $('endTalk').textContent = pick(RL[kind] || RL.B); $('endTalk').classList.remove('show');
   setTimeout(() => { if (mode === 'end') { $('endTalk').classList.add('show'); anim($('endTalk'), 'a-pop'); } }, 1900);
-  $('missBtn').disabled = !jget(missKey(), []).length;
   $('endTitle').textContent = clear ? 'クリア！' : 'ゲームオーバー';
   $('endCourse').textContent = `${course().name}コース・${DIFF().n}`;
   $('endImg').src = clear ? IMG.result_win.src : IMG.result_lose.src; $('endArt').classList.toggle('win', clear);
@@ -1577,18 +1591,6 @@ $('quit').onclick = () => {
   if (!quitArm) { se('miss'); quitArm = true; $('quit').textContent = 'ほんとうに やめる'; $('quit').classList.add('warn'); $('pauseMsg').textContent = 'やめると、この バトルの スコアは のこらないよ'; anim($('pauseMsg'), 'a-pop'); return; }
   se('ok'); quitReset(); toCourse();
 };
-// まちがえた しきの いちらん（10こずつ ページ）
-let mPage = 0;
-function showMiss(p) {
-  const L = jget(missKey(), []).slice().reverse(), pages = Math.max(1, Math.ceil(L.length / 10)); mPage = Math.max(0, Math.min(p, pages - 1));
-  $('missGrid').innerHTML = L.slice(mPage * 10, mPage * 10 + 10).map(m => `<div><b>${m.q}</b><span>＝ ${m.a}</span><i>${'●'.repeat(2 - m.n)}${'○'.repeat(m.n)}</i></div>`).join('');
-  $('missPg').textContent = `${mPage + 1} / ${pages}`; $('missPrev').disabled = mPage === 0; $('missNext').disabled = mPage >= pages - 1;
-  $('missSub').textContent = `${course().name}コース　${L.length}こ`;
-  $('missOv').classList.add('show');
-}
-$('missBtn').onclick = () => { se('ok'); showMiss(0); anim(document.querySelector('#missOv .panel'), 'a-pop'); };
-$('missPrev').onclick = () => { se('ok'); showMiss(mPage - 1); }; $('missNext').onclick = () => { se('ok'); showMiss(mPage + 1); };
-$('missClose').onclick = () => { se('ok'); $('missOv').classList.remove('show'); };
 $('again').onclick = () => { se('ok'); startGame(); }; $('toCourse').onclick = () => { se('ok'); toCourse(); };
 $('tStart').onclick = titleStart;
 $('tHow').onclick = () => { audio(); se('ok'); runTutorial('title'); };

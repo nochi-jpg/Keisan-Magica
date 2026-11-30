@@ -243,23 +243,10 @@ button:disabled::before{opacity:.3}
 #endTalk{word-break:keep-all;position:absolute;left:30px;top:128px;width:340px;height:64px;border-radius:16px;background:#fff;color:#2a1450;font-size:17px;line-height:22px;display:none;align-items:center;justify-content:center;text-align:center;padding:0 14px;text-shadow:none;box-shadow:0 3px 0 #0006}
 #endTalk.show{display:flex}
 #endTalk::after{content:'';position:absolute;left:160px;bottom:-12px;border:10px solid transparent;border-top:12px solid #fff;border-bottom:0}
-#missOv{z-index:24;background:#07050dd8}
-#missOv .panel{width:760px;height:560px;padding:26px 0;justify-content:space-between}
-#missOv h1{font-size:30px;height:40px;color:var(--gold)}
-#missSub{font-size:17px;height:22px;color:#cdbde8}
-#missNote{font-size:15px;height:20px;color:#9d8fbd}
-#missGrid{width:680px;height:300px;display:grid;grid-template-columns:repeat(2,330px);grid-template-rows:repeat(5,52px);gap:10px 20px}
-#missGrid div{display:flex;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;white-space:nowrap}
-#missGrid b{font-size:24px;width:150px}
-#missGrid span{font-size:22px;color:var(--gold);width:100px}
-#missGrid i{font-style:normal;font-size:16px;color:#8ae8ff;width:44px;text-align:right}
-#missNav{display:flex;align-items:center;gap:20px;height:52px}
-#missNav span{width:80px;text-align:center;font-size:18px}
-#missNav button{width:140px;height:48px;font-size:19px}
 .stats div{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:12px;background:#0b071699;border:1px solid #f3c96940;font-size:20px}
 .stats div span{color:#d9c8f5;font-size:17px}
 #endBtns{position:absolute;left:0;top:530px;width:1100px;display:flex;justify-content:center;gap:24px}
-#endBtns button{width:280px;height:60px;font-size:24px}
+#endBtns button{width:260px;height:60px;font-size:24px}
 
 /* まもりの結界（顔の左上）・ひとこと・ボス登場 */
 /* まもりの結界：たいりょくの行の右はし。使えるときは光る、使ったあとは暗くなって下からたまる */
@@ -286,17 +273,22 @@ button:disabled::before{opacity:.3}
 
 /* 難易度 */
 #diffSub{position:absolute;left:0;top:80px;width:1366px;text-align:center;font-size:22px;height:32px;color:#e6d8ff}
-#diffCards{position:absolute;left:113px;top:136px;width:1140px;height:470px;display:flex;justify-content:space-between}
-.dc{width:360px;height:470px;border-radius:24px;display:flex;flex-direction:column;align-items:center;padding-top:22px;--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+#diffCards{position:absolute;left:0;top:136px;width:1366px;height:420px}
+.dc{position:absolute;top:0;width:300px;height:420px;border-radius:24px;display:flex;flex-direction:column;align-items:center;padding-top:18px;transition:left .6s cubic-bezier(.3,1.2,.5,1);--b1:#3c2a68;--b2:#2e2054;--b3:#251a46;--b4:#2c1f52;--ed:#a8762a}
+.dc.hid{visibility:hidden}
 .dc.easy{--b1:#2f5a6a;--b2:#24485a;--b3:#1c3a4c;--b4:#234658}
 .dc.hard{--b1:#6a2a4a;--b2:#58203e;--b3:#4a1a34;--b4:#561f3c}
-.dc .n{font-size:40px;height:56px;line-height:56px}
-.dc .k{font-size:15px;color:#cdbde8;height:22px}
-.dc ul{list-style:none;margin-top:18px;width:300px;height:144px;display:flex;flex-direction:column;gap:8px}
-.dc li{height:42px;border-radius:10px;background:#0b071688;display:flex;align-items:center;justify-content:center;font-size:18px;color:#f1e6ff}
+.dc.extreme{--b1:#7a2a14;--b2:#62200e;--b3:#4e1a0a;--b4:#5a1e0c;--ed:#e9a52a}
+.dc .n{font-size:34px;height:50px;line-height:50px;white-space:nowrap}
+.dc .k{font-size:15px;color:#cdbde8;height:20px;line-height:20px}
+.dc .s{font-size:15px;color:#f1e6ff;height:22px;line-height:22px;margin-top:4px;white-space:nowrap}
+.dc .q{font-size:14px;color:var(--gold);height:20px;line-height:20px;margin-top:10px}
+.dc ul{list-style:none;margin-top:4px;width:268px;height:132px;display:flex;flex-direction:column;gap:6px}
+.dc li{height:40px;border-radius:10px;background:#0b071688;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:15px;color:#f1e6ff;white-space:nowrap}
+.dc li i{flex:none;width:26px;height:26px;border-radius:50%;background:#f3c969;color:#3a1c00;font-style:normal;font-size:14px;line-height:26px;text-align:center}
 .dc.lock,.dc.lock.hard,.dc.lock.easy{--b1:#4a4560;--b2:#3c3752;--b3:#312c46;--b4:#3a3550;--ed:#5a5470}
-.dc li.lk{height:144px;font-size:20px;line-height:34px;text-align:center;color:#cdbde8}
-.dc .best{margin-top:22px;width:300px;height:120px;border-radius:14px;background:#0b0716b0;border:1px solid #f3c96950;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.dc li.lk{height:132px;font-size:19px;line-height:34px;text-align:center;justify-content:center;color:#cdbde8;white-space:normal}
+.dc .best{margin-top:14px;width:268px;height:104px;border-radius:14px;background:#0b0716b0;border:1px solid #f3c96950;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
 .dc .best span{font-size:16px;color:#cdbde8;display:block;height:24px;text-align:left}
 .dc .best b{font-size:32px;color:var(--gold);display:block;height:44px;line-height:44px;text-align:left}
 .rk{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;color:#3a1c00;text-shadow:0 1px 0 #fff8;background:linear-gradient(#ffe9a0,#e9a52a);border:3px solid #6a3a08;flex-shrink:0}
@@ -304,7 +296,7 @@ button:disabled::before{opacity:.3}
 .rk.B{background:linear-gradient(#c8f0ff,#4ab0e8);border-color:#0a3a5a}
 .rk.C{background:linear-gradient(#e0e0e8,#9a98b0);border-color:#3a3850}
 .rk.none{background:#2a2440;border-color:#4a3f66;color:#6a6088;text-shadow:none}
-#diffNote{position:absolute;left:0;top:640px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
+#diffNote{position:absolute;left:0;top:590px;width:1366px;text-align:center;font-size:17px;color:#9d8fbd}
 
 /* きろく */
 #recTabs{position:absolute;left:223px;top:80px;width:920px;height:52px;display:flex;justify-content:space-between}
@@ -313,7 +305,8 @@ button:disabled::before{opacity:.3}
 .hsT{width:1266px;border-collapse:separate;border-spacing:0 6px}
 .hsT th{height:40px;font-size:18px;color:#cdbde8;font-weight:800}
 .hsT td{height:50px;background:#0b0716b0;font-size:20px;text-align:center}
-.hsT td:first-child{border-radius:12px 0 0 12px;text-align:left;padding-left:16px;width:330px}
+.hsT td:first-child{border-radius:12px 0 0 12px;text-align:left;padding-left:16px;width:330px;white-space:nowrap}
+.hsT.four .sc{width:96px}.hsT.four .cell{gap:10px}.hsT.four th{font-size:16px}
 .hsT td:last-child{border-radius:0 12px 12px 0}
 .hsT td img{width:36px;height:36px;vertical-align:middle;margin-right:10px}
 .hsT .cell{display:flex;align-items:center;justify-content:center;gap:14px}
@@ -482,17 +475,10 @@ button:disabled::before{opacity:.3}
     <div id="hiLine"></div>
     <div class="stats" id="stats"></div>
     <div id="newTitles"></div>
-    <div id="endBtns"><button id="again">もういちど</button><button id="missBtn">まちがえた しき</button><button id="toCourse">コースをえらぶ</button></div>
+    <div id="endBtns"><button id="again">もういちど</button><button id="toCourse">コースをえらぶ</button></div>
     <div id="endTalk"></div>
   </div></div>
 
-  <div id="missOv" class="ov"><div class="panel frame">
-    <h1>まちがえた しき</h1>
-    <div id="missSub"></div>
-    <div id="missGrid"></div>
-    <div id="missNote">●は せいかいした かず。2かい せいかいすると きえるよ</div>
-    <div id="missNav"><button class="btn" id="missPrev">まえへ</button><span id="missPg"></span><button class="btn" id="missNext">つぎへ</button><button class="btn" id="missClose">とじる</button></div>
-  </div></div>
   <div id="saveOv" class="ov dim"><div class="panel frame">
     <h1>セーブデータ（QR）</h1>
     <img id="saveImg" alt="">
