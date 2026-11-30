@@ -14,6 +14,13 @@ const F = {
   silver: 'grayscale(1) brightness(1.35)',
   green: 'hue-rotate(90deg) saturate(1.4)',
   purple: 'hue-rotate(260deg) saturate(1.5)',
+  // ボスの こゆうの 色（ふつうの 敵の 色と かぶらない）
+  iron: 'grayscale(1) brightness(.75) contrast(1.4)',
+  emerald: 'hue-rotate(150deg) saturate(1.4)',
+  leaf: 'hue-rotate(270deg) saturate(1.4)',
+  crimson: 'grayscale(1) brightness(.5) sepia(1) hue-rotate(300deg) saturate(4)',
+  violet: 'sepia(1) saturate(5) hue-rotate(250deg) brightness(.8)',
+  amber: 'sepia(1) saturate(3) hue-rotate(-30deg)',
 };
 // ふつうの敵：各3色。hp は100倍の数字。sp=速さ、dmg=ふれたときのダメージ、gems=落とすジェム
 const VARIANTS = {
@@ -37,23 +44,23 @@ const VARIANTS = {
 const VAR_RATE = [[90, 10, 0], [70, 20, 10], [45, 35, 20]];
 // ボス：絵は使い回し。scale は大きさ（1.5 で画面の画素3つぶん＝くずれない）
 const BOSSES = {
-  ironSlime:  { base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
-  splitSlime: { base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
-  dashSlime:  { base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
-  armorBird:  { base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
-  boltBird:   { base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
-  diveBird:   { base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
-  armorBoar:  { base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
-  zigBoar:    { base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
-  leaderBoar: { base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },
-  demon:      { base: 'demon', n: 'まおう', hp: 5000, sp: 1, scale: 1.5, t: 'けいさんの まものの おう' },
+  ironSlime:  { f: 'iron', base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
+  splitSlime: { f: 'emerald', base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
+  dashSlime:  { f: 'crimson', base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
+  armorBird:  { f: 'violet', base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
+  boltBird:   { f: 'gold', base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
+  diveBird:   { f: 'leaf', base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
+  armorBoar:  { f: 'crimson', base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
+  zigBoar:    { f: 'violet', base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
+  leaderBoar: { f: 'amber', base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },
+  demon:      { f: 'none', base: 'demon', n: 'まおう', hp: 5000, sp: 1, scale: 1.5, t: 'けいさんの まものの おう' },
 };
 const BOSS_POOL = [['ironSlime', 'splitSlime', 'dashSlime'], ['armorBird', 'boltBird', 'diveBird', 'armorBoar', 'zigBoar', 'leaderBoar'], ['demon']];
 const BOSS_COLORS = ['none', 'red', 'blue', 'gold', 'purple', 'green'];
 // ずかんの並び（ふつうの敵15＋ボス10）
 const ZUKAN = [
   ...['slime', 'bird', 'boar', 'mimic', 'knight'].flatMap(k => [0, 1, 2].map(v => ({ id: `${k}${v}`, base: k, f: VARIANTS[k][v].f, n: VARIANTS[k][v].n, t: VARIANTS[k][v].t, hp: VARIANTS[k][v].hp }))),
-  ...Object.keys(BOSSES).map(id => ({ id, base: BOSSES[id].base, f: 'none', n: BOSSES[id].n, t: BOSSES[id].t, hp: BOSSES[id].hp, boss: true })),
+  ...Object.keys(BOSSES).map(id => ({ id, base: BOSSES[id].base, f: BOSSES[id].f, n: BOSSES[id].n, t: BOSSES[id].t, hp: BOSSES[id].hp, boss: true })),
 ];
 // 難易度
 const DIFFS = [

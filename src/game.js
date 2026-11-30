@@ -290,7 +290,7 @@ function spawnGroup(kind, n0) {
 }
 function spawnBoss(w) {
   const id = pick(D.BOSS_POOL[w]), B = D.BOSSES[id], q = newAnswer(phaseAt(S.t).d, activeAnswers());
-  const e = mkEnemy(B.base, q.a, pick(q.ex), { boss: id, f: id === 'demon' ? 'none' : pick(D.BOSS_COLORS) });
+  const e = mkEnemy(B.base, q.a, pick(q.ex), { boss: id, f: B.f || 'none' });   // ボスは いつも おなじ こゆうの 色
   e.x = W - 110; e.y = BY; e.y0 = BY; S.enemies.push(e);
   if (B.leader) for (let i = 0; i < 5; i++) { // こイノシシを つれてくる
     const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('boar', r.a, pick(r.ex), { sc: .5, hp: 100 });
@@ -1411,10 +1411,21 @@ function toRecords(tab) {
   audio(); se('ok'); mode = 'records'; showScreen('records'); recTab = tab || recTab; zPage = 0; renderRec();
   anim($('recBack'), 'a-l'); animAll('#recTabs button', 'a-d', .05);
 }
+// ずかんの 絵：1コマめの「絵が ある ところ」を はかって 大きさを そろえる（すきまの おおい 絵も ちいさく ならない）。ボスは ひとまわり 大きく
+const bboxCache = {};
+function frameBox(k) {
+  if (bboxCache[k]) return bboxCache[k];
+  const def = EN[k], im = IMG[k], c = document.createElement('canvas'); c.width = def.w; c.height = def.h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, def.w, def.h, 0, 0, def.w, def.h);
+  let d; try { d = x.getImageData(0, 0, def.w, def.h).data; } catch (e) { return { x: 0, y: 0, w: def.w, h: def.h }; }
+  let x0 = def.w, y0 = def.h, x1 = 0, y1 = 0;
+  for (let y = 0; y < def.h; y++) for (let xx = 0; xx < def.w; xx++) if (d[(y * def.w + xx) * 4 + 3] > 20) { x0 = Math.min(x0, xx); y0 = Math.min(y0, y); x1 = Math.max(x1, xx); y1 = Math.max(y1, y); }
+  return (bboxCache[k] = x1 >= x0 ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } : { x: 0, y: 0, w: def.w, h: def.h });
+}
 function zThumb(cvs, z, seen) {
-  const def = EN[z.base], im = tinted(z.base, z.f), x = cvs.getContext('2d'), s = Math.min(88 / def.w, 88 / def.h);
-  x.imageSmoothingEnabled = false; x.clearRect(0, 0, 96, 96); if (!seen) x.filter = 'brightness(0) opacity(.6)';
-  x.save(); x.translate(48, 92); x.scale(-1, 1); x.drawImage(im, 0, 0, def.w, def.h, -def.w * s / 2, -def.h * s, def.w * s, def.h * s); x.restore();
+  const b = frameBox(z.base), im = tinted(z.base, z.f), x = cvs.getContext('2d'), W = cvs.width, H = cvs.height;
+  const s = Math.min((z.boss ? 86 : 58) / Math.sqrt(b.w * b.h), (W - 10) / b.w, (H - 4) / b.h), dw = b.w * s, dh = b.h * s;   // めんせきで そろえる（ひらたい スライムも ほそい とりも おなじくらいの 見た目に）
+  x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H); if (!seen) x.filter = 'brightness(0) opacity(.6)';
+  x.save(); x.translate(W / 2, H - 2); x.scale(-1, 1); x.drawImage(im, b.x, b.y, b.w, b.h, -dw / 2, -dh, dw, dh); x.restore();
 }
 // いしょう：1コマめを canvas に。まだ もっていない いしょうは まっくろ
 const costumeGot = c => c.id === 'none' || jget('km_titles', []).includes(c.title);
@@ -1436,7 +1447,7 @@ function renderRec() {
     const seen = jget('km_zukan', []), per = 10, pages = Math.ceil(D.ZUKAN.length / per); zPage = Math.min(zPage, pages - 1);
     const list = D.ZUKAN.slice(zPage * per, zPage * per + per);
     body.innerHTML = `<div class="recSum">みつけた まもの ${D.ZUKAN.filter(z => seen.includes(z.id)).length} / ${D.ZUKAN.length}</div>
-      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="96" height="96" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ みつけていない')}</div></div>`; }).join('')}</div>
+      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="220" height="104" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ みつけていない')}</div></div>`; }).join('')}</div>
       <div id="zNav"><button id="zPrev">まえへ</button><span>${zPage + 1} / ${pages}</span><button id="zNext">つぎへ</button></div>`;
     body.querySelectorAll('canvas').forEach(c => { const z = D.ZUKAN.find(q => q.id === c.dataset.z); zThumb(c, z, seen.includes(z.id)); });
     $('zPrev').disabled = zPage === 0; $('zNext').disabled = zPage >= pages - 1;
@@ -1682,5 +1693,5 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.__km = { get S() { return S; }, get mode() { return mode; }, opt, press, trySpecial, choosePick, startGame, toCourse, endGame, openPick, renderItems, toRecords, toDiff, bossIntro, toSetting, waveOutro, D }; // 確認用
+window.__km = { IMG, get S() { return S; }, get mode() { return mode; }, opt, press, trySpecial, choosePick, startGame, toCourse, endGame, openPick, renderItems, toRecords, toDiff, bossIntro, toSetting, waveOutro, D }; // 確認用
 })();

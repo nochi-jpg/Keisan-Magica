@@ -355,9 +355,9 @@ button:disabled::before{opacity:.3}
 #costName{font-size:28px;height:38px}
 #costHint{font-size:20px;height:28px;color:#cdbde8}
 #zGrid{width:1266px;height:412px;display:grid;grid-template-columns:repeat(5,238px);grid-template-rows:repeat(2,200px);gap:12px 19px}
-.zc{border-radius:16px;background:linear-gradient(#2c1d4af0,#170f2af0);border:2px solid var(--gold2);display:flex;flex-direction:column;align-items:center;padding-top:8px}
+.zc{border-radius:16px;background:linear-gradient(#2c1d4af0,#170f2af0);border:2px solid var(--gold2);display:flex;flex-direction:column;align-items:center;padding-top:6px}
 .zc.boss{border-color:#ff8a9a;box-shadow:inset 0 0 0 1px #ff8a9a60}
-.zc canvas{width:96px;height:96px}
+.zc canvas{width:220px;height:104px;image-rendering:pixelated}
 .zc .n{font-size:18px;height:26px;line-height:26px;white-space:nowrap}
 .zc .h{font-size:14px;height:20px;color:var(--gold)}
 .zc .t{font-size:13px;line-height:18px;height:36px;width:210px;text-align:center;color:#d9c8f5;overflow:hidden}
@@ -13163,6 +13163,13 @@ const F = {
   silver: 'grayscale(1) brightness(1.35)',
   green: 'hue-rotate(90deg) saturate(1.4)',
   purple: 'hue-rotate(260deg) saturate(1.5)',
+  // ボスの こゆうの 色（ふつうの 敵の 色と かぶらない）
+  iron: 'grayscale(1) brightness(.75) contrast(1.4)',
+  emerald: 'hue-rotate(150deg) saturate(1.4)',
+  leaf: 'hue-rotate(270deg) saturate(1.4)',
+  crimson: 'grayscale(1) brightness(.5) sepia(1) hue-rotate(300deg) saturate(4)',
+  violet: 'sepia(1) saturate(5) hue-rotate(250deg) brightness(.8)',
+  amber: 'sepia(1) saturate(3) hue-rotate(-30deg)',
 };
 // ふつうの敵：各3色。hp は100倍の数字。sp=速さ、dmg=ふれたときのダメージ、gems=落とすジェム
 const VARIANTS = {
@@ -13186,23 +13193,23 @@ const VARIANTS = {
 const VAR_RATE = [[90, 10, 0], [70, 20, 10], [45, 35, 20]];
 // ボス：絵は使い回し。scale は大きさ（1.5 で画面の画素3つぶん＝くずれない）
 const BOSSES = {
-  ironSlime:  { base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
-  splitSlime: { base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
-  dashSlime:  { base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
-  armorBird:  { base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
-  boltBird:   { base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
-  diveBird:   { base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
-  armorBoar:  { base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
-  zigBoar:    { base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
-  leaderBoar: { base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },
-  demon:      { base: 'demon', n: 'まおう', hp: 5000, sp: 1, scale: 1.5, t: 'けいさんの まものの おう' },
+  ironSlime:  { f: 'iron', base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
+  splitSlime: { f: 'emerald', base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
+  dashSlime:  { f: 'crimson', base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
+  armorBird:  { f: 'violet', base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
+  boltBird:   { f: 'gold', base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
+  diveBird:   { f: 'leaf', base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
+  armorBoar:  { f: 'crimson', base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
+  zigBoar:    { f: 'violet', base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
+  leaderBoar: { f: 'amber', base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },
+  demon:      { f: 'none', base: 'demon', n: 'まおう', hp: 5000, sp: 1, scale: 1.5, t: 'けいさんの まものの おう' },
 };
 const BOSS_POOL = [['ironSlime', 'splitSlime', 'dashSlime'], ['armorBird', 'boltBird', 'diveBird', 'armorBoar', 'zigBoar', 'leaderBoar'], ['demon']];
 const BOSS_COLORS = ['none', 'red', 'blue', 'gold', 'purple', 'green'];
 // ずかんの並び（ふつうの敵15＋ボス10）
 const ZUKAN = [
   ...['slime', 'bird', 'boar', 'mimic', 'knight'].flatMap(k => [0, 1, 2].map(v => ({ id: `${k}${v}`, base: k, f: VARIANTS[k][v].f, n: VARIANTS[k][v].n, t: VARIANTS[k][v].t, hp: VARIANTS[k][v].hp }))),
-  ...Object.keys(BOSSES).map(id => ({ id, base: BOSSES[id].base, f: 'none', n: BOSSES[id].n, t: BOSSES[id].t, hp: BOSSES[id].hp, boss: true })),
+  ...Object.keys(BOSSES).map(id => ({ id, base: BOSSES[id].base, f: BOSSES[id].f, n: BOSSES[id].n, t: BOSSES[id].t, hp: BOSSES[id].hp, boss: true })),
 ];
 // 難易度
 const DIFFS = [
@@ -14009,7 +14016,7 @@ function spawnGroup(kind, n0) {
 }
 function spawnBoss(w) {
   const id = pick(D.BOSS_POOL[w]), B = D.BOSSES[id], q = newAnswer(phaseAt(S.t).d, activeAnswers());
-  const e = mkEnemy(B.base, q.a, pick(q.ex), { boss: id, f: id === 'demon' ? 'none' : pick(D.BOSS_COLORS) });
+  const e = mkEnemy(B.base, q.a, pick(q.ex), { boss: id, f: B.f || 'none' });   // ボスは いつも おなじ こゆうの 色
   e.x = W - 110; e.y = BY; e.y0 = BY; S.enemies.push(e);
   if (B.leader) for (let i = 0; i < 5; i++) { // こイノシシを つれてくる
     const r = newAnswer(phaseAt(S.t).d, {}), c = mkEnemy('boar', r.a, pick(r.ex), { sc: .5, hp: 100 });
@@ -15130,10 +15137,21 @@ function toRecords(tab) {
   audio(); se('ok'); mode = 'records'; showScreen('records'); recTab = tab || recTab; zPage = 0; renderRec();
   anim($('recBack'), 'a-l'); animAll('#recTabs button', 'a-d', .05);
 }
+// ずかんの 絵：1コマめの「絵が ある ところ」を はかって 大きさを そろえる（すきまの おおい 絵も ちいさく ならない）。ボスは ひとまわり 大きく
+const bboxCache = {};
+function frameBox(k) {
+  if (bboxCache[k]) return bboxCache[k];
+  const def = EN[k], im = IMG[k], c = document.createElement('canvas'); c.width = def.w; c.height = def.h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, def.w, def.h, 0, 0, def.w, def.h);
+  let d; try { d = x.getImageData(0, 0, def.w, def.h).data; } catch (e) { return { x: 0, y: 0, w: def.w, h: def.h }; }
+  let x0 = def.w, y0 = def.h, x1 = 0, y1 = 0;
+  for (let y = 0; y < def.h; y++) for (let xx = 0; xx < def.w; xx++) if (d[(y * def.w + xx) * 4 + 3] > 20) { x0 = Math.min(x0, xx); y0 = Math.min(y0, y); x1 = Math.max(x1, xx); y1 = Math.max(y1, y); }
+  return (bboxCache[k] = x1 >= x0 ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } : { x: 0, y: 0, w: def.w, h: def.h });
+}
 function zThumb(cvs, z, seen) {
-  const def = EN[z.base], im = tinted(z.base, z.f), x = cvs.getContext('2d'), s = Math.min(88 / def.w, 88 / def.h);
-  x.imageSmoothingEnabled = false; x.clearRect(0, 0, 96, 96); if (!seen) x.filter = 'brightness(0) opacity(.6)';
-  x.save(); x.translate(48, 92); x.scale(-1, 1); x.drawImage(im, 0, 0, def.w, def.h, -def.w * s / 2, -def.h * s, def.w * s, def.h * s); x.restore();
+  const b = frameBox(z.base), im = tinted(z.base, z.f), x = cvs.getContext('2d'), W = cvs.width, H = cvs.height;
+  const s = Math.min((z.boss ? 86 : 58) / Math.sqrt(b.w * b.h), (W - 10) / b.w, (H - 4) / b.h), dw = b.w * s, dh = b.h * s;   // めんせきで そろえる（ひらたい スライムも ほそい とりも おなじくらいの 見た目に）
+  x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H); if (!seen) x.filter = 'brightness(0) opacity(.6)';
+  x.save(); x.translate(W / 2, H - 2); x.scale(-1, 1); x.drawImage(im, b.x, b.y, b.w, b.h, -dw / 2, -dh, dw, dh); x.restore();
 }
 // いしょう：1コマめを canvas に。まだ もっていない いしょうは まっくろ
 const costumeGot = c => c.id === 'none' || jget('km_titles', []).includes(c.title);
@@ -15155,7 +15173,7 @@ function renderRec() {
     const seen = jget('km_zukan', []), per = 10, pages = Math.ceil(D.ZUKAN.length / per); zPage = Math.min(zPage, pages - 1);
     const list = D.ZUKAN.slice(zPage * per, zPage * per + per);
     body.innerHTML = `<div class="recSum">みつけた まもの ${D.ZUKAN.filter(z => seen.includes(z.id)).length} / ${D.ZUKAN.length}</div>
-      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="96" height="96" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ みつけていない')}</div></div>`; }).join('')}</div>
+      <div id="zGrid" style="margin-top:24px">${list.map(z => { const ok = seen.includes(z.id); return `<div class="zc${z.boss ? ' boss' : ''}${ok ? '' : ' no'}"><canvas width="220" height="104" data-z="${z.id}"></canvas><div class="n">${ok ? z.n : '？？？'}</div><div class="h">${ok ? `たいりょく ${z.hp}` : ''}</div><div class="t">${ok ? z.t : (z.boss ? 'ボス' : 'まだ みつけていない')}</div></div>`; }).join('')}</div>
       <div id="zNav"><button id="zPrev">まえへ</button><span>${zPage + 1} / ${pages}</span><button id="zNext">つぎへ</button></div>`;
     body.querySelectorAll('canvas').forEach(c => { const z = D.ZUKAN.find(q => q.id === c.dataset.z); zThumb(c, z, seen.includes(z.id)); });
     $('zPrev').disabled = zPage === 0; $('zNext').disabled = zPage >= pages - 1;
@@ -15401,7 +15419,7 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.__km = { get S() { return S; }, get mode() { return mode; }, opt, press, trySpecial, choosePick, startGame, toCourse, endGame, openPick, renderItems, toRecords, toDiff, bossIntro, toSetting, waveOutro, D }; // 確認用
+window.__km = { IMG, get S() { return S; }, get mode() { return mode; }, opt, press, trySpecial, choosePick, startGame, toCourse, endGame, openPick, renderItems, toRecords, toDiff, bossIntro, toSetting, waveOutro, D }; // 確認用
 })();
 
 </script>
