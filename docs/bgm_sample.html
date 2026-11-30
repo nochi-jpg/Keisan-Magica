@@ -11,39 +11,43 @@ button{width:180px;height:60px;font-size:22px;font-weight:bold;color:#fff;border
 const N = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 const midi = s => { const m = /^([A-G][#b]?)(-?\d)$/.exec(s); return N[m[1]] + (+m[2] + 1) * 12; };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const CH = { Dm: ['D', 'F', 'A'], Bb: ['Bb', 'D', 'F'], C: ['C', 'E', 'G'], A: ['A', 'C#', 'E'], Gm: ['G', 'Bb', 'D'], F: ['F', 'A', 'C'], E: ['E', 'G#', 'B'] };
 
-// ---------- 曲：たたかい（ニ短調・150） ----------
-// メロディは [音, 長さ(16分音符いくつ)]。1小節＝16
+// ---------- 曲：たたかい（イ短調・168） ----------
+// 疾走感のために：テンポ168、ベースは「タッ・タタ」の かけ足（8分＋16分2つ）、弦は16分の きざみ（オスティナート）、
+// メロディは 3＋3＋2 の リズム（トレシーヨ）と 前のめりの音（食い）、小節の終わりは16分の かけ上がり。和音は i–VI–VII
+// メロディは [音, 長さ(16分音符いくつ)]。'r' は休み。1小節＝16
 const SONGS = {
   battle: {
-    bpm: 150,
-    intro: [ // 2小節：低音と弦が いっしょに きざむ → 上がっていく
-      { ch: 'Dm', bass: [['D2', 3], ['D2', 3], ['D2', 2], ['D2', 2], ['E2', 2], ['F2', 2], ['G2', 2]], stab: [0, 3, 6, 8, 10, 12, 14], timp: true },
-      { ch: 'A', bass: [['A2', 3], ['A2', 3], ['A2', 2], ['A2', 2], ['Bb2', 2], ['C3', 2], ['C#3', 2]], stab: [0, 3, 6, 8, 10, 12, 14], timp: true, roll: true },
+    bpm: 168,
+    intro: [
+      { ch: 'Am', ost: true, roll: true },                                                     // 弦の きざみだけ ＋ ティンパニが だんだん大きく
+      { ch: 'E', hits: [0, 3, 6], run: ['E2', 'F2', 'G2', 'G#2', 'A2', 'B2', 'C3', 'D3'], ost: true },  // 3＋3＋2 で ジャン・ジャン・ジャン → ベースが かけ上がる
     ],
     loop: [
-      // A：金管のメロディ
-      { ch: 'Dm', mel: [['D5', 8], ['F5', 4], ['A5', 4]] },
-      { ch: 'Bb', mel: [['G5', 6], ['F5', 2], ['E5', 4], ['D5', 4]] },
-      { ch: 'C', mel: [['E5', 8], ['C5', 4], ['E5', 4]] },
-      { ch: 'A', mel: [['A4', 12], ['E5', 4]] },
-      { ch: 'Dm', mel: [['D5', 8], ['F5', 4], ['A5', 4]] },
-      { ch: 'Bb', mel: [['Bb5', 6], ['A5', 2], ['G5', 4], ['F5', 4]] },
-      { ch: 'C', mel: [['G5', 6], ['A5', 2], ['G5', 4], ['E5', 4]] },
-      { ch: 'A', mel: [['A5', 16]], fill: true },
-      // B：もりあがり（16分のアルペジオが入る）
-      { ch: 'Gm', mel: [['G5', 4], ['Bb5', 4], ['D6', 8]], arp: true },
-      { ch: 'Dm', mel: [['A5', 4], ['F5', 4], ['D5', 8]], arp: true },
-      { ch: 'Bb', mel: [['F5', 4], ['G5', 4], ['Bb5', 6], ['A5', 2]], arp: true },
-      { ch: 'C', mel: [['G5', 12], ['E5', 4]], arp: true },
-      { ch: 'Dm', mel: [['F5', 4], ['E5', 4], ['D5', 4], ['A5', 4]], arp: true },
-      { ch: 'Bb', mel: [['Bb5', 8], ['A5', 4], ['G5', 4]], arp: true },
-      { ch: 'Gm', mel: [['G5', 6], ['A5', 2], ['Bb5', 4], ['C6', 4]], arp: true },
-      { ch: 'A', mel: [['C#6', 8], ['A5', 8]], arp: true, fill: true },
+      // A
+      { ch: 'Am', mel: [['A4', 2], ['C5', 2], ['E5', 2], ['A5', 6], ['G5', 2], ['A5', 2]], crash: true },
+      { ch: 'F', mel: [['C6', 6], ['B5', 2], ['A5', 4], ['F5', 4]] },
+      { ch: 'G', mel: [['G5', 3], ['A5', 3], ['B5', 2], ['D6', 6], ['B5', 2]] },
+      { ch: 'Em', mel: [['E6', 10], ['D6', 2], ['B5', 2], ['G5', 2]] },
+      { ch: 'Am', mel: [['A5', 2], ['A5', 1], ['A5', 1], ['E5', 2], ['A5', 2], ['C6', 4], ['B5', 2], ['A5', 2]] },
+      { ch: 'F', mel: [['F5', 3], ['A5', 3], ['C6', 2], ['F6', 6], ['E6', 2]] },
+      { ch: 'G', mel: [['D6', 3], ['C6', 3], ['B5', 2], ['G5', 2], ['A5', 2], ['B5', 2], ['D6', 2]] },
+      { ch: 'E', mel: [['E6', 8], ['G#5', 1], ['A5', 1], ['B5', 1], ['C6', 1], ['D6', 1], ['E6', 1], ['F6', 1], ['G#6', 1]], fill: true },
+      // B：ハモリが入って もりあがる
+      { ch: 'F', mel: [['A5', 6], ['C6', 6], ['F6', 4]], harm: true, crash: true },
+      { ch: 'G', mel: [['E6', 6], ['D6', 6], ['B5', 4]], harm: true },
+      { ch: 'Em', mel: [['G5', 3], ['B5', 3], ['E6', 2], ['D6', 6], ['B5', 2]], harm: true },
+      { ch: 'Am', mel: [['C6', 4], ['B5', 2], ['A5', 2], ['E5', 4], ['A5', 4]], harm: true },
+      { ch: 'Dm', mel: [['F5', 3], ['A5', 3], ['D6', 2], ['F6', 6], ['E6', 2]], harm: true },
+      { ch: 'F', mel: [['C6', 3], ['D6', 3], ['E6', 2], ['F6', 4], ['E6', 2], ['C6', 2]], harm: true },
+      { ch: 'E', mel: [['B5', 4], ['G#5', 4], ['E5', 4], ['B5', 4]], harm: true },
+      { ch: 'E', mel: [['E6', 2], ['E6', 1], ['E6', 1], ['r', 2], ['E6', 2], ['G#5', 1], ['A5', 1], ['B5', 1], ['C6', 1], ['D6', 1], ['C6', 1], ['B5', 1], ['G#5', 1]], fill: true },
     ],
   },
 };
+const CHORD = { Am: ['A', 'C', 'E'], F: ['F', 'A', 'C'], G: ['G', 'B', 'D'], Em: ['E', 'G', 'B'], E: ['E', 'G#', 'B'], Dm: ['D', 'F', 'A'], C: ['C', 'E', 'G'] };
+const SCALE = [9, 11, 0, 2, 4, 5, 7, 8];   // イ短調（G# も入れる）
+const third = m => { for (const d of [3, 4, 5]) if (SCALE.includes((m - d + 120) % 12)) return m - d; return m - 3; };   // 3度下のハモリ
 
 let AC = null, out = null, timer = null, st = null;
 function chain(ctx, dest) { // こもった音＋エコー（スーファミの音っぽく）
@@ -108,28 +112,37 @@ const crash = (ctx, o, t) => noise(ctx, o, t, 1.2, .16, 'highpass', 5000);
 
 // ---------- 1小節を鳴らす ----------
 function bar(ctx, o, b, t, s16, first) {
-  const chord = CH[b.ch].map(n => { const m = midi(n + '4'); return m > midi('A4') ? m - 12 : m; });   // 弦の和音（A3〜A4 のあいだ）
-  const root = midi(CH[b.ch][0] + '2'), R = root < midi('D2') ? root + 12 : root;   // ベースの根音（D2〜C#3）
-  if (b.bass) { // イントロ
-    let k = 0; for (const [n, d] of b.bass) { bass(ctx, o, hz(midi(n)), t + k * s16, d * s16, .42); k += d; }
-    for (const k2 of b.stab) strings(ctx, o, chord.map(hz), t + k2 * s16, s16 * 1.6, .055, true);
-    if (b.timp) for (const k2 of [0, 3, 6]) timp(ctx, o, hz(root - 12), t + k2 * s16, .5);
-    if (b.roll) for (let i = 8; i < 16; i++) snare(ctx, o, t + i * s16, .1 + i * .02);
-    else for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16);
+  const cn = CHORD[b.ch], chord = cn.map(n => { const m = midi(n + '4'); return m > midi('A4') ? m - 12 : m; });   // 和音（A3〜A4）
+  let R = midi(cn[0] + '2'); if (R < midi('E2')) R += 12;                                                      // ベースの根音（E2〜D#3）
+  // 弦の16分きざみ（オスティナート）：根音と5度を こうごに、1拍目に アクセント
+  if (b.ost !== false) { const os = [chord[0] + 12, chord[2] + 12, chord[1] + 12, chord[2] + 12]; for (let i = 0; i < 16; i++) strings(ctx, o, [hz(os[i % 4])], t + i * s16, s16 * .7, i % 4 ? .026 : .04, true); }
+  if (b.roll) { // イントロ1：ティンパニが だんだん
+    for (let i = 0; i < 16; i += 1) timp(ctx, o, hz(R - 12), t + i * s16, .08 + i * .02);
+    for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, .05);
     return;
   }
-  // ベース：8分で オクターブを行ったり来たり（16分の つなぎ入り）
-  const bpat = [0, 12, 0, 12, 0, 12, 7, 12]; for (let i = 0; i < 8; i++) bass(ctx, o, hz(R + bpat[i] - 12), t + i * 2 * s16, s16 * 1.7, .4);
-  if (b.fill) for (let i = 12; i < 16; i++) bass(ctx, o, hz(R + [0, 3, 5, 7][i - 12]), t + i * s16, s16 * .9, .34);
-  strings(ctx, o, chord.map(hz), t, 16 * s16, .045, false);
-  let k = 0; for (const [n, d] of b.mel) { brass(ctx, o, hz(midi(n)), t + k * s16, d * s16, .13); k += d; }
-  if (b.arp) { const ns = [...chord, ...chord.map(m => m + 12)]; for (let i = 0; i < 16; i++) arp(ctx, o, hz(ns[[0, 1, 2, 3, 4, 5, 4, 3][i % 8] ] + 12), t + i * s16, .05); }
-  // たいこ
-  for (const i of [0, 6, 8, 10]) kick(ctx, o, t + i * s16);
-  for (const i of [4, 12]) snare(ctx, o, t + i * s16);
-  for (let i = 0; i < 16; i += 2) hat(ctx, o, t + i * s16, i % 4 ? .06 : .1);
-  if (b.fill) for (const i of [13, 14, 15]) snare(ctx, o, t + i * s16, .22);
-  if (first) crash(ctx, o, t);
+  if (b.hits) { // イントロ2：3＋3＋2 の ジャン・ジャン・ジャン → かけ上がり
+    for (const k of b.hits) { strings(ctx, o, chord.map(m => hz(m + 12)), t + k * s16, s16 * 2, .07, true); brass(ctx, o, hz(midi('E5')), t + k * s16, s16 * 2, .12); brass(ctx, o, hz(midi('B4')), t + k * s16, s16 * 2, .08); bass(ctx, o, hz(R), t + k * s16, s16 * 2, .45); kick(ctx, o, t + k * s16); }
+    b.run.forEach((n, i) => { bass(ctx, o, hz(midi(n)), t + (8 + i) * s16, s16 * .9, .4); snare(ctx, o, t + (8 + i) * s16, .08 + i * .03); });
+    return;
+  }
+  // ベース：「タッ・タタ」（8分＋16分2つ）の かけ足。4拍目は 次の和音へ つなぐ
+  for (let q = 0; q < 4; q++) {
+    const tq = t + q * 4 * s16, up = q === 3 ? 7 : 12;
+    bass(ctx, o, hz(R), tq, s16 * 1.7, .42); bass(ctx, o, hz(R), tq + 2 * s16, s16 * .8, .32); bass(ctx, o, hz(R + up), tq + 3 * s16, s16 * .8, .34);
+  }
+  strings(ctx, o, chord.map(hz), t, 16 * s16, .03, false);   // うしろで のばす和音
+  let k = 0;
+  for (const [n, d] of b.mel) {
+    if (n !== 'r') { const m = midi(n); brass(ctx, o, hz(m), t + k * s16, Math.max(s16 * .8, d * s16 - s16 * .25), d <= 1 ? .1 : .14); if (b.harm && d >= 2) brass(ctx, o, hz(third(m)), t + k * s16, d * s16 - s16 * .25, .07); }
+    k += d;
+  }
+  // たいこ：キックは 3＋3＋2、スネアは 2・4拍、ハイハットは16分
+  for (const i of [0, 6, 8, 14]) kick(ctx, o, t + i * s16);
+  for (const i of [4, 12]) snare(ctx, o, t + i * s16, .3);
+  for (let i = 0; i < 16; i++) hat(ctx, o, t + i * s16, i % 2 ? .035 : .075);
+  if (b.fill) for (const i of [12, 13, 14, 15]) { snare(ctx, o, t + i * s16, .14 + (i - 12) * .05); timp(ctx, o, hz(R - 12 + (i - 12) * 2), t + i * s16, .25); }
+  if (b.crash || first) crash(ctx, o, t);
 }
 
 function play(ctx, dest, name = 'battle') {
@@ -158,6 +171,7 @@ function render(ctx, dest, name = 'battle', n = 18) {
   return t;
 }
 window.KM_BGM = { play, stop, render, SONGS };
-})();</script>
+})();
+</script>
 <script>let ac;document.getElementById('p').onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();KM_BGM.play(ac,ac.destination,'battle')};document.getElementById('s').onclick=()=>KM_BGM.stop();</script>
 </body></html>
