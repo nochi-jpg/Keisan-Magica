@@ -1186,6 +1186,7 @@ function drawStory() {
   else if (ex.cg === null && story.cg) { story.cg = null; $('storyCg').classList.remove('show'); }
   if (ex.black === true) $('storyBlack').classList.add('show'); else if (ex.black === false) $('storyBlack').classList.remove('show');   // あんてん（ナレーション）
   if (ex.shake) { anim($('story'), 'a-shake'); se('boom'); }
+  if (ex.clearR) story.R = null;   // まおうが かえった あと など：みぎの たちえを けす
   if (w === 'a' && f) story.L = ST.FACE.a[f]; else if (w && f) story.R = ST.FACE[w][f];
   const pl = $('pL'), pr = $('pR'), cg = !!story.cg;
   pl.style.display = story.L && !cg ? '' : 'none'; pr.style.display = story.R && !cg ? '' : 'none';
