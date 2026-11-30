@@ -21,6 +21,8 @@ const F = {
   crimson: 'grayscale(1) brightness(.5) sepia(1) hue-rotate(300deg) saturate(4)',
   violet: 'sepia(1) saturate(5) hue-rotate(250deg) brightness(.8)',
   amber: 'sepia(1) saturate(3) hue-rotate(-30deg)',
+  metal: 'grayscale(1) brightness(1.25) contrast(1.6) sepia(.2) hue-rotate(180deg)',
+  azure: 'hue-rotate(150deg) saturate(2.2)',
 };
 // ふつうの敵：各3色。hp は100倍の数字。sp=速さ、dmg=ふれたときのダメージ、gems=落とすジェム
 const VARIANTS = {
@@ -47,11 +49,11 @@ const BOSSES = {
   ironSlime:  { f: 'iron', base: 'slime', n: 'アイアンスライム', hp: 1200, sp: .7, scale: 1.5, t: 'とても かたい きょだいスライム' },
   splitSlime: { f: 'emerald', base: 'slime', n: 'ぶんれつスライム', hp: 800, sp: .8, scale: 1.5, split: 2, t: 'たおすと ちいさい スライムに わかれる' },
   dashSlime:  { f: 'crimson', base: 'slime', n: 'ダッシュスライム', hp: 700, sp: 1.8, scale: 1.5, t: 'とても はやい きょだいスライム' },
-  armorBird:  { f: 'violet', base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
+  armorBird:  { f: 'metal', base: 'bird', n: 'よろいどり', hp: 2000, sp: .7, scale: 1.5, t: 'かたい よろいの とり' },
   boltBird:   { f: 'gold', base: 'bird', n: 'いなずまどり', hp: 1400, sp: 1.9, scale: 1.5, t: 'まっすぐ はやく とんでくる' },
   diveBird:   { f: 'leaf', base: 'bird', n: 'ダイブどり', hp: 1000, sp: .9, scale: 1.5, dive: true, t: 'そらへ にげて、ちかくに まいおりる。かげを よく みて' },
   armorBoar:  { f: 'crimson', base: 'boar', n: 'アーマーボア', hp: 2200, sp: .6, scale: 1.5, t: 'とても かたい きょだいイノシシ' },
-  zigBoar:    { f: 'violet', base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
+  zigBoar:    { f: 'azure', base: 'boar', n: 'ジグザグボア', hp: 1600, sp: .8, scale: 1.5, zig: true, t: 'ジグザグに はしる' },
   leaderBoar: { f: 'amber', base: 'boar', n: 'ボアリーダー', hp: 1600, sp: .7, scale: 1.5, leader: true, t: 'こイノシシを たくさん つれてくる' },
   demon:      { f: 'none', base: 'demon', n: 'まおう', hp: 5000, sp: 1, scale: 1.5, t: 'けいさんの まものの おう' },
 };
