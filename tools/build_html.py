@@ -26,3 +26,7 @@ print(out, f'{out.stat().st_size / 1024 / 1024:.2f} MB')
 pages = ROOT / 'index.html'
 pages.write_text(html, encoding='utf-8')
 print(pages, '(GitHub Pages)')
+# Canva版：20:00〜7:59は あそべない（タイトルで まじょが ねている）
+canva = ROOT / 'dist' / 'keisan-magica-canva.html'
+canva.write_text(html.replace("window.KM_EDITION = 'github';", "window.KM_EDITION = 'canva';", 1), encoding='utf-8')
+print(canva, f'{canva.stat().st_size / 1024 / 1024:.2f} MB (Canva)')

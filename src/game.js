@@ -1348,9 +1348,16 @@ function playStory(id) { // バトル中の会話も、ふつうの おはなし
 
 // ---------- 画面の流れ：タイトル →（初回）おはなし →（初回）あそびかた？ → コース選択 → バトル → リザルト ----------
 function setTitleWitch() { const c = wImg('witch_idle'); const url = c instanceof HTMLCanvasElement ? c.toDataURL() : c.src; $('titleArt').style.backgroundImage = `url(${url})`; $('cWitch').style.backgroundImage = `url(${url})`; }
+// Canva版だけ：20:00〜7:59は まじょが ねている（タイトルで そうさ できない）
+const CANVA = window.KM_EDITION === 'canva';
+const sleeping = () => { if (!CANVA) return false; const h = new Date().getHours(); return h >= 20 || h < 8; };
+$('ver').textContent = CANVA ? 'バージョン1.0 canva版　8:00-19:59までプレイ可能です' : 'ver 1.0';
+setInterval(() => { if ((mode === 'title' || mode === 'sleep') && (mode === 'sleep') !== sleeping()) toTitle(); }, 20000);
 function toTitle() {
   setTitleWitch();
-  mode = 'title'; showScreen('title'); music('title'); battleUI(false);
+  const zz = sleeping(); $('title').classList.toggle('sleep', zz);
+  mode = zz ? 'sleep' : 'title'; showScreen('title'); music('title'); battleUI(false);
+  if (zz) { anim($('logo'), 'a-d'); anim($('sleepBox'), 'a-pop', .2); return; }
   anim($('logo'), 'a-d'); animAll('#titleBtns button', 'a-l', .08, .15); anim($('titleArt'), 'a-pop', .2); anim($('titleShadow'), 'a-pop', .2);
 }
 // はじめて ひらいた とき：プレススタート →「はじまり」→ あそびかたを 見るか きく → タイトル。そのあとの「はじめる」は すぐ コースへ
@@ -1678,7 +1685,7 @@ function androidFull() {
   const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) return;
   try { const p = rq.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
 }
-function pressStart() { if (mode !== 'press') return; audio(); se('ok'); if (!seenStory('easy_op')) showStory('easy_op', afterStory); else toTitle(); }
+function pressStart() { if (mode !== 'press') return; audio(); se('ok'); if (!sleeping() && !seenStory('easy_op')) showStory('easy_op', afterStory); else toTitle(); }
 $('press').addEventListener('pointerdown', pressStart);
 
 // ---------- ループ ----------

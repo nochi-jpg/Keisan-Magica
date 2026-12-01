@@ -145,7 +145,13 @@ button:disabled::before{opacity:.3}
 #titleBtns{position:absolute;left:123px;top:638px;width:1120px;display:flex;justify-content:space-between}
 #titleBtns button{width:208px;height:64px;font-size:22px}
 #ver,#author{position:absolute;bottom:10px;height:22px;line-height:22px;font-size:16px;color:#fff;text-shadow:0 0 3px #1a0b3a,0 1px 0 #1a0b3a,0 0 6px #1a0b3a,0 0 8px #6a3ab0}
-#ver{left:20px}#author{right:20px}
+#ver{left:20px}
+#sleepBox{position:absolute;left:383px;top:300px;width:600px;height:460px;display:none;flex-direction:column;align-items:center}
+#title.sleep #sleepBox{display:flex}
+#title.sleep #titleArt,#title.sleep #titleShadow,#title.sleep #titleBtns,#title.sleep #loadBtn{display:none}
+#sleepImg{width:560px;height:361px;filter:drop-shadow(0 6px 0 #0008)}
+#sleepBox .t{margin-top:12px;height:40px;line-height:40px;font-size:30px;color:#fff;text-shadow:0 0 3px #1a0b3a,0 2px 0 #1a0b3a,0 0 10px #6a3ab0}
+#sleepBox .s{height:26px;line-height:26px;font-size:18px;color:#d9c8f5}#author{right:20px}
 #fxRow{position:absolute;right:16px;top:10px;height:52px;display:flex;align-items:center;gap:10px}
 #fxRow .lb{width:96px;font-size:17px;color:#fff;text-align:right;text-shadow:0 0 4px #1a0b3a,0 2px 0 #1a0b3a,0 0 8px #1a0b3a}
 #fxRow button{width:130px;height:46px;font-size:17px}
@@ -608,11 +614,13 @@ button:disabled::before{opacity:.3}
     <img class="bgimg" id="titleBg" alt="">
     <div id="logo"><img id="logoImg" alt="けいさんマギカ 魔女アーネシVS魔物軍団"></div>
     <div id="titleShadow"></div><div id="titleArt"></div>
-    <div id="ver">ver 0.9</div><div id="author">さくしゃ：K.nom</div>
+    <div id="ver">ver 1.0</div>
+    <div id="sleepBox"><img id="sleepImg" src="../assets/sprites/story/arnesi_sleep.png" alt=""><div class="t">まじょは ねている ようだ……</div><div class="s">あさ 8じに なったら また きてね</div></div><div id="author">さくしゃ：K.nom</div>
     <button id="loadBtn" class="corner">データを よみこむ</button><input type="file" id="loadFile" accept="image/*" style="display:none">
     <div id="titleBtns"><button class="gold" id="tStart">はじめる</button><button id="tHow">あそびかた</button><button id="tRec">きろく</button><button id="tStory">おはなし</button><button id="tSet">せってい</button></div>
   </div>
 </div>
+<script>window.KM_EDITION = 'github';</script>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
 <script src="questions.js"></script>
